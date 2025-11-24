@@ -16,6 +16,7 @@ const robotoMono = Roboto_Mono({
 export const metadata: Metadata = {
   title: "UniFy",
   description: "The platform where you can find your dream university.",
+  icons: "/image.png",
 };
 
 export default function RootLayout({

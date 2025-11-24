@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+.test {
+  color: oklch(51.058% 0.23015 276.976);
+}
+
+@theme {
+  --color-primary-50: oklch(95% 0.05 277);
+  --color-primary-100: oklch(87% 0.08 277);
+  --color-primary-200: oklch(77% 0.13 277);
+  --color-primary-300: oklch(66% 0.18 277);
+  --color-primary-400: oklch(57% 0.21 277);
+  --color-primary-500: oklch(53% 0.225 277);
+  --color-primary-600: oklch(51.058% 0.23015 276.976);
+  --color-primary-700: oklch(44% 0.21 277);
+  --color-primary-800: oklch(35% 0.18 277);
+  --color-primary-900: oklch(27% 0.14 277);
+  --color-primary-950: oklch(18% 0.1 277);
+
+  --color-secondary-50: oklch(98% 0.003 285);
+  --color-secondary-100: oklch(95% 0.004 285);
+  --color-secondary-200: oklch(90% 0.005 285);
+  --color-secondary-300: oklch(83% 0.006 285);
+  --color-secondary-400: oklch(74% 0.006 285);
+  --color-secondary-500: oklch(63% 0.006 285);
+  --color-secondary-600: oklch(52% 0.006 285);
+  --color-secondary-700: oklch(42% 0.005 285);
+  --color-secondary-800: oklch(32% 0.005 285);
+  --color-secondary-900: oklch(23% 0.004 285);
+  --color-secondary-950: oklch(15% 0.003 285);
+
+  --color-accent-50: oklch(97% 0.02 166);
+  --color-accent-100: oklch(93% 0.03 166);
+  --color-accent-200: oklch(87% 0.05 166);
+  --color-accent-300: oklch(80% 0.09 166);
+  --color-accent-400: oklch(72% 0.12 166);
+  --color-accent-500: oklch(63% 0.15 166);
+  --color-accent-600: oklch(55% 0.18 166);
+  --color-accent-700: oklch(47% 0.15 166);
+  --color-accent-800: oklch(37% 0.12 166);
+  --color-accent-900: oklch(28% 0.09 166);
+  --color-accent-950: oklch(20% 0.07 166);
+
+  --color-success: oklch(55% 0.16 150);
+  --color-error: oklch(54% 0.23 27);
+  --color-warning: oklch(0.769 0.188 70.08);
+  --color-info: oklch(55% 0.2 230);
+}
