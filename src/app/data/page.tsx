@@ -6,7 +6,7 @@ export default async function Home() {
   const universities = await prisma.university.findMany();
   return (
     <div className="min-h-screen flex flex-col items-center justify-center -mt-16">
-      <h1 className="text-4xl font-bold mb-8">Superblog</h1>
+      <h1 className="text-4xl font-bold mb-8">Universities</h1>
       <table className="table-auto border-collapse border border-gray-300">
         <thead>
           <tr>

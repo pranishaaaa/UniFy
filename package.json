@@ -1,16 +1,25 @@
 {
   "name": "unify",
   "version": "0.1.0",
+  "type": "module",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "db:generate": "npx prisma generate",
-    "db:push": "npx prisma db push",
-    "db:migrate": "npx prisma migrate dev",
-    "db:studio": "npx prisma studio"
+    "prisma:generate": "prisma generate --schema=./prisma/schema.prisma",
+    "prisma:migrate:dev": "prisma migrate dev --schema=./prisma/schema.prisma",
+    "prisma:migrate:deploy": "prisma migrate deploy --schema=./prisma/schema.prisma",
+    "prisma:seed": "prisma db seed --schema=./prisma/schema.prisma",
+    "docker:dev": "docker compose up dev",
+    "docker:dev:build": "docker compose up --build dev",
+    "docker:prod": "docker compose up app",
+    "docker:prod:build": "docker compose up --build app",
+    "docker:down": "docker compose down",
+    "docker:down:volumes": "docker compose down -v",
+    "docker:build": "docker compose build",
+    "docker:rebuild": "docker compose build --no-cache"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.0.0",
