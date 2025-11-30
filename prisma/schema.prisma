@@ -7,6 +7,21 @@ datasource db {
   provider = "postgresql"
 }
 
+model User {
+  id           String   @id @default(uuid())
+  username     String   @unique
+  email        String   @unique
+  phone        String?  @unique
+  avatar       String?  @default("")
+  passwordHash String
+  isDeactivated Boolean @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime? @updatedAt
+  deactivatedAt DateTime?
+
+  @@map("Users")
+}
+
 model University {
   id    Int     @id @default(autoincrement())
   name  String
