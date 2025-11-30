@@ -1,4 +1,5 @@
-import { PrismaClient, Prisma } from "../src/generated/prisma/client";
+import { CreateUniversityDto } from "@/lib/validators/university.validator";
+import { PrismaClient } from "../src/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import "dotenv/config";
 
@@ -10,15 +11,17 @@ const prisma = new PrismaClient({
   adapter,
 });
 
-const universitiesData: Prisma.UniversityCreateInput[] = [
-  { name: "Harvard University", address: "Cambridge, MA, USA" },
-  { name: "Stanford University", address: "Stanford, CA, USA" },
-  { name: "University of Oxford", address: "Oxford, UK" },
+const universitiesData: CreateUniversityDto[] = [
+  { name: "Harvard University", address: "Cambridge, MA, USA", courses: ["Math", "Physics", "Chemistry"], reviews: [  "Great university!","Excellent education"], photos: [] },
+  { name: "Stanford University", address: "Stanford, CA, USA", courses: ["Computer Science", "Mathematics", "Physics"], reviews: ["Very good"], photos: [] },
+  { name: "University of Oxford", address: "Oxford, UK", courses: ["English", "History", "Philosophy"], reviews: ["Excellent university"], photos: [] },
   {
     name: "Massachusetts Institute of Technology",
     address: "Cambridge, MA, USA",
+    courses: ["Computer Science", "Mathematics", "Physics"], reviews: ["Great university!","Excellent education"], photos: []
   },
-  { name: "University of Cambridge", address: "Cambridge, UK" },
+  { name: "University of Cambridge", address: "Cambridge, UK", courses: ["English", "History", "Philosophy"], reviews: ["Excellent university"], photos: [] },
+  { name: "University of Chicago", address: "Chicago, IL, USA", courses: ["Computer Science", "Mathematics", "Physics"], reviews: ["Very good"], photos: [] }
 ];
 
 export async function main() {
