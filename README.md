@@ -117,18 +117,15 @@ The container entrypoint will run `prisma generate` and `prisma migrate deploy` 
 ## How to contribute
 
 - Branch naming:
-
   - feature branches: `feature/feature-name`
   - bugfix branches: `fix/fix-name`
   - chores: `chore/chore-name`
 
 - Commit message convention (example you provided):
-
   - `feature(feature-name): added new feature that...` (use past perfect tense in commit description)
   - Keep subject concise and use imperative/past-perfect tense for the extended message if needed.
 
 - PRs:
-
   - Use the provided PR template: [.github/PR_Template.md](.github/PR_Template.md)
   - Request at least one reviewer, include testing steps, and ensure no console warnings.
 
@@ -137,13 +134,6 @@ The container entrypoint will run `prisma generate` and `prisma migrate deploy` 
   - Use the existing UI primitives in [src/components/ui](src/components/ui) when possible.
   - Use the `cn` helper from [src/lib/utils.ts](src/lib/utils.ts) for className merging.
   - Run linter before opening PR: `npm run lint`
-
-## Testing & QA
-
-- There are no automated tests configured in the repository by default. Add unit tests and integrate with the existing structure if needed.
-- Manual testing: run dev server and verify UI pages:
-  - Home: `/`
-  - Data (Prisma-backed list): `/data`
 
 ## Troubleshooting
 
@@ -155,8 +145,3 @@ The container entrypoint will run `prisma generate` and `prisma migrate deploy` 
 
 - This project includes a Docker-based entrypoint that will attempt to wait for Postgres, run `prisma generate`, and apply migrations before starting (see [docker-entrypoint.sh](docker-entrypoint.sh)).
 - The Prisma client is created in [src/lib/prisma.ts](src/lib/prisma.ts) and uses `@prisma/adapter-pg` with a global cache for dev reload safety.
-
-## Questions / custom conventions
-
-- I included your branch & commit conventions above. If you want to enforce additional rules (PR size, labels, required checks, or a specific license), tell me and I will add them.
-- If you want a badge section (CI, coverage, DockerHub), provide the endpoints and I will add badges.
