@@ -12,22 +12,116 @@ const prisma = new PrismaClient({
 });
 
 const universitiesData: CreateUniversityDto[] = [
-  { name: "Harvard University", address: "Cambridge, MA, USA", courses: ["Math", "Physics", "Chemistry"], reviews: [  "Great university!","Excellent education"], photos: [] },
-  { name: "Stanford University", address: "Stanford, CA, USA", courses: ["Computer Science", "Mathematics", "Physics"], reviews: ["Very good"], photos: [] },
-  { name: "University of Oxford", address: "Oxford, UK", courses: ["English", "History", "Philosophy"], reviews: ["Excellent university"], photos: [] },
   {
-    name: "Massachusetts Institute of Technology",
-    address: "Cambridge, MA, USA",
-    courses: ["Computer Science", "Mathematics", "Physics"], reviews: ["Great university!","Excellent education"], photos: []
+    name: "Stanford University",
+    address: "450 Serra Mall, Stanford, CA 94305",
+    city: "Stanford",
+    country: "USA",
+    description:
+      "A leading research university known for its entrepreneurial spirit and academic excellence.",
+    imageUrl: "https://images.unsplash.com/photo-1562774053-701939374585",
+    type: "Private",
+    tags: ["Engineering", "Research", "Innovation"],
+    qsRank: 5,
+    courses: ["Computer Science", "Engineering", "Business", "Medicine"],
+    reviews: ["Great university!", "Excellent education"],
+    photos: [],
   },
-  { name: "University of Cambridge", address: "Cambridge, UK", courses: ["English", "History", "Philosophy"], reviews: ["Excellent university"], photos: [] },
-  { name: "University of Chicago", address: "Chicago, IL, USA", courses: ["Computer Science", "Mathematics", "Physics"], reviews: ["Very good"], photos: [] }
+  {
+    name: "Harvard University",
+    address: "Cambridge, MA 02138",
+    city: "Cambridge",
+    country: "USA",
+    description:
+      "America's oldest institution of higher learning and a global leader in education.",
+    imageUrl: "https://images.unsplash.com/photo-1567521464027-f127ff144326",
+    type: "Private",
+    tags: ["Ivy League", "Research", "Liberal Arts"],
+    qsRank: 4,
+    courses: ["Law", "Business", "Medicine", "Arts & Sciences"],
+    reviews: ["World-class education", "Incredible opportunities"],
+    photos: [],
+  },
+  {
+    name: "MIT",
+    address: "77 Massachusetts Ave, Cambridge, MA 02139",
+    city: "Cambridge",
+    country: "USA",
+    description:
+      "Pioneering advancements in science, technology, engineering, and mathematics.",
+    imageUrl: "https://images.unsplash.com/photo-1498243691581-b145c3f54a5a",
+    type: "Private",
+    tags: ["Research", "Engineering", "Technology"],
+    qsRank: 1,
+    courses: ["Computer Science", "Engineering", "Physics", "Mathematics"],
+    reviews: ["Top-tier research facilities", "Innovation hub"],
+    photos: [],
+  },
+  {
+    name: "University of Oxford",
+    address: "Wellington Square, Oxford OX1 2JD",
+    city: "Oxford",
+    country: "UK",
+    description:
+      "The oldest university in the English-speaking world with a rich history.",
+    imageUrl: "https://images.unsplash.com/photo-1531804055935-76f44d7c3621",
+    type: "Public",
+    tags: ["Ancient", "Research", "Liberal Arts"],
+    qsRank: 3,
+    courses: ["English", "History", "Philosophy", "Law"],
+    reviews: ["Excellent university", "Historic and prestigious"],
+    photos: [],
+  },
+  {
+    name: "ETH Zurich",
+    address: "Rämistrasse 101, 8092 Zürich",
+    city: "Zurich",
+    country: "Switzerland",
+    description:
+      "A world-leading university for science and technology in the heart of Europe.",
+    imageUrl: "https://images.unsplash.com/photo-1523050854058-8df90110c9f1",
+    type: "Public",
+    tags: ["Tech", "Europe", "Research"],
+    qsRank: 7,
+    courses: ["Engineering", "Computer Science", "Physics", "Architecture"],
+    reviews: ["Very good", "Excellence in STEM"],
+    photos: [],
+  },
+  {
+    name: "University of Tokyo",
+    address: "7 Chome-3-1 Hongo, Bunkyo City, Tokyo 113-8654",
+    city: "Tokyo",
+    country: "Japan",
+    description:
+      "A prestigious university pioneering the advance of Japanese education.",
+    imageUrl: "https://images.unsplash.com/photo-1554797589-7241bb691973",
+    type: "Public",
+    tags: ["Asia", "Research", "Innovation"],
+    qsRank: 28,
+    courses: ["Engineering", "Medicine", "Arts", "Sciences"],
+    reviews: ["Excellent institution", "Leading in Asia"],
+    photos: [],
+  },
 ];
 
 export async function main() {
-  for (const u of universitiesData) {
-    await prisma.university.create({ data: u });
+  console.log("Starting database seed...");
+
+  try {
+    for (const u of universitiesData) {
+      const university = await prisma.university.create({ data: u });
+      console.log(`Created university: ${university.name}`);
+    }
+    console.log("Database seeded successfully!");
+  } catch (error) {
+    console.error("Error seeding database:", error);
+    throw error;
+  } finally {
+    await prisma.$disconnect();
   }
 }
 
-main();
+main().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
