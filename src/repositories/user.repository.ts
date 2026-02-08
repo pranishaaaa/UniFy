@@ -30,8 +30,38 @@ async function register(registerUserDto: RegisterUserDto): Promise<User> {
       phone: registerUserDto.phone ?? null,
       avatar: registerUserDto.avatar ?? "",
       passwordHash,
+      role: registerUserDto.role,
     },
   });
+
+  if (
+    registerUserDto.role === "Student" &&
+    registerUserDto.firstName &&
+    registerUserDto.lastName &&
+    registerUserDto.dateOfBirth
+  ) {
+    await prisma.studentProfile.create({
+      data: {
+        userId: createdUser.id,
+        firstName: registerUserDto.firstName,
+        lastName: registerUserDto.lastName,
+        dateOfBirth: registerUserDto.dateOfBirth,
+      },
+    });
+  } else if (
+    registerUserDto.role === "University" &&
+    registerUserDto.universityName
+  ) {
+    await prisma.university.create({
+      data: {
+        userId: createdUser.id,
+        name: registerUserDto.universityName,
+        description: registerUserDto.universityDescription ?? "",
+        location: "",
+        photos: [],
+      },
+    });
+  }
 
   return createdUser;
 }
@@ -46,14 +76,14 @@ async function login(loginDto: LoginUserDto): Promise<User> {
   const ok = await bcrypt.compare(loginDto.password, user.passwordHash);
   if (!ok) throw new Error("Invalid credentials");
 
-  if (user.isDeactivated) throw new Error("Account is deactivated");
+  if (!user.isActive) throw new Error("Account is deactivated");
 
   return user;
 }
 
 async function getUsers(): Promise<User[]> {
   const users = await prisma.user.findMany({
-    where: { isDeactivated: false },
+    where: { isActive: true },
     orderBy: { createdAt: "desc" },
   });
 
@@ -61,7 +91,13 @@ async function getUsers(): Promise<User[]> {
 }
 
 async function getUserById(userId: string): Promise<User | null> {
-  const user = await prisma.user.findUnique({ where: { id: userId } });
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    include: {
+      studentProfile: true,
+      university: true,
+    },
+  });
   return user ? user : null;
 }
 

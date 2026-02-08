@@ -6,6 +6,7 @@ import {
   ReadUserDto,
 } from "@/lib/validators/user.validator";
 import { ZodError } from "zod";
+import jwt from "jsonwebtoken";
 
 export async function POST(req: Request) {
   try {
@@ -13,9 +14,21 @@ export async function POST(req: Request) {
     const loginUserDto: LoginUserDto = await loginUserSchema.parseAsync(body);
 
     const user = await UserRepository.login(loginUserDto);
-    const userDto = user as ReadUserDto;
+    const token = jwt.sign(
+      { userId: user.id, email: user.email, role: user.role },
+      process.env.JWT_SECRET!,
+      { expiresIn: "7d" },
+    );
 
-    return NextResponse.json(userDto);
+    const response = NextResponse.json({ user: user as ReadUserDto, token });
+    response.cookies.set("auth-token", token, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "strict",
+      maxAge: 60 * 60, // 1 hour
+    });
+
+    return response;
   } catch (err) {
     console.error(err);
 
@@ -26,7 +39,7 @@ export async function POST(req: Request) {
     if (err instanceof Error && err.message.includes("Invalid credentials")) {
       return NextResponse.json(
         { error: "Invalid credentials" },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
@@ -36,7 +49,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json(
       { error: "Internal server error" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

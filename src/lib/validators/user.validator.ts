@@ -1,54 +1,67 @@
+import { Role } from "@/generated/prisma/enums";
 import { z } from "zod";
 
 const usernameRegex = /^[a-zA-Z0-9_]+$/;
-const e164Regex = /^\+?[1-9]\d{1,14}$/;
+const phoneNumberRegex = /^\+?[1-9]\d{1,14}$/;
 const strongPasswordRegex =
   /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#\$%\^&\*\(\)\-\_\+=\[\]\{\};:'",.<>\/?\\|`~])[^\s]{8,32}$/;
 
 const registerUserSchema = z
   .object({
+    role: z.enum(Role, {
+      error: "User role must be either Student or University",
+    }),
     username: z
       .string()
-      .min(3, { message: "Username must be at least 3 characters" })
-      .max(30, { message: "Username must be at most 30 characters" })
+      .min(3, { error: "Username must be at least 3 characters" })
+      .max(30, { error: "Username must be at most 30 characters" })
       .regex(usernameRegex, {
-        message: "Username can contain only letters, numbers and underscores",
+        error: "Username can contain only letters, numbers and underscores",
       }),
-    email: z.email({ message: "Invalid email address" }),
+    email: z.email({ error: "Invalid email address" }),
     phone: z
       .union([
-        z.string().regex(e164Regex, { message: "Invalid phone number" }),
+        z.string().regex(phoneNumberRegex, { error: "Invalid phone number" }),
         z.literal(""),
         z.undefined(),
       ])
       .optional(),
     avatar: z
       .union([
-        z.url({ message: "Avatar must be a valid URL" }),
+        z.url({ error: "Avatar must be a valid URL" }),
         z.literal(""),
         z.undefined(),
       ])
       .optional(),
     password: z
       .string()
-      .min(8, { message: "Password must be at least 8 characters" })
+      .min(8, { error: "Password must be at least 8 characters" })
       .max(32)
       .regex(strongPasswordRegex, {
-        message:
+        error:
           "Password must include at least one uppercase letter, one lowercase letter, one number and one special character, and contain no spaces",
       }),
     confirmPassword: z.string(),
+
+    // For Student users
+    firstName: z.string().optional(),
+    lastName: z.string().optional(),
+    dateOfBirth: z.date().optional(),
+
+    // For University users
+    universityName: z.string().optional(),
+    universityDescription: z.string().optional(),
   })
   .refine((data) => data.password === data.confirmPassword, {
     path: ["confirmPassword"],
-    message: "Passwords do not match",
+    error: "Passwords do not match",
   });
 
 const loginUserSchema = z.object({
-  email: z.email({ message: "Invalid email address" }),
+  email: z.email({ error: "Invalid email address" }),
   password: z
     .string()
-    .min(8, { message: "Password must be at least 8 characters" })
+    .min(8, { error: "Password must be at least 8 characters" })
     .max(32),
 });
 
