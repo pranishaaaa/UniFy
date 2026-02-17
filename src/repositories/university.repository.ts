@@ -1,13 +1,13 @@
 import { University } from "@/generated/prisma/client";
 import prisma from "@/lib/prisma";
-import { CreateUniversityDto } from "@/lib/validators/university.validator";
+import { CreateUniversityDto, UpdateUniversityDto,} from "@/lib/validators/university.validator";
 
 async function get(): Promise<University[]>{
     const universities = await prisma.university.findMany();
     return universities;
 }
 
-async function getById(id: number): Promise<University | null>{
+async function getById(id: string): Promise<University | null>{
     const university = await prisma.university.findUnique({
         where: { id:id }
     });
@@ -21,7 +21,7 @@ async function create(data: CreateUniversityDto): Promise<University>{
     return university;
 }
 
-async function update(id: number, data: CreateUniversityDto): Promise<University>{
+async function update(id: string, data: UpdateUniversityDto): Promise<University>{
     const university = await prisma.university.update({
         where: { id },
         data
@@ -29,7 +29,7 @@ async function update(id: number, data: CreateUniversityDto): Promise<University
     return university;
 }
 
-async function remove(id: number): Promise<University>{
+async function remove(id: string): Promise<University>{
     const university = await prisma.university.delete({
         where: { id }
     });
@@ -42,5 +42,4 @@ export const UniversityRepository = {
     create,
     update,
     remove
-
 };

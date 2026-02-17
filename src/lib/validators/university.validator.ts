@@ -1,56 +1,37 @@
-import { create } from "domain";
 import { z } from "zod";
 
 export const readUniversitySchema = z.object({
-  id: z.string(),
+  id: z.uuid(),
+  userId: z.uuid(),
   name: z.string().min(1, "Name is required"),
-  address: z.string().min(1, "Address is required"),
-  country: z.string().optional(),
-  city: z.string().optional(),
   description: z.string().optional(),
-  imageUrl: z.string().optional(),
-  type: z.string().optional(),
-  tags: z.array(z.string()).optional(),
-  qsRank: z.number().optional(),
-  courses: z.array(z.string()).optional(),
-  reviews: z.array(z.string()).optional(),
+  location: z.string().min(1, "Location is required"),
   photos: z.array(z.string()).optional(),
+  isApproved: z.boolean(),
   createdAt: z.string(),
   updatedAt: z.string().optional(),
+  deletedAt: z.string().optional(),
 });
 
 export const createUniversitySchema = z.object({
+  userId: z.uuid(),
   name: z.string().min(1, "Name is required"),
-  address: z.string().min(1, "Address is required"),
-  country: z.string().optional(),
-  city: z.string().optional(),
   description: z.string().optional(),
-  imageUrl: z.string().optional(),
-  type: z.string().optional(),
-  tags: z.array(z.string()).optional(),
-  qsRank: z.number().optional(),
-  courses: z.array(z.string()).optional(),
-  reviews: z.array(z.string()).optional(),
+  location: z.string().min(1, "Location is required"),
   photos: z.array(z.string()).optional(),
+  isApproved: z.boolean(),
 });
 
 export const updateUniversitySchema = z.object({
-  name: z.string().optional(),
-  address: z.string().optional(),
-  country: z.string().optional(),
-  city: z.string().optional(),
+  name: z.string().min(1, "Name is required"),
   description: z.string().optional(),
-  imageUrl: z.string().optional(),
-  type: z.string().optional(),
-  tags: z.array(z.string()).optional(),
-  qsRank: z.number().optional(),
-  courses: z.array(z.string()).optional(),
-  reviews: z.array(z.string()).optional(),
+  location: z.string().min(1, "Location is required"),
   photos: z.array(z.string()).optional(),
+  isApproved: z.boolean(),
 });
 
 export const deleteUniversitySchema = z.object({
-  id: z.string(),
+  id: z.uuid(),
 });
 
 export type ReadUniversityDto = z.infer<typeof readUniversitySchema>;
