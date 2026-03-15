@@ -1,22 +1,43 @@
 import { createUniversitySchema } from "@/lib/validators/university.validator";
 import { UniversityRepository } from "@/repositories/university.repository";
+import { NextResponse } from "next/server";
 
 export async function GET() {
-    const universities = await UniversityRepository.get();
-    return new Response(JSON.stringify(universities));
+  const universities = await UniversityRepository.get();
+  return NextResponse.json(universities);
 }
 
 export async function POST(request: Request) {
-    try{
+  try {
     const body = await request.json();
     const parsedData = createUniversitySchema.parse(body);
-    const university = await UniversityRepository.create(parsedData);
 
-    return new Response(JSON.stringify(university), {status: 201});
-    } catch (error) {
-        if (error instanceof Error) {
-            return new Response(JSON.stringify({message: error.message}), {status: 400});
-        }
-        return new Response(JSON.stringify({message: "Something went wrong"}), {status: 500});
+    const userId = parsedData.userId;
+
+    if (!userId) {
+      return NextResponse.json(
+        { message: "userId is required" },
+        { status: 400 },
+      );
     }
+
+    const university = await UniversityRepository.create({
+      userId,
+      name: parsedData.name,
+      description: parsedData.description,
+      location: parsedData.location,
+      photos: parsedData.photos,
+      isApproved: parsedData.isApproved ?? false,
+    });
+
+    return NextResponse.json(university, { status: 201 });
+  } catch (error) {
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message }, { status: 400 });
+    }
+    return NextResponse.json(
+      { message: "Something went wrong" },
+      { status: 500 },
+    );
+  }
 }

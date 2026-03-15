@@ -28,7 +28,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const fetchUser = async () => {
       try {
-        const res = await fetch("/api/profile");
+        const res = await fetch("/api/auth/profile");
         if (res.ok) {
           const data = await res.json();
           setUser(data);

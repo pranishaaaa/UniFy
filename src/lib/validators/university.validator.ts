@@ -4,30 +4,30 @@ export const readUniversitySchema = z.object({
   id: z.uuid(),
   userId: z.uuid(),
   name: z.string().min(1, "Name is required"),
-  description: z.string().optional(),
+  description: z.string().nullable().optional(),
   location: z.string().min(1, "Location is required"),
-  photos: z.array(z.string()).optional(),
+  photos: z.array(z.string()),
   isApproved: z.boolean(),
   createdAt: z.string(),
-  updatedAt: z.string().optional(),
-  deletedAt: z.string().optional(),
+  updatedAt: z.string().nullable().optional(),
+  deletedAt: z.string().nullable().optional(),
 });
 
 export const createUniversitySchema = z.object({
-  userId: z.uuid(),
+  userId: z.uuid().optional(),
   name: z.string().min(1, "Name is required"),
-  description: z.string().optional(),
+  description: z.string().nullable().optional(),
   location: z.string().min(1, "Location is required"),
   photos: z.array(z.string()).optional(),
-  isApproved: z.boolean(),
+  isApproved: z.boolean().optional(),
 });
 
 export const updateUniversitySchema = z.object({
-  name: z.string().min(1, "Name is required"),
-  description: z.string().optional(),
-  location: z.string().min(1, "Location is required"),
+  name: z.string().min(1, "Name is required").optional(),
+  description: z.string().nullable().optional(),
+  location: z.string().min(1, "Location is required").optional(),
   photos: z.array(z.string()).optional(),
-  isApproved: z.boolean(),
+  isApproved: z.boolean().optional(),
 });
 
 export const deleteUniversitySchema = z.object({
