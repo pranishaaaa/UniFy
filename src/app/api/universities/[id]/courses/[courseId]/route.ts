@@ -5,14 +5,15 @@ import { NextResponse } from "next/server";
 type RouteContext = {
   params: Promise<{
     id: string;
+    courseId: string;
   }>;
 };
 
 /* ---------------- GET ---------------- */
 export async function GET(_request: Request, { params }: RouteContext) {
   try {
-    const { id: idParam } = await params;
-    const course = await CourseRepository.getById(idParam);
+    const { courseId } = await params;
+    const course = await CourseRepository.getById(courseId);
 
     if (!course) {
       return NextResponse.json(
@@ -33,12 +34,12 @@ export async function GET(_request: Request, { params }: RouteContext) {
 /* ---------------- PUT ---------------- */
 export async function PUT(request: Request, { params }: RouteContext) {
   try {
-    const { id: idParam } = await params;
+    const { courseId } = await params;
 
     const body = await request.json();
     const parsedData = updateCourseSchema.parse(body);
 
-    const existing = await CourseRepository.getById(idParam);
+    const existing = await CourseRepository.getById(courseId);
     if (!existing) {
       return NextResponse.json(
         { message: "Course not found" },
@@ -56,7 +57,7 @@ export async function PUT(request: Request, { params }: RouteContext) {
       currency: parsedData.currency,
     };
 
-    const course = await CourseRepository.update(idParam, updatePayload);
+    const course = await CourseRepository.update(courseId, updatePayload);
 
     return NextResponse.json(course);
   } catch (error) {
@@ -70,8 +71,8 @@ export async function PUT(request: Request, { params }: RouteContext) {
 /* ---------------- DELETE ---------------- */
 export async function DELETE(_request: Request, { params }: RouteContext) {
   try {
-    const { id: idParam } = await params;   
-    const existing = await CourseRepository.getById(idParam);
+    const { courseId } = await params;   
+    const existing = await CourseRepository.getById(courseId);
     if (!existing) {
       return NextResponse.json(
         { message: "Course not found" },
@@ -79,7 +80,7 @@ export async function DELETE(_request: Request, { params }: RouteContext) {
       );
     }
 
-    const course = await CourseRepository.remove(idParam);
+    const course = await CourseRepository.remove(courseId);
 
     return NextResponse.json(course);   
     } catch (error) {

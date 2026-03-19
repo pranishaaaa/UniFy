@@ -6,14 +6,15 @@ import { ZodError } from "zod";
 type RouteContext = {
   params: Promise<{
     id: string;
+    applicationId: string;
   }>;
 };
 
 /*---------------- GET ---------------- */
 export async function GET(_request: Request, context: RouteContext) {
-  const { id } = await context.params;
+  const { applicationId } = await context.params;
   try {
-    const application = await ApplicationRepository.getById(id);
+    const application = await ApplicationRepository.getById(applicationId);
     if (!application) {
       return NextResponse.json({ error: "Application not found" }, { status: 404 });
     }
@@ -30,10 +31,10 @@ export async function GET(_request: Request, context: RouteContext) {
 /*---------------- PUT ---------------- */
 export async function PUT(request: Request, context: RouteContext) {
   try{
-    const { id } = await context.params;
+    const { applicationId } = await context.params;
     const data = await request.json();
     const parsedData = updateApplicationSchema.parse(data);
-    const existingApplication = await ApplicationRepository.getById(id);
+    const existingApplication = await ApplicationRepository.getById(applicationId);
     if (!existingApplication) {
       return NextResponse.json({ error: "Application not found" }, { status: 404 });
     }
@@ -41,7 +42,7 @@ export async function PUT(request: Request, context: RouteContext) {
       status: parsedData.status,
       cooldownUntil: parsedData.cooldownUntil,
     };
-    const updatedApplication = await ApplicationRepository.update(id, updatePayload);
+    const updatedApplication = await ApplicationRepository.update(applicationId, updatePayload);
     return NextResponse.json(updatedApplication, { status: 200 });
   } catch (error) {
     if (error instanceof ZodError) {
@@ -55,12 +56,12 @@ export async function PUT(request: Request, context: RouteContext) {
 /*---------------- DELETE ---------------- */
 export async function DELETE(_request: Request, context: RouteContext) {
   try {
-    const { id } = await context.params;
-    const existingApplication = await ApplicationRepository.getById(id);
+    const { applicationId } = await context.params;
+    const existingApplication = await ApplicationRepository.getById(applicationId);
     if (!existingApplication) {
         return NextResponse.json({ error: "Application not found" }, { status: 404 });
     }
-    await ApplicationRepository.remove(id);
+    await ApplicationRepository.remove(applicationId);
     return NextResponse.json({ message: "Application deleted successfully" }, { status: 200 });
   } catch (error) {
     return NextResponse.json({ error: "Failed to delete application" }, { status: 500 });
