@@ -46,6 +46,8 @@ model User {
   applications       Application[]
   chats              Chat[]
   chatMessages       ChatMessage[]
+  reviews            Review[]
+  favorites          Favorite[]
 
   @@map("Users")
 }
@@ -60,7 +62,7 @@ model StudentProfile {
   createdAt   DateTime  @default(now())
   updatedAt   DateTime? @updatedAt
 
-  user User @relation(fields: [userId], references: [id])
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("StudentProfiles")
 }
@@ -77,7 +79,7 @@ model StudentPreference {
   createdAt           DateTime    @default(now())
   updatedAt           DateTime?   @updatedAt
 
-  student User @relation(fields: [studentId], references: [id])
+  student User @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
   @@map("StudentPreferences")
 }
@@ -94,10 +96,12 @@ model University {
   updatedAt   DateTime? @updatedAt
   deletedAt   DateTime?
 
-  user         User          @relation(fields: [userId], references: [id])
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   courses      Course[]
   applications Application[]
   chats        Chat[]
+  reviews      Review[]
+  favorites    Favorite[]
 
   @@map("Universities")
 }
@@ -117,7 +121,7 @@ model Course {
   updatedAt      DateTime?  @updatedAt
   deletedAt      DateTime?
 
-  university   University    @relation(fields: [universityId], references: [id])
+  university   University    @relation(fields: [universityId], references: [id], onDelete: Cascade)
   modules      Module[]
   scholarships Scholarship[]
 
@@ -135,7 +139,7 @@ model Module {
   createdAt   DateTime  @default(now())
   updatedAt   DateTime? @updatedAt
 
-  course Course @relation(fields: [courseId], references: [id])
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
   @@map("Modules")
 }
@@ -150,7 +154,7 @@ model Scholarship {
   createdAt   DateTime  @default(now())
   deletedAt   DateTime?
 
-  course Course @relation(fields: [courseId], references: [id])
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
   @@map("Scholarships")
 }
@@ -165,8 +169,8 @@ model Application {
   updatedAt     DateTime?         @updatedAt
   deletedAt     DateTime?
 
-  student    User       @relation(fields: [studentId], references: [id])
-  university University @relation(fields: [universityId], references: [id])
+  student    User       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  university University @relation(fields: [universityId], references: [id], onDelete: Cascade)
 
   @@unique([studentId, universityId])
   @@map("Applications")
@@ -181,6 +185,9 @@ model Review {
   createdAt    DateTime  @default(now())
   updatedAt    DateTime? @updatedAt
 
+  student    User       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  university University @relation(fields: [universityId], references: [id], onDelete: Cascade)
+
   @@unique([studentId, universityId])
   @@map("Reviews")
 }
@@ -192,6 +199,9 @@ model Favorite {
   note         String?
   createdAt    DateTime @default(now())
 
+  student    User       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  university University @relation(fields: [universityId], references: [id], onDelete: Cascade)
+
   @@unique([studentId, universityId])
   @@map("Favorites")
 }
@@ -202,8 +212,8 @@ model Chat {
   universityId String
   createdAt    DateTime @default(now())
 
-  student    User          @relation(fields: [studentId], references: [id])
-  university University    @relation(fields: [universityId], references: [id])
+  student    User          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  university University    @relation(fields: [universityId], references: [id], onDelete: Cascade)
   messages   ChatMessage[]
 
   @@unique([studentId, universityId])
@@ -217,8 +227,8 @@ model ChatMessage {
   encryptedMessage String
   createdAt        DateTime @default(now())
 
-  chat   Chat @relation(fields: [chatId], references: [id])
-  sender User @relation(fields: [senderId], references: [id])
+  chat   Chat @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  sender User @relation(fields: [senderId], references: [id], onDelete: Cascade)
 
   @@map("ChatMessages")
 }
@@ -233,7 +243,7 @@ model Notification {
   isRead    Boolean  @default(false)
   createdAt DateTime @default(now())
 
-  user User @relation(fields: [userId], references: [id])
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("Notifications")
 }
