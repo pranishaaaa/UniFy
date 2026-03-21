@@ -1,25 +1,21 @@
-import { createCourseSchema } from "@/lib/validators/course.validator";
 import { CourseRepository } from "@/repositories/course.repository";
 import { NextResponse } from "next/server";
 
-export async function GET() {
-  const courses = await CourseRepository.get();
-  return NextResponse.json(courses);
-}
+type RouteContext = {
+  params: Promise<{
+    id: string;
+  }>;
+};
 
-export async function POST(request: Request) {
+export async function GET(_request: Request, { params }: RouteContext) {
   try {
-    const body = await request.json();
-    const parsedData = createCourseSchema.parse(body);
-    const course = await CourseRepository.create(parsedData);
-
-    return NextResponse.json(course, { status: 201 });
+    const { id } = await params;
+    const courses = await CourseRepository.getByUniversityId(id);
+    return NextResponse.json(courses);
   } catch (error) {
-    if (error instanceof Error) {
-      return NextResponse.json({ message: error.message }, { status: 400 });
-    }
+    console.error("Error fetching courses:", error);
     return NextResponse.json(
-      { message: "Something went wrong" },
+      { error: "Failed to fetch courses" },
       { status: 500 },
     );
   }

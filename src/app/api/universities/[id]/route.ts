@@ -8,13 +8,10 @@ type RouteContext = {
   }>;
 };
 
-
-
 /* ---------------- GET ---------------- */
 export async function GET(_request: Request, { params }: RouteContext) {
   try {
     const { id: idParam } = await params;
-
 
     const university = await UniversityRepository.getById(idParam);
 
@@ -58,7 +55,10 @@ export async function PUT(request: Request, { params }: RouteContext) {
       isApproved: parsedData.isApproved,
     };
 
-    const university = await UniversityRepository.update(idParam, updatePayload);
+    const university = await UniversityRepository.update(
+      idParam,
+      updatePayload,
+    );
 
     return NextResponse.json(university);
   } catch (error) {
@@ -89,6 +89,7 @@ export async function DELETE(_request: Request, { params }: RouteContext) {
 
     return NextResponse.json(university);
   } catch (error) {
+    console.error(error);
     return NextResponse.json(
       { message: "Something went wrong" },
       { status: 500 },
