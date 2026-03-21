@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { ApplicationRepository } from "@/repositories/application.repository";
 import { updateApplicationSchema } from "@/lib/validators/application.validator";
-import { ZodError } from "zod";
+import { z, ZodError } from "zod";
 
 type RouteContext = {
   params: Promise<{
@@ -12,6 +12,14 @@ type RouteContext = {
 /*---------------- GET ---------------- */
 export async function GET(_request: Request, context: RouteContext) {
   const { id } = await context.params;
+
+  if (!z.uuid().safeParse(id).success) {
+    return NextResponse.json(
+      { message: "Invalid application id" },
+      { status: 400 },
+    );
+  }
+
   try {
     const application = await ApplicationRepository.getById(id);
     if (!application) {
@@ -37,6 +45,14 @@ export async function GET(_request: Request, context: RouteContext) {
 export async function PUT(request: Request, context: RouteContext) {
   try {
     const { id } = await context.params;
+
+    if (!z.uuid().safeParse(id).success) {
+      return NextResponse.json(
+        { message: "Invalid application id" },
+        { status: 400 },
+      );
+    }
+
     const data = await request.json();
     const parsedData = updateApplicationSchema.parse(data);
     const existingApplication = await ApplicationRepository.getById(id);
@@ -71,6 +87,14 @@ export async function PUT(request: Request, context: RouteContext) {
 export async function DELETE(_request: Request, context: RouteContext) {
   try {
     const { id } = await context.params;
+
+    if (!z.uuid().safeParse(id).success) {
+      return NextResponse.json(
+        { message: "Invalid application id" },
+        { status: 400 },
+      );
+    }
+
     const existingApplication = await ApplicationRepository.getById(id);
     if (!existingApplication) {
       return NextResponse.json(

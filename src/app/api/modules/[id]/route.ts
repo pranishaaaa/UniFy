@@ -12,6 +12,7 @@ type RouteContext = {
 export async function GET(_request: Request, { params }: RouteContext) {
   try {
     const { id } = await params;
+
     if (!z.uuid().safeParse(id).success) {
       return NextResponse.json(
         { message: "Invalid module id" },

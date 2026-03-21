@@ -26,10 +26,8 @@ export async function POST(request: Request) {
     if (error instanceof ZodError) {
       return NextResponse.json({ error: error.message }, { status: 400 });
     }
-    if (error instanceof Error) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
-    }
 
+    console.error(error);
     return NextResponse.json(
       { error: "Failed to create module" },
       { status: 500 },
