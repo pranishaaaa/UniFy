@@ -1,25 +1,30 @@
-import { createCourseSchema } from "@/lib/validators/course.validator";
 import { CourseRepository } from "@/repositories/course.repository";
 import { NextResponse } from "next/server";
+import { z } from "zod";
 
-export async function GET() {
-  const courses = await CourseRepository.get();
-  return NextResponse.json(courses);
-}
+type RouteContext = {
+  params: Promise<{
+    id: string;
+  }>;
+};
 
-export async function POST(request: Request) {
+export async function GET(_request: Request, { params }: RouteContext) {
   try {
-    const body = await request.json();
-    const parsedData = createCourseSchema.parse(body);
-    const course = await CourseRepository.create(parsedData);
+    const { id } = await params;
 
-    return NextResponse.json(course, { status: 201 });
-  } catch (error) {
-    if (error instanceof Error) {
-      return NextResponse.json({ message: error.message }, { status: 400 });
+    if (!z.uuid().safeParse(id).success) {
+      return NextResponse.json(
+        { message: "Invalid university id" },
+        { status: 400 },
+      );
     }
+
+    const courses = await CourseRepository.getByUniversityId(id);
+    return NextResponse.json(courses);
+  } catch (error) {
+    console.error("Error fetching courses:", error);
     return NextResponse.json(
-      { message: "Something went wrong" },
+      { error: "Failed to fetch courses" },
       { status: 500 },
     );
   }

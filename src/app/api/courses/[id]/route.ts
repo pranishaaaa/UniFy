@@ -12,6 +12,7 @@ type RouteContext = {
 export async function GET(_request: Request, { params }: RouteContext) {
   try {
     const { id } = await params;
+
     if (!z.uuid().safeParse(id).success) {
       return NextResponse.json(
         { message: "Invalid course id" },
@@ -40,12 +41,14 @@ export async function GET(_request: Request, { params }: RouteContext) {
 export async function PUT(request: Request, { params }: RouteContext) {
   try {
     const { id } = await params;
+
     if (!z.uuid().safeParse(id).success) {
       return NextResponse.json(
         { message: "Invalid course id" },
         { status: 400 },
       );
     }
+
     const body = await request.json();
     const parsedData = updateCourseSchema.parse(body);
 
@@ -74,6 +77,7 @@ export async function PUT(request: Request, { params }: RouteContext) {
 export async function DELETE(_request: Request, { params }: RouteContext) {
   try {
     const { id } = await params;
+
     if (!z.uuid().safeParse(id).success) {
       return NextResponse.json(
         { message: "Invalid course id" },
