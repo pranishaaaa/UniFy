@@ -10,9 +10,9 @@ async function get(): Promise<Application[]> {
   return applications;
 }
 
-async function getByUniversityId(universityId: string): Promise<Application[]> {
+async function getByCourseId(courseId: string): Promise<Application[]> {
   const applications = await prisma.application.findMany({
-    where: { universityId },
+    where: { courseId },
   });
   return applications;
 }
@@ -51,7 +51,7 @@ async function remove(id: string): Promise<Application> {
 
 export const ApplicationRepository = {
   get,
-  getByUniversityId,
+  getByCourseId,
   getById,
   create,
   update,

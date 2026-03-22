@@ -1,6 +1,9 @@
+import { Role } from "@/generated/prisma/enums";
+import { enforceOwnerOrAdmin } from "@/lib/auth/ownership";
+import { withRoles } from "@/lib/auth/with-roles";
 import { updateUniversitySchema } from "@/lib/validators/university.validator";
 import { UniversityRepository } from "@/repositories/university.repository";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 
 type RouteContext = {
@@ -39,10 +42,10 @@ export async function GET(_request: Request, { params }: RouteContext) {
   }
 }
 
-/* ---------------- PUT ---------------- */
-export async function PUT(request: Request, { params }: RouteContext) {
-  try {
-    const { id } = await params;
+export const PUT = withRoles(
+  [Role.University, Role.Admin],
+  async (request: NextRequest, context, auth) => {
+    const { id } = await context.params;
 
     if (!z.uuid().safeParse(id).success) {
       return NextResponse.json(
@@ -50,44 +53,41 @@ export async function PUT(request: Request, { params }: RouteContext) {
         { status: 400 },
       );
     }
+
+    const existing = await UniversityRepository.getById(id);
+    if (!existing) {
+      return NextResponse.json(
+        { message: "University not found" },
+        { status: 404 },
+      );
+    }
+
+    const ownershipError = enforceOwnerOrAdmin(
+      auth.role,
+      auth.userId,
+      existing.userId,
+    );
+    if (ownershipError) return ownershipError;
 
     const body = await request.json();
-    const parsedData = updateUniversitySchema.parse(body);
+    const parsed = updateUniversitySchema.parse(body);
 
-    const existing = await UniversityRepository.getById(id);
-    if (!existing) {
-      return NextResponse.json(
-        { message: "University not found" },
-        { status: 404 },
-      );
-    }
+    const updated = await UniversityRepository.update(id, {
+      name: parsed.name,
+      description: parsed.description,
+      location: parsed.location,
+      photos: parsed.photos,
+      isApproved: parsed.isApproved,
+    });
 
-    const updatePayload = {
-      name: parsedData.name,
-      description: parsedData.description,
-      location: parsedData.location,
-      photos: parsedData.photos,
-      isApproved: parsedData.isApproved,
-    };
+    return NextResponse.json(updated);
+  },
+);
 
-    const university = await UniversityRepository.update(id, updatePayload);
-
-    return NextResponse.json(university);
-  } catch (error) {
-    return NextResponse.json(
-      {
-        message:
-          error instanceof Error ? error.message : "Something went wrong",
-      },
-      { status: 400 },
-    );
-  }
-}
-
-/* ---------------- DELETE ---------------- */
-export async function DELETE(_request: Request, { params }: RouteContext) {
-  try {
-    const { id } = await params;
+export const DELETE = withRoles(
+  [Role.University, Role.Admin],
+  async (_request: NextRequest, context, auth) => {
+    const { id } = await context.params;
 
     if (!z.uuid().safeParse(id).success) {
       return NextResponse.json(
@@ -104,14 +104,14 @@ export async function DELETE(_request: Request, { params }: RouteContext) {
       );
     }
 
-    const university = await UniversityRepository.remove(id);
-
-    return NextResponse.json(university);
-  } catch (error) {
-    console.error(error);
-    return NextResponse.json(
-      { message: "Something went wrong" },
-      { status: 500 },
+    const ownershipError = enforceOwnerOrAdmin(
+      auth.role,
+      auth.userId,
+      existing.userId,
     );
-  }
-}
+    if (ownershipError) return ownershipError;
+
+    const deleted = await UniversityRepository.remove(id);
+    return NextResponse.json(deleted);
+  },
+);

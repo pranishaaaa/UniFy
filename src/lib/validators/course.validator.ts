@@ -16,14 +16,12 @@ export const readCourseSchema = z.object({
     .positive("Duration must be a positive integer"),
   tuitionMin: z
     .number()
-    .int()
-    .positive("Tuition min must be a positive integer")
+    .nonnegative("Tuition min must be a positive integer")
     .nullable()
     .optional(),
   tuitionMax: z
     .number()
-    .int()
-    .positive("Tuition max must be a positive integer")
+    .nonnegative("Tuition max must be a positive integer")
     .nullable()
     .optional(),
   currency: z.string().nullable().optional(),
@@ -47,14 +45,12 @@ export const createCourseSchema = z.object({
     .positive("Duration must be a positive integer"),
   tuitionMin: z
     .number()
-    .int()
-    .positive("Tuition min must be a positive integer")
+    .nonnegative("Tuition min must be a positive integer")
     .nullable()
     .optional(),
   tuitionMax: z
     .number()
-    .int()
-    .positive("Tuition max must be a positive integer")
+    .nonnegative("Tuition max must be a positive integer")
     .nullable()
     .optional(),
   currency: z.string().nullable().optional(),
@@ -76,14 +72,12 @@ export const updateCourseSchema = z.object({
     .optional(),
   tuitionMin: z
     .number()
-    .int()
-    .positive("Tuition min must be a positive integer")
+    .nonnegative("Tuition min must be a positive integer")
     .nullable()
     .optional(),
   tuitionMax: z
     .number()
-    .int()
-    .positive("Tuition max must be a positive integer")
+    .nonnegative("Tuition max must be a positive integer")
     .nullable()
     .optional(),
   currency: z.string().nullable().optional(),

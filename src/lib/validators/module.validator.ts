@@ -37,6 +37,11 @@ export const updateModuleSchema = z.object({
     .optional(),
 });
 
+export const deleteModuleSchema = z.object({
+  id: z.uuid(),
+});
+
 export type ReadModuleDto = z.infer<typeof readModuleSchema>;
 export type CreateModuleDto = z.infer<typeof createModuleSchema>;
 export type UpdateModuleDto = z.infer<typeof updateModuleSchema>;
+export type DeleteModuleDto = z.infer<typeof deleteModuleSchema>;

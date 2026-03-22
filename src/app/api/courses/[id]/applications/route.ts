@@ -14,12 +14,12 @@ export async function GET(_request: Request, { params }: RouteContext) {
 
     if (!z.uuid().safeParse(id).success) {
       return NextResponse.json(
-        { message: "Invalid university id" },
+        { message: "Invalid course id" },
         { status: 400 },
       );
     }
 
-    const applications = await ApplicationRepository.getByUniversityId(id);
+    const applications = await ApplicationRepository.getByCourseId(id);
     return NextResponse.json(applications);
   } catch (error) {
     console.error("Error fetching applications:", error);

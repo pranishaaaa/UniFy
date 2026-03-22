@@ -1,30 +1,30 @@
 import { z } from "zod";
 
 export const readApplicationSchema = z.object({
-    id: z.uuid(),
-    studentId: z.uuid(),
-    universityId: z.uuid(),
-    status: z.enum(["Pending", "Accepted", "Rejected","Expired"]),
-    cooldownUntil: z.string().optional(),
-    createdAt: z.string(),
-    updatedAt: z.string().optional(),
-    deletedAt: z.string().optional(),
+  id: z.uuid(),
+  studentId: z.uuid(),
+  courseId: z.uuid(),
+  status: z.enum(["Pending", "Accepted", "Rejected", "Expired"]),
+  cooldownUntil: z.string().optional(),
+  createdAt: z.string(),
+  updatedAt: z.string().optional(),
+  deletedAt: z.string().optional(),
 });
 
 export const createApplicationSchema = z.object({
-    studentId: z.uuid(),
-    universityId: z.uuid(),
-    status: z.enum(["Pending", "Accepted", "Rejected","Expired"]),
-    cooldownUntil: z.string().optional(),
+  studentId: z.uuid(),
+  courseId: z.uuid(),
+  status: z.enum(["Pending", "Accepted", "Rejected", "Expired"]),
+  cooldownUntil: z.iso.datetime().optional(),
 });
 
 export const updateApplicationSchema = z.object({
-    status: z.enum(["Pending", "Accepted", "Rejected","Expired"]),
-    cooldownUntil: z.string().optional(),
+  status: z.enum(["Pending", "Accepted", "Rejected", "Expired"]),
+  cooldownUntil: z.string().optional(),
 });
 
 export const deleteApplicationSchema = z.object({
-    id: z.uuid(),
+  id: z.uuid(),
 });
 
 export type ReadApplicationDto = z.infer<typeof readApplicationSchema>;

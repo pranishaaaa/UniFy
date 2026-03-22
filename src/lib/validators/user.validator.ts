@@ -71,11 +71,14 @@ const readUserSchema = z.object({
   email: z.email(),
   phone: z.string().nullable().optional(),
   avatar: z.string().optional(),
+  role: z.enum(Role),
+  isActive: z.boolean,
   createdAt: z.union([z.iso.datetime?.() ?? z.string(), z.date()]),
   updatedAt: z
-    .union([z.iso.datetime?.() ?? z.string(), z.date()])
+    .union([z.iso.datetime() ?? z.string(), z.date()])
     .nullable()
     .optional(),
+  deactivatedAt: z.iso.datetime,
 });
 
 export type RegisterUserDto = z.infer<typeof registerUserSchema>;

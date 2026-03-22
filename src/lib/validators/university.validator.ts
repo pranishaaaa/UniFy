@@ -14,12 +14,12 @@ export const readUniversitySchema = z.object({
 });
 
 export const createUniversitySchema = z.object({
-  userId: z.uuid().optional(),
+  userId: z.uuid(),
   name: z.string().min(1, "Name is required"),
   description: z.string().nullable().optional(),
   location: z.string().min(1, "Location is required"),
-  photos: z.array(z.string()).optional(),
-  isApproved: z.boolean().optional(),
+  photos: z.array(z.string()),
+  isApproved: z.boolean().default(false),
 });
 
 export const updateUniversitySchema = z.object({
