@@ -27,7 +27,7 @@ enum DegreeType {
 }
 
 model User {
-  id            String    @id @default(uuid())
+  id            String    @id @default(uuid()) @db.Uuid
   username      String    @unique
   email         String    @unique
   phone         String?   @unique
@@ -53,8 +53,8 @@ model User {
 }
 
 model StudentProfile {
-  id          String    @id @default(uuid())
-  userId      String    @unique
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @unique @db.Uuid
   firstName   String
   lastName    String
   bio         String?
@@ -68,14 +68,14 @@ model StudentProfile {
 }
 
 model StudentPreference {
-  id                  String      @id @default(uuid())
-  studentId           String
+  id                  String      @id @default(uuid()) @db.Uuid
+  studentId           String      @db.Uuid
   preferredCountry    String?
   preferredField      String?
   preferredDegreeType DegreeType?
   preferredDuration   Int?
-  budgetMin           Int?
-  budgetMax           Int?
+  budgetMin           Decimal?    @db.Decimal(10, 2)
+  budgetMax           Decimal?    @db.Decimal(10, 2)
   createdAt           DateTime    @default(now())
   updatedAt           DateTime?   @updatedAt
 
@@ -85,8 +85,8 @@ model StudentPreference {
 }
 
 model University {
-  id          String    @id @default(uuid())
-  userId      String    @unique
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @unique @db.Uuid
   name        String
   description String?
   location    String
@@ -96,27 +96,26 @@ model University {
   updatedAt   DateTime? @updatedAt
   deletedAt   DateTime?
 
-  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  courses      Course[]
-  applications Application[]
-  chats        Chat[]
-  reviews      Review[]
-  favorites    Favorite[]
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  courses   Course[]
+  chats     Chat[]
+  reviews   Review[]
+  favorites Favorite[]
 
   @@map("Universities")
 }
 
 model Course {
-  id             String     @id @default(uuid())
-  universityId   String
+  id             String     @id @default(uuid()) @db.Uuid
+  universityId   String     @db.Uuid
   title          String
   totalCredits   Int
   code           String
   degreeType     DegreeType
   durationMonths Int
-  tuitionMin     Int?
-  tuitionMax     Int?
-  currency       String?
+  tuitionMin     Decimal?   @db.Decimal(10, 2)
+  tuitionMax     Decimal?   @db.Decimal(10, 2)
+  currency       String?    @default("USD")
   createdAt      DateTime   @default(now())
   updatedAt      DateTime?  @updatedAt
   deletedAt      DateTime?
@@ -124,13 +123,14 @@ model Course {
   university   University    @relation(fields: [universityId], references: [id], onDelete: Cascade)
   modules      Module[]
   scholarships Scholarship[]
+  applications Application[]
 
   @@map("Courses")
 }
 
 model Module {
-  id          String    @id @default(uuid())
-  courseId    String
+  id          String    @id @default(uuid()) @db.Uuid
+  courseId    String    @db.Uuid
   title       String
   code        String
   description String?
@@ -145,12 +145,12 @@ model Module {
 }
 
 model Scholarship {
-  id          String    @id @default(uuid())
-  courseId    String
+  id          String    @id @default(uuid()) @db.Uuid
+  courseId    String    @db.Uuid
   title       String
   description String?
   eligibility String?
-  amount      Int?
+  amount      Decimal?  @db.Decimal(10, 2)
   createdAt   DateTime  @default(now())
   deletedAt   DateTime?
 
@@ -160,27 +160,29 @@ model Scholarship {
 }
 
 model Application {
-  id            String            @id @default(uuid())
-  studentId     String
-  universityId  String
+  id            String            @id @default(uuid()) @db.Uuid
+  studentId     String            @db.Uuid
+  courseId      String            @db.Uuid
   status        ApplicationStatus
   cooldownUntil DateTime?
   createdAt     DateTime          @default(now())
   updatedAt     DateTime?         @updatedAt
   deletedAt     DateTime?
 
-  student    User       @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  university University @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  student User   @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  course  Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
-  @@unique([studentId, universityId])
+  @@unique([studentId, courseId])
+  @@index([studentId])
+  @@index([courseId])
   @@map("Applications")
 }
 
 model Review {
-  id           String    @id @default(uuid())
-  studentId    String
-  universityId String
-  rating       Int
+  id           String    @id @default(uuid()) @db.Uuid
+  studentId    String    @db.Uuid
+  universityId String    @db.Uuid
+  rating       Int       @db.SmallInt
   comment      String?
   createdAt    DateTime  @default(now())
   updatedAt    DateTime? @updatedAt
@@ -189,13 +191,15 @@ model Review {
   university University @relation(fields: [universityId], references: [id], onDelete: Cascade)
 
   @@unique([studentId, universityId])
+  @@index([studentId])
+  @@index([universityId])
   @@map("Reviews")
 }
 
 model Favorite {
-  id           String   @id @default(uuid())
-  studentId    String
-  universityId String
+  id           String   @id @default(uuid()) @db.Uuid
+  studentId    String   @db.Uuid
+  universityId String   @db.Uuid
   note         String?
   createdAt    DateTime @default(now())
 
@@ -203,13 +207,15 @@ model Favorite {
   university University @relation(fields: [universityId], references: [id], onDelete: Cascade)
 
   @@unique([studentId, universityId])
+  @@index([studentId])
+  @@index([universityId])
   @@map("Favorites")
 }
 
 model Chat {
-  id           String   @id @default(uuid())
-  studentId    String
-  universityId String
+  id           String   @id @default(uuid()) @db.Uuid
+  studentId    String   @db.Uuid
+  universityId String   @db.Uuid
   createdAt    DateTime @default(now())
 
   student    User          @relation(fields: [studentId], references: [id], onDelete: Cascade)
@@ -217,13 +223,15 @@ model Chat {
   messages   ChatMessage[]
 
   @@unique([studentId, universityId])
+  @@index([studentId])
+  @@index([universityId])
   @@map("Chats")
 }
 
 model ChatMessage {
-  id               String   @id @default(uuid())
-  chatId           String
-  senderId         String
+  id               String   @id @default(uuid()) @db.Uuid
+  chatId           String   @db.Uuid
+  senderId         String   @db.Uuid
   encryptedMessage String
   createdAt        DateTime @default(now())
 
@@ -234,8 +242,8 @@ model ChatMessage {
 }
 
 model Notification {
-  id        String   @id @default(uuid())
-  userId    String
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
   type      String
   title     String
   message   String
