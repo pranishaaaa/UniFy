@@ -34,6 +34,11 @@ const rules: Rule[] = [
     methods: ["GET", "PUT", "DELETE"],
     roles: [Role.Admin],
   },
+  {
+    prefix: "/api/favorites",
+    methods: ["GET", "POST", "DELETE"],
+    roles: [Role.Student, Role.Admin],
+  },
 ];
 
 function getJwtSecret(): Uint8Array {
