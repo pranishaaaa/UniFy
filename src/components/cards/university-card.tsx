@@ -1,0 +1,73 @@
+"use client";
+
+import Link from "next/link";
+import Image from "next/image";
+import { Heart, MapPin, Trophy } from "lucide-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+
+type University = {
+  id: string;
+  name: string;
+  location?: string;
+  photos?: string[];
+  description?: string | null;
+  qsRank?: number | null;
+  coursesCount?: number;
+  isFavorite?: boolean;
+  onToggleFavorite?: (id: string) => void;
+};
+
+export function UniversityCard({ university }: { university: University }) {
+  const image = university.photos?.[0] || "/image.png";
+
+  return (
+    <Card className="group overflow-hidden rounded-2xl border border-border shadow-sm transition-all hover:shadow-md">
+      <div className="relative h-44 overflow-hidden bg-slate-200">
+        <Image
+          src={image}
+          alt={university.name}
+          fill
+          className="object-cover transition-transform duration-300 group-hover:scale-105"
+        />
+        <Button
+          size="icon-sm"
+          variant="secondary"
+          className="absolute right-3 top-3"
+          onClick={() => university.onToggleFavorite?.(university.id)}
+          aria-label="Toggle favorite"
+        >
+          <Heart className={university.isFavorite ? "fill-current text-rose-600" : ""} />
+        </Button>
+      </div>
+      <CardContent className="space-y-3 p-5">
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="text-lg font-semibold text-foreground">{university.name}</h3>
+          {typeof university.qsRank === "number" ? (
+            <span className="rounded-full bg-blue-100 px-2 py-1 text-xs font-medium text-blue-700">
+              #{university.qsRank}
+            </span>
+          ) : null}
+        </div>
+
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <MapPin className="size-4" />
+          <span>{university.location || "Location not available"}</span>
+        </div>
+
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Trophy className="size-4" />
+          <span>{university.coursesCount ?? 0} courses</span>
+        </div>
+
+        {university.description ? (
+          <p className="line-clamp-2 text-sm text-muted-foreground">{university.description}</p>
+        ) : null}
+
+        <Button asChild className="w-full">
+          <Link href={`/universities/${university.id}`}>View Details</Link>
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
