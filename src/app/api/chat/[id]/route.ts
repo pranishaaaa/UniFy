@@ -5,6 +5,7 @@ import {
   sendChatMessageSchema,
 } from "@/lib/validators/chat.validator";
 import { ChatRepository } from "@/repositories/chat.repository";
+import { NotificationRepository } from "@/repositories/notification.repository";
 import { NextRequest, NextResponse } from "next/server";
 import { z, ZodError } from "zod";
 
@@ -172,6 +173,22 @@ export const POST = withRoles(
         auth.userId,
         encryptedPayload,
       );
+
+      // Create notification for recipient
+      try {
+        const recipientId =
+          auth.role === Role.Student ? chat.university.userId : chat.studentId;
+        await NotificationRepository.create({
+          userId: recipientId,
+          type: "chat_message",
+          title: "New Chat Message",
+          message: "You have a new message",
+          actionUrl: `/api/chat/${id}`,
+        });
+      } catch (notifError) {
+        console.error("Failed to create notification:", notifError);
+        // Don't fail the request if notification creation fails
+      }
 
       return NextResponse.json(message, { status: 201 });
     } catch (error) {

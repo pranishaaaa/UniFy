@@ -3,6 +3,7 @@ import { withRoles } from "@/lib/auth/with-roles";
 import { createReviewSchema } from "@/lib/validators/review.validator";
 import { ReviewRepository } from "@/repositories/review.repository";
 import { UniversityRepository } from "@/repositories/university.repository";
+import { NotificationRepository } from "@/repositories/notification.repository";
 import { NextRequest, NextResponse } from "next/server";
 import { ZodError } from "zod";
 
@@ -62,6 +63,20 @@ export const POST = withRoles(
         rating: parsed.rating,
         comment: parsed.comment,
       });
+
+      // Create notification for university
+      try {
+        await NotificationRepository.create({
+          userId: university.userId,
+          type: "review_posted",
+          title: "New Review Posted",
+          message: `A student posted a ${parsed.rating}-star review of your university`,
+          actionUrl: `/api/universities/${parsed.universityId}/reviews`,
+        });
+      } catch (notifError) {
+        console.error("Failed to create notification:", notifError);
+        // Don't fail the request if notification creation fails
+      }
 
       return NextResponse.json(created, { status: 201 });
     } catch (error) {
