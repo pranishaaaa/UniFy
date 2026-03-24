@@ -13,7 +13,6 @@ export async function POST(request: Request) {
     const parsedData = createUniversitySchema.parse(body);
 
     const userId = parsedData.userId;
-
     if (!userId) {
       return NextResponse.json(
         { message: "userId is required" },
@@ -35,9 +34,11 @@ export async function POST(request: Request) {
     if (error instanceof Error) {
       return NextResponse.json({ message: error.message }, { status: 400 });
     }
+
     return NextResponse.json(
       { message: "Something went wrong" },
       { status: 500 },
     );
   }
 }
+

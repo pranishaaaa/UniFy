@@ -1,3 +1,5 @@
+"use client";
+
 import { ReadUserDto } from "@/lib/validators/user.validator";
 import {
   createContext,
