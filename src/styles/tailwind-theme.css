@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 .test {
-  color: oklch(51.058% 0.23015 276.976);
+  color: oklch(53% 0.225 277);
 }
 
 @theme {

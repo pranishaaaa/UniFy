@@ -16,7 +16,7 @@ Briefly describe the purpose of this PR. What feature, fix, or enhancement does 
 
 - [x] Code follows project structure and style guidelines
 - [x] Functionality tested locally
-- [ ] Includes error handling and edge case coverage
+- [ ] Includes error handling and edge case coverage`
 - [ ] No console errors or warnings
 - [ ] PR reviewed by at least one other team member
 

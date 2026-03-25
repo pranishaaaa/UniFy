@@ -16,10 +16,14 @@ type University = {
   coursesCount?: number;
   isFavorite?: boolean;
   onToggleFavorite?: (id: string) => void;
+  isSelectedForCompare?: boolean;
+  onToggleCompare?: (id: string) => void;
 };
 
 export function UniversityCard({ university }: { university: University }) {
   const image = university.photos?.[0] || "/image.png";
+  const canToggleFavorite = typeof university.onToggleFavorite === "function";
+  const canToggleCompare = typeof university.onToggleCompare === "function";
 
   return (
     <Card className="group overflow-hidden rounded-2xl border border-border shadow-sm transition-all hover:shadow-md">
@@ -36,6 +40,7 @@ export function UniversityCard({ university }: { university: University }) {
           className="absolute right-3 top-3"
           onClick={() => university.onToggleFavorite?.(university.id)}
           aria-label="Toggle favorite"
+          disabled={!canToggleFavorite}
         >
           <Heart className={university.isFavorite ? "fill-current text-rose-600" : ""} />
         </Button>
@@ -64,9 +69,23 @@ export function UniversityCard({ university }: { university: University }) {
           <p className="line-clamp-2 text-sm text-muted-foreground">{university.description}</p>
         ) : null}
 
-        <Button asChild className="w-full">
-          <Link href={`/universities/${university.id}`}>View Details</Link>
-        </Button>
+        {canToggleCompare ? (
+          <div className="grid grid-cols-2 gap-2">
+            <Button asChild variant="outline">
+              <Link href={`/universities/${university.id}`}>Details</Link>
+            </Button>
+            <Button
+              variant={university.isSelectedForCompare ? "default" : "secondary"}
+              onClick={() => university.onToggleCompare?.(university.id)}
+            >
+              {university.isSelectedForCompare ? "Selected" : "Compare"}
+            </Button>
+          </div>
+        ) : (
+          <Button asChild className="w-full">
+            <Link href={`/universities/${university.id}`}>View Details</Link>
+          </Button>
+        )}
       </CardContent>
     </Card>
   );

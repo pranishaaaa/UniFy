@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 
 const links = [
   { href: "/universities", label: "Discover" },
+  { href: "/universities/compare", label: "Compare" },
   { href: "/favorites", label: "Favorites" },
   { href: "/profile/applications", label: "My Applications" },
 ];
