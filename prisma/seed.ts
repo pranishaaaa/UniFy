@@ -1,6 +1,7 @@
 import { PrismaClient } from "../src/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { Role } from "../src/generated/prisma/enums";
+import { readFile } from "node:fs/promises";
+import * as path from "node:path";
 import "dotenv/config";
 
 const adapter = new PrismaPg({
@@ -11,84 +12,208 @@ const prisma = new PrismaClient({
   adapter,
 });
 
-type SeedUniversity = {
-  name: string;
-  location: string;
-  description: string;
-  photos: string[];
+type SeedUser = {
+  id: string;
+  username: string;
+  email: string;
+  phone: string | null;
+  passwordHash: string;
+  avatar: string | null;
+  role: "Student" | "University" | "Admin";
+  isActive: boolean;
 };
 
-const universitiesData: SeedUniversity[] = [
-  {
-    name: "Stanford University",
-    location: "Stanford, USA",
-    description:
-      "A leading research university known for its entrepreneurial spirit and academic excellence.",
-    photos: ["https://images.unsplash.com/photo-1562774053-701939374585"],
-  },
-  {
-    name: "Harvard University",
-    location: "Cambridge, USA",
-    description:
-      "America's oldest institution of higher learning and a global leader in education.",
-    photos: ["https://images.unsplash.com/photo-1567521464027-f127ff144326"],
-  },
-  {
-    name: "MIT",
-    location: "Cambridge, USA",
-    description:
-      "Pioneering advancements in science, technology, engineering, and mathematics.",
-    photos: ["https://images.unsplash.com/photo-1498243691581-b145c3f54a5a"],
-  },
-  {
-    name: "University of Oxford",
-    location: "Oxford, UK",
-    description:
-      "The oldest university in the English-speaking world with a rich history.",
-    photos: ["https://images.unsplash.com/photo-1531804055935-76f44d7c3621"],
-  },
-  {
-    name: "ETH Zurich",
-    location: "Zurich, Switzerland",
-    description:
-      "A world-leading university for science and technology in the heart of Europe.",
-    photos: ["https://images.unsplash.com/photo-1523050854058-8df90110c9f1"],
-  },
-  {
-    name: "University of Tokyo",
-    location: "Tokyo, Japan",
-    description:
-      "A prestigious university pioneering the advance of Japanese education.",
-    photos: ["https://images.unsplash.com/photo-1554797589-7241bb691973"],
-  },
-];
+type SeedStudentProfile = {
+  id: string;
+  userId: string;
+  firstName: string;
+  lastName: string;
+  bio: string;
+  dateOfBirth: string;
+};
+
+type SeedStudentPreference = {
+  id: string;
+  studentId: string;
+  preferredCountry: string | null;
+  preferredField: string | null;
+  preferredDegreeType: "Bachelor" | "Master" | "PhD" | null;
+  preferredDuration: number | null;
+  budgetMin: number | null;
+  budgetMax: number | null;
+};
+
+type SeedUniversity = {
+  id: string;
+  userId: string;
+  name: string;
+  description: string | null;
+  location: string;
+  photos: string[];
+  isApproved: boolean;
+};
+
+type SeedCourse = {
+  id: string;
+  universityId: string;
+  title: string;
+  totalCredits: number;
+  code: string;
+  degreeType: "Bachelor" | "Master" | "PhD";
+  durationMonths: number;
+  tuitionMin: number | null;
+  tuitionMax: number | null;
+  currency: string | null;
+};
+
+type SeedModule = {
+  id: string;
+  courseId: string;
+  title: string;
+  code: string;
+  description: string | null;
+  credits: number;
+  semester: number;
+};
+
+type SeedScholarship = {
+  id: string;
+  courseId: string;
+  title: string;
+  description: string;
+  eligibility: string;
+  amount: number;
+};
+
+type SeedApplication = {
+  id: string;
+  studentId: string;
+  courseId: string;
+  applyType: "Normal" | "Quick";
+  applicantFullName: string;
+  applicantEmail: string;
+  applicantPhone: string;
+  applicantDateOfBirth: string;
+  applicantNationality: string;
+  applicantCurrentEducation: string;
+  applicantGpa: string;
+  applicantStatement: string;
+  applicantDocuments: string[];
+  status: "Pending" | "Accepted" | "Rejected" | "Expired";
+  cooldownUntil: string | null;
+};
+
+type SeedReview = {
+  id: string;
+  studentId: string;
+  universityId: string;
+  rating: number;
+  comment: string;
+};
+
+const dataDir = path.resolve(process.cwd(), "prisma/data");
+
+async function readSeedJson<T>(name: string): Promise<T> {
+  const filePath = path.join(dataDir, name);
+  const file = await readFile(filePath, "utf8");
+  return JSON.parse(file) as T;
+}
+
+async function createManyInChunks<T>(
+  label: string,
+  rows: T[],
+  createMany: (data: T[]) => Promise<{ count: number }>,
+  chunkSize = 1000,
+) {
+  if (rows.length === 0) {
+    console.log(`${label}: no rows`);
+    return;
+  }
+
+  let inserted = 0;
+  for (let index = 0; index < rows.length; index += chunkSize) {
+    const chunk = rows.slice(index, index + chunkSize);
+    const result = await createMany(chunk);
+    inserted += result.count;
+  }
+
+  console.log(`${label}: inserted ${inserted}/${rows.length}`);
+}
 
 export async function main() {
   console.log("Starting database seed...");
 
   try {
-    for (const [index, u] of universitiesData.entries()) {
-      const seedUser = await prisma.user.create({
-        data: {
-          username: `seed_university_${index + 1}`,
-          email: `seed_university_${index + 1}@unify.dev`,
-          passwordHash: "seed-password-hash",
-          role: Role.University,
-        },
-      });
+    const users = await readSeedJson<SeedUser[]>("users.json");
+    const studentProfiles = await readSeedJson<SeedStudentProfile[]>(
+      "student_profiles.json",
+    );
+    const studentPreferences = await readSeedJson<SeedStudentPreference[]>(
+      "student_preferences.json",
+    );
+    const universities =
+      await readSeedJson<SeedUniversity[]>("universities.json");
+    const courses = await readSeedJson<SeedCourse[]>("courses.json");
+    const modules = await readSeedJson<SeedModule[]>("modules.json");
+    const scholarships =
+      await readSeedJson<SeedScholarship[]>("scholarships.json");
+    const applications =
+      await readSeedJson<SeedApplication[]>("applications.json");
+    const reviews = await readSeedJson<SeedReview[]>("reviews.json");
 
-      const university = await prisma.university.create({
-        data: {
-          userId: seedUser.id,
-          name: u.name,
-          description: u.description,
-          location: u.location,
-          photos: u.photos,
-          isApproved: true,
-        },
-      });
-      console.log(`Created university: ${university.name}`);
-    }
+    await prisma.notification.deleteMany();
+    await prisma.chatMessage.deleteMany();
+    await prisma.chat.deleteMany();
+    await prisma.favorite.deleteMany();
+    await prisma.review.deleteMany();
+    await prisma.application.deleteMany();
+    await prisma.scholarship.deleteMany();
+    await prisma.module.deleteMany();
+    await prisma.course.deleteMany();
+    await prisma.studentPreference.deleteMany();
+    await prisma.studentProfile.deleteMany();
+    await prisma.university.deleteMany();
+    await prisma.user.deleteMany();
+
+    await createManyInChunks("users", users, (data) =>
+      prisma.user.createMany({ data, skipDuplicates: true }),
+    );
+
+    await createManyInChunks("student_profiles", studentProfiles, (data) =>
+      prisma.studentProfile.createMany({ data, skipDuplicates: true }),
+    );
+
+    await createManyInChunks(
+      "student_preferences",
+      studentPreferences,
+      (data) =>
+        prisma.studentPreference.createMany({ data, skipDuplicates: true }),
+    );
+
+    await createManyInChunks("universities", universities, (data) =>
+      prisma.university.createMany({ data, skipDuplicates: true }),
+    );
+
+    await createManyInChunks("courses", courses, (data) =>
+      prisma.course.createMany({ data, skipDuplicates: true }),
+    );
+
+    await createManyInChunks("modules", modules, (data) =>
+      prisma.module.createMany({ data, skipDuplicates: true }),
+    );
+
+    await createManyInChunks("scholarships", scholarships, (data) =>
+      prisma.scholarship.createMany({ data, skipDuplicates: true }),
+    );
+
+    await createManyInChunks("applications", applications, (data) =>
+      prisma.application.createMany({ data, skipDuplicates: true }),
+    );
+
+    await createManyInChunks("reviews", reviews, (data) =>
+      prisma.review.createMany({ data, skipDuplicates: true }),
+    );
+
     console.log("Database seeded successfully!");
   } catch (error) {
     console.error("Error seeding database:", error);
