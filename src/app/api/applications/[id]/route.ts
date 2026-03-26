@@ -5,16 +5,10 @@ import { z, ZodError } from "zod";
 import { withRoles } from "@/lib/auth/with-roles";
 import { Role } from "@/generated/prisma/enums";
 
-type RouteContext = {
-  params: Promise<{
-    id: string;
-  }>;
-};
-
 function forbidIfNoAccess(
   auth: { role: Role; userId: string },
   application: {
-    studentId: string;
+    studentId: string | null;
     course: {
       university: {
         userId: string;

@@ -36,18 +36,24 @@ export function UniversityCard({ university }: { university: University }) {
       : null;
 
   return (
-    <Card className="group overflow-hidden rounded-2xl border border-border shadow-sm transition-all hover:shadow-md">
-      <div className="relative h-44 overflow-hidden bg-slate-200">
+    <Card className="group overflow-hidden rounded-2xl border border-border/80 bg-card/95 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
+      <div className="relative h-44 overflow-hidden bg-secondary-200">
         <Image
           src={image}
           alt={university.name}
           fill
           className="object-cover transition-transform duration-300 group-hover:scale-105"
         />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-black/60 to-transparent" />
+        {typeof university.qsRank === "number" ? (
+          <span className="absolute left-3 top-3 rounded-full border border-white/50 bg-black/50 px-2 py-1 text-xs font-medium text-white backdrop-blur">
+            QS #{university.qsRank}
+          </span>
+        ) : null}
         <Button
           size="icon-sm"
           variant="secondary"
-          className="absolute right-3 top-3"
+          className="absolute right-3 top-3 bg-white/90 text-foreground hover:bg-white"
           onClick={() => university.onToggleFavorite?.(university.id)}
           aria-label="Toggle favorite"
           disabled={!canToggleFavorite}
@@ -64,11 +70,6 @@ export function UniversityCard({ university }: { university: University }) {
           <h3 className="text-lg font-semibold text-foreground">
             {university.name}
           </h3>
-          {typeof university.qsRank === "number" ? (
-            <span className="rounded-full bg-blue-100 px-2 py-1 text-xs font-medium text-blue-700">
-              #{university.qsRank}
-            </span>
-          ) : null}
         </div>
 
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -78,7 +79,7 @@ export function UniversityCard({ university }: { university: University }) {
 
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <Trophy className="size-4" />
-          <span>{university.coursesCount ?? 0} courses</span>
+          <span>{university.coursesCount ?? 0} programs available</span>
         </div>
 
         {university.description ? (
@@ -91,12 +92,12 @@ export function UniversityCard({ university }: { university: University }) {
         university.recommendationReason ? (
           <div className="flex flex-wrap gap-2">
             {recommendationPercent !== null ? (
-              <span className="rounded-full bg-emerald-100 px-2 py-1 text-xs font-medium text-emerald-700">
+              <span className="rounded-full bg-accent/15 px-2 py-1 text-xs font-medium text-accent">
                 Match {recommendationPercent}%
               </span>
             ) : null}
             {university.recommendationReason ? (
-              <span className="line-clamp-1 rounded-full bg-amber-100 px-2 py-1 text-xs font-medium text-amber-700">
+              <span className="line-clamp-1 rounded-full bg-primary/10 px-2 py-1 text-xs font-medium text-primary">
                 {university.recommendationReason}
               </span>
             ) : null}

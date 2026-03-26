@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { PageHeader } from "@/components/shared/page-header";
 import { Card, CardContent } from "@/components/ui/card";
@@ -19,6 +19,8 @@ type ChatListItem = {
   } | null;
 };
 
+type StreamState = "connecting" | "live" | "reconnecting";
+
 function extractPreview(encryptedMessage: string): string {
   try {
     const parsed = JSON.parse(encryptedMessage) as { ciphertext?: string };
@@ -35,27 +37,45 @@ export default function UserChatListPage() {
   const [chats, setChats] = useState<ChatListItem[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [streamState, setStreamState] = useState<StreamState>("connecting");
+  const reconnectTimerRef = useRef<number | null>(null);
+  const eventSourceRef = useRef<EventSource | null>(null);
 
-  useEffect(() => {
-    const load = async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        const data = await apiFetch<ChatListItem[]>("/api/chat");
-        setChats(data);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to load chats");
-      } finally {
-        setLoading(false);
-      }
-    };
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await apiFetch<ChatListItem[]>("/api/chat");
+      setChats(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load chats");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-    void load();
+  const closeStream = useCallback(() => {
+    if (eventSourceRef.current) {
+      eventSourceRef.current.close();
+      eventSourceRef.current = null;
+    }
+
+    if (reconnectTimerRef.current !== null) {
+      window.clearTimeout(reconnectTimerRef.current);
+      reconnectTimerRef.current = null;
+    }
+  }, []);
+
+  const openStream = useCallback(() => {
+    closeStream();
+    setStreamState("connecting");
 
     const eventSource = new EventSource("/api/chat?stream=1");
+    eventSourceRef.current = eventSource;
 
     eventSource.addEventListener("ready", () => {
       setLoading(false);
+      setStreamState("live");
     });
 
     eventSource.addEventListener("chats", (event) => {
@@ -67,26 +87,51 @@ export default function UserChatListPage() {
 
         setChats(incoming);
         setLoading(false);
+        setStreamState("live");
       } catch {
         // Ignore malformed stream payloads.
       }
     });
 
     eventSource.onerror = () => {
-      // Keep in sync if stream disconnects.
+      setStreamState("reconnecting");
+      closeStream();
       void load();
+
+      reconnectTimerRef.current = window.setTimeout(() => {
+        openStream();
+      }, 2000);
     };
+  }, [closeStream, load]);
+
+  useEffect(() => {
+    void load();
+    openStream();
 
     return () => {
-      eventSource.close();
+      closeStream();
     };
-  }, []);
+  }, [closeStream, load, openStream]);
 
   return (
     <div className="mx-auto max-w-6xl px-6 py-8 space-y-6">
       <PageHeader
         title="Chats"
         subtitle="Your recent conversations with universities, updated live."
+        badge={
+          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground">
+            <span
+              className={`inline-block size-1.5 rounded-full ${
+                streamState === "live"
+                  ? "bg-emerald-500"
+                  : streamState === "reconnecting"
+                    ? "bg-amber-500"
+                    : "bg-sky-500"
+              }`}
+            />
+            {streamState}
+          </span>
+        }
       />
 
       {error ? <p className="text-sm text-destructive">{error}</p> : null}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Bell } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -28,6 +28,8 @@ type NotificationResponse = {
   unreadCount: number;
 };
 
+type StreamState = "connecting" | "live" | "reconnecting";
+
 function relativeTime(value: string): string {
   const time = new Date(value).getTime();
   const now = Date.now();
@@ -48,9 +50,12 @@ export function UserNotificationsMenu() {
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [streamState, setStreamState] = useState<StreamState>("connecting");
   const lastSeenRef = useRef<string | undefined>(undefined);
+  const reconnectTimerRef = useRef<number | null>(null);
+  const eventSourceRef = useRef<EventSource | null>(null);
 
-  const loadNotifications = async () => {
+  const loadNotifications = useCallback(async () => {
     try {
       const payload = await apiFetch<NotificationResponse>(
         "/api/notifications?take=8",
@@ -63,15 +68,29 @@ export function UserNotificationsMenu() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  useEffect(() => {
-    void loadNotifications();
+  const closeStream = useCallback(() => {
+    if (eventSourceRef.current) {
+      eventSourceRef.current.close();
+      eventSourceRef.current = null;
+    }
+
+    if (reconnectTimerRef.current !== null) {
+      window.clearTimeout(reconnectTimerRef.current);
+      reconnectTimerRef.current = null;
+    }
+  }, []);
+
+  const openStream = useCallback(() => {
+    closeStream();
+    setStreamState("connecting");
 
     const params = new URLSearchParams({
       stream: "1",
       take: "100",
     });
+
     if (lastSeenRef.current) {
       params.set("after", lastSeenRef.current);
     }
@@ -79,9 +98,11 @@ export function UserNotificationsMenu() {
     const eventSource = new EventSource(
       `/api/notifications?${params.toString()}`,
     );
+    eventSourceRef.current = eventSource;
 
     eventSource.addEventListener("ready", () => {
       setLoading(false);
+      setStreamState("live");
     });
 
     eventSource.addEventListener("notifications", (event) => {
@@ -115,20 +136,31 @@ export function UserNotificationsMenu() {
         setUnreadCount(
           (prev) => prev + incoming.filter((item) => !item.isRead).length,
         );
+        setStreamState("live");
       } catch {
         // Ignore malformed payloads and keep stream alive.
       }
     });
 
     eventSource.onerror = () => {
-      // If stream disconnects, refresh once to stay in sync.
+      setStreamState("reconnecting");
+      closeStream();
       void loadNotifications();
+
+      reconnectTimerRef.current = window.setTimeout(() => {
+        openStream();
+      }, 2000);
     };
+  }, [closeStream, loadNotifications]);
+
+  useEffect(() => {
+    void loadNotifications();
+    openStream();
 
     return () => {
-      eventSource.close();
+      closeStream();
     };
-  }, []);
+  }, [closeStream, loadNotifications, openStream]);
 
   const unreadItems = useMemo(
     () => notifications.filter((item) => !item.isRead).length,
@@ -168,8 +200,18 @@ export function UserNotificationsMenu() {
       <DropdownMenuContent align="end" className="w-80">
         <DropdownMenuLabel className="flex items-center justify-between">
           <span>Notifications</span>
-          <span className="text-xs text-muted-foreground">
-            {unreadItems} unread
+          <span className="inline-flex items-center gap-2 text-xs text-muted-foreground">
+            <span
+              className={`inline-block size-1.5 rounded-full ${
+                streamState === "live"
+                  ? "bg-emerald-500"
+                  : streamState === "reconnecting"
+                    ? "bg-amber-500"
+                    : "bg-sky-500"
+              }`}
+            />
+            {streamState}
+            <span>{unreadItems} unread</span>
           </span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />

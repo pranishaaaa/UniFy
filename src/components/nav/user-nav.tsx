@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import { useAuth } from "@/providers/auth-provider";
 import { NavProfileMenu } from "@/components/nav/nav-profile-menu";
 import { Button } from "@/components/ui/button";
@@ -20,23 +21,28 @@ const links = [
 export function UserNav() {
   const { user, logout } = useAuth();
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
 
   return (
-    <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
         <Link
           href="/dashboard"
-          className="text-xl font-bold tracking-tight text-foreground"
+          className="bg-linear-to-r from-primary to-accent bg-clip-text text-xl font-bold tracking-tight text-transparent"
         >
           UniFy
         </Link>
 
-        <nav className="hidden items-center gap-6 md:flex">
+        <nav className="hidden items-center gap-2 md:flex">
           {links.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className="text-sm font-medium text-muted-foreground hover:text-foreground"
+              className={`rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${
+                pathname === link.href || pathname.startsWith(`${link.href}/`)
+                  ? "bg-primary/10 text-primary"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
+              }`}
             >
               {link.label}
             </Link>
@@ -79,7 +85,11 @@ export function UserNav() {
               <Link
                 key={link.href}
                 href={link.href}
-                className="block text-sm text-foreground"
+                className={`block rounded-lg px-3 py-2 text-sm ${
+                  pathname === link.href || pathname.startsWith(`${link.href}/`)
+                    ? "bg-primary/10 font-medium text-primary"
+                    : "text-foreground"
+                }`}
                 onClick={() => setOpen(false)}
               >
                 {link.label}

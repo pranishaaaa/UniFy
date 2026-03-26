@@ -543,32 +543,40 @@ export default function UniversitiesBrowsePage() {
   );
 
   return (
-    <div className="mx-auto max-w-7xl px-6 py-8 space-y-8">
-      <PageHeader
-        title="Discover Universities"
-        subtitle="Recommendations, hot picks, and a full searchable directory in one place."
-        badge={
-          <span className="rounded-full bg-blue-100 px-3 py-1 text-xs text-blue-700">
-            {filtered.length} matches ({searchMode})
-          </span>
-        }
-        actions={
-          selectedForCompare.length >= 2 ? (
-            <Button asChild>
-              <Link href={compareHref}>
-                Compare Selected ({selectedForCompare.length})
-              </Link>
-            </Button>
-          ) : (
-            <Button disabled>
-              Compare Selected ({selectedForCompare.length})
-            </Button>
-          )
-        }
-      />
+    <div className="mx-auto max-w-7xl space-y-8 px-6 py-8">
+      <section className="relative overflow-hidden rounded-3xl border border-border/70 bg-linear-to-br from-primary/10 via-background to-accent/10 p-6 md:p-8">
+        <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-primary/15 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 left-1/3 h-52 w-52 rounded-full bg-accent/15 blur-3xl" />
+        <div className="relative">
+          <PageHeader
+            title="Discover Universities"
+            subtitle="Recommendations, hot picks, and a full searchable directory in one place."
+            badge={
+              <span className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+                {filtered.length} matches ({searchMode})
+              </span>
+            }
+            actions={
+              selectedForCompare.length >= 2 ? (
+                <Button asChild>
+                  <Link href={compareHref}>
+                    Compare Selected ({selectedForCompare.length})
+                  </Link>
+                </Button>
+              ) : (
+                <Button disabled>
+                  Compare Selected ({selectedForCompare.length})
+                </Button>
+              )
+            }
+          />
+        </div>
+      </section>
 
-      <section className="rounded-2xl border border-border bg-card p-4 shadow-sm space-y-3">
-        <h2 className="text-base font-semibold">Search and Filters</h2>
+      <section className="space-y-3 rounded-2xl border border-border/80 bg-card p-4 shadow-sm">
+        <h2 className="text-base font-semibold tracking-tight">
+          Search and Filters
+        </h2>
         <div className="grid gap-3 md:grid-cols-[1fr_auto_auto_auto]">
           <Input
             value={query}
@@ -622,15 +630,22 @@ export default function UniversitiesBrowsePage() {
 
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
       {isLoading ? (
-        <p className="text-sm text-muted-foreground">Loading universities...</p>
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, index) => (
+            <div
+              key={`loading-card-${index}`}
+              className="h-72 animate-pulse rounded-2xl border border-border bg-muted/60"
+            />
+          ))}
+        </div>
       ) : null}
       {isSemanticLoading ? (
-        <p className="text-sm text-muted-foreground">
+        <p className="rounded-lg border border-border/70 bg-card px-3 py-2 text-sm text-muted-foreground">
           Running semantic search...
         </p>
       ) : null}
 
-      <section className="space-y-4">
+      <section className="space-y-4 rounded-2xl border border-border/80 bg-card p-4 shadow-sm">
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-xl font-semibold">Recommended For You</h2>
           {!canManagePreferences ? (
@@ -663,7 +678,10 @@ export default function UniversitiesBrowsePage() {
         ) : null}
       </section>
 
-      <section id="all-universities" className="space-y-4">
+      <section
+        id="all-universities"
+        className="space-y-4 rounded-2xl border border-border/80 bg-card p-4 shadow-sm"
+      >
         <h2 className="text-xl font-semibold">Hot Picks</h2>
         {hotPicks.length === 0 ? (
           <p className="text-sm text-muted-foreground">
@@ -676,7 +694,7 @@ export default function UniversitiesBrowsePage() {
         )}
       </section>
 
-      <section className="space-y-4">
+      <section className="space-y-4 rounded-2xl border border-border/80 bg-card p-4 shadow-sm">
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-semibold">All Universities</h2>
           <span className="text-xs text-muted-foreground">

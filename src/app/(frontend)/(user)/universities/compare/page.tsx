@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { PageHeader } from "@/components/shared/page-header";
@@ -44,7 +44,7 @@ function formatTuition(value: number | null): string {
   return `$${value.toLocaleString()}`;
 }
 
-export default function CompareUniversitiesPage() {
+function CompareUniversitiesContent() {
   const searchParams = useSearchParams();
   const [universities, setUniversities] = useState<University[]>([]);
   const [courses, setCourses] = useState<Course[]>([]);
@@ -53,7 +53,14 @@ export default function CompareUniversitiesPage() {
 
   const selectedIds = useMemo(() => {
     const value = searchParams.get("ids") ?? "";
-    return Array.from(new Set(value.split(",").map((id) => id.trim()).filter(Boolean))).slice(0, 3);
+    return Array.from(
+      new Set(
+        value
+          .split(",")
+          .map((id) => id.trim())
+          .filter(Boolean),
+      ),
+    ).slice(0, 3);
   }, [searchParams]);
 
   useEffect(() => {
@@ -70,7 +77,9 @@ export default function CompareUniversitiesPage() {
         setUniversities(universitiesData);
         setCourses(coursesData);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to load comparison data");
+        setError(
+          err instanceof Error ? err.message : "Failed to load comparison data",
+        );
       } finally {
         setIsLoading(false);
       }
@@ -85,14 +94,18 @@ export default function CompareUniversitiesPage() {
         const university = universities.find((item) => item.id === selectedId);
         if (!university) return null;
 
-        const universityCourses = courses.filter((course) => course.universityId === university.id);
+        const universityCourses = courses.filter(
+          (course) => course.universityId === university.id,
+        );
         const tuitionMins = universityCourses
           .map((course) => parseNumber(course.tuitionMin))
           .filter((value): value is number => value !== null);
         const tuitionMaxes = universityCourses
           .map((course) => parseNumber(course.tuitionMax))
           .filter((value): value is number => value !== null);
-        const degreeTypes = Array.from(new Set(universityCourses.map((course) => course.degreeType))).join(", ");
+        const degreeTypes = Array.from(
+          new Set(universityCourses.map((course) => course.degreeType)),
+        ).join(", ");
 
         return {
           id: university.id,
@@ -101,7 +114,8 @@ export default function CompareUniversitiesPage() {
           description: university.description ?? "No description provided.",
           totalCourses: universityCourses.length,
           minTuition: tuitionMins.length > 0 ? Math.min(...tuitionMins) : null,
-          maxTuition: tuitionMaxes.length > 0 ? Math.max(...tuitionMaxes) : null,
+          maxTuition:
+            tuitionMaxes.length > 0 ? Math.max(...tuitionMaxes) : null,
           degreeTypes: degreeTypes || "N/A",
         };
       })
@@ -122,23 +136,29 @@ export default function CompareUniversitiesPage() {
 
       {error ? <p className="mb-4 text-sm text-destructive">{error}</p> : null}
 
-      {isLoading ? <p className="text-sm text-muted-foreground">Loading comparison...</p> : null}
+      {isLoading ? (
+        <p className="text-sm text-muted-foreground">Loading comparison...</p>
+      ) : null}
 
       {!isLoading && selectedIds.length < 2 ? (
         <Card>
           <CardContent className="py-8">
             <p className="text-sm text-muted-foreground">
-              Select at least 2 universities from Discover or Favorites to compare.
+              Select at least 2 universities from Discover or Favorites to
+              compare.
             </p>
           </CardContent>
         </Card>
       ) : null}
 
-      {!isLoading && selectedIds.length >= 2 && comparedUniversities.length === 0 ? (
+      {!isLoading &&
+      selectedIds.length >= 2 &&
+      comparedUniversities.length === 0 ? (
         <Card>
           <CardContent className="py-8">
             <p className="text-sm text-muted-foreground">
-              No matching universities were found for the selected comparison IDs.
+              No matching universities were found for the selected comparison
+              IDs.
             </p>
           </CardContent>
         </Card>
@@ -150,26 +170,44 @@ export default function CompareUniversitiesPage() {
             <Card key={university.id}>
               <CardHeader>
                 <CardTitle>{university.name}</CardTitle>
-                <p className="text-sm text-muted-foreground">{university.location}</p>
+                <p className="text-sm text-muted-foreground">
+                  {university.location}
+                </p>
               </CardHeader>
               <CardContent className="space-y-4">
-                <p className="text-sm text-muted-foreground">{university.description}</p>
+                <p className="text-sm text-muted-foreground">
+                  {university.description}
+                </p>
                 <div className="space-y-2 text-sm">
                   <p>
-                    <span className="font-semibold text-foreground">Programs:</span> {university.totalCourses}
+                    <span className="font-semibold text-foreground">
+                      Programs:
+                    </span>{" "}
+                    {university.totalCourses}
                   </p>
                   <p>
-                    <span className="font-semibold text-foreground">Degree types:</span> {university.degreeTypes}
+                    <span className="font-semibold text-foreground">
+                      Degree types:
+                    </span>{" "}
+                    {university.degreeTypes}
                   </p>
                   <p>
-                    <span className="font-semibold text-foreground">Min tuition:</span> {formatTuition(university.minTuition)}
+                    <span className="font-semibold text-foreground">
+                      Min tuition:
+                    </span>{" "}
+                    {formatTuition(university.minTuition)}
                   </p>
                   <p>
-                    <span className="font-semibold text-foreground">Max tuition:</span> {formatTuition(university.maxTuition)}
+                    <span className="font-semibold text-foreground">
+                      Max tuition:
+                    </span>{" "}
+                    {formatTuition(university.maxTuition)}
                   </p>
                 </div>
                 <Button asChild className="w-full" variant="secondary">
-                  <Link href={`/universities/${university.id}`}>View University</Link>
+                  <Link href={`/universities/${university.id}`}>
+                    View University
+                  </Link>
                 </Button>
               </CardContent>
             </Card>
@@ -177,5 +215,19 @@ export default function CompareUniversitiesPage() {
         </div>
       ) : null}
     </div>
+  );
+}
+
+export default function CompareUniversitiesPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-7xl px-6 py-8 text-sm text-muted-foreground">
+          Loading comparison...
+        </div>
+      }
+    >
+      <CompareUniversitiesContent />
+    </Suspense>
   );
 }

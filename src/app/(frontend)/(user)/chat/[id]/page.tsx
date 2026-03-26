@@ -30,6 +30,8 @@ type ChatDetailPayload = {
   messages: ChatMessage[];
 };
 
+type StreamState = "connecting" | "live" | "reconnecting";
+
 type Envelope = {
   version: 1;
   algorithm: string;
@@ -44,11 +46,20 @@ type Envelope = {
 };
 
 function toBase64(value: string): string {
-  return btoa(unescape(encodeURIComponent(value)));
+  const bytes = new TextEncoder().encode(value);
+  let binary = "";
+
+  for (const byte of bytes) {
+    binary += String.fromCharCode(byte);
+  }
+
+  return btoa(binary);
 }
 
 function fromBase64(value: string): string {
-  return decodeURIComponent(escape(atob(value)));
+  const binary = atob(value);
+  const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
 }
 
 function decodeMessage(encryptedMessage: string): string {
@@ -91,7 +102,10 @@ export default function ChatDetailPage() {
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [streamState, setStreamState] = useState<StreamState>("connecting");
   const lastSeenRef = useRef<string | undefined>(undefined);
+  const reconnectTimerRef = useRef<number | null>(null);
+  const eventSourceRef = useRef<EventSource | null>(null);
 
   const load = useCallback(async () => {
     if (!params?.id) return;
@@ -107,12 +121,23 @@ export default function ChatDetailPage() {
     }
   }, [params?.id]);
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+  const closeStream = useCallback(() => {
+    if (eventSourceRef.current) {
+      eventSourceRef.current.close();
+      eventSourceRef.current = null;
+    }
 
-  useEffect(() => {
+    if (reconnectTimerRef.current !== null) {
+      window.clearTimeout(reconnectTimerRef.current);
+      reconnectTimerRef.current = null;
+    }
+  }, []);
+
+  const openStream = useCallback(() => {
     if (!params?.id) return;
+
+    closeStream();
+    setStreamState("connecting");
 
     const query = new URLSearchParams({ stream: "1", take: "100" });
     if (lastSeenRef.current) {
@@ -122,6 +147,11 @@ export default function ChatDetailPage() {
     const eventSource = new EventSource(
       `/api/chat/${params.id}?${query.toString()}`,
     );
+    eventSourceRef.current = eventSource;
+
+    eventSource.addEventListener("ready", () => {
+      setStreamState("live");
+    });
 
     eventSource.addEventListener("messages", (event) => {
       try {
@@ -152,20 +182,36 @@ export default function ChatDetailPage() {
             messages: sortedMessages,
           };
         });
+
+        setStreamState("live");
       } catch {
         // Ignore malformed payloads and keep stream alive.
       }
     });
 
     eventSource.onerror = () => {
-      // Keep chat in sync if stream drops.
+      setStreamState("reconnecting");
+      closeStream();
       void load();
+
+      reconnectTimerRef.current = window.setTimeout(() => {
+        openStream();
+      }, 2000);
     };
+  }, [closeStream, load, params?.id]);
+
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  useEffect(() => {
+    if (!params?.id) return;
+    openStream();
 
     return () => {
-      eventSource.close();
+      closeStream();
     };
-  }, [params?.id, load]);
+  }, [closeStream, openStream, params?.id]);
 
   const recipientUserId = useMemo(() => {
     if (!payload || !user) return null;
@@ -209,6 +255,20 @@ export default function ChatDetailPage() {
       <PageHeader
         title={payload ? `Chat with ${payload.chat.university.name}` : "Chat"}
         subtitle="Messages update live in real time."
+        badge={
+          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground">
+            <span
+              className={`inline-block size-1.5 rounded-full ${
+                streamState === "live"
+                  ? "bg-emerald-500"
+                  : streamState === "reconnecting"
+                    ? "bg-amber-500"
+                    : "bg-sky-500"
+              }`}
+            />
+            {streamState}
+          </span>
+        }
         actions={
           <Button asChild variant="outline">
             <Link href="/chat">Back to Chats</Link>
