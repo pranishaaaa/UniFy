@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { motion } from "motion/react";
 import { UniversityCard } from "@/components/cards/university-card";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, ApiError } from "@/lib/api";
 
 type University = {
   id: string;
@@ -115,6 +117,7 @@ function extractRecommendationData(
             .join(", ")
         : undefined) ||
       undefined;
+
     const directUniversityId =
       (typeof row.universityId === "string" && row.universityId) ||
       (typeof row.university_id === "string" && row.university_id) ||
@@ -185,159 +188,172 @@ function matchesUniversityFilters(
   return matchesQuery && matchesCountry;
 }
 
+async function fetchProfile(): Promise<UserProfile | null> {
+  try {
+    const payload = await apiFetch<UserProfile | { user?: UserProfile }>(
+      "/api/auth/profile",
+    );
+
+    if (typeof payload === "object" && payload !== null && "user" in payload) {
+      return (payload as { user?: UserProfile }).user ?? null;
+    }
+
+    return payload as UserProfile;
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) {
+      return null;
+    }
+
+    throw error;
+  }
+}
+
 export default function UniversitiesBrowsePage() {
+  const queryClient = useQueryClient();
+
   const [query, setQuery] = useState("");
   const [country, setCountry] = useState("all");
   const [searchMode, setSearchMode] = useState<SearchMode>("normal");
-  const [universities, setUniversities] = useState<University[]>([]);
-  const [semanticUniversities, setSemanticUniversities] = useState<
-    University[]
-  >([]);
-  const [courses, setCourses] = useState<Course[]>([]);
-  const [favorites, setFavorites] = useState<Favorite[]>([]);
   const [selectedForCompare, setSelectedForCompare] = useState<string[]>([]);
-  const [recommendedUniversityIds, setRecommendedUniversityIds] = useState<
-    string[]
-  >([]);
-  const [
-    recommendationMetaByUniversityId,
-    setRecommendationMetaByUniversityId,
-  ] = useState<Record<string, RecommendationMeta>>({});
   const [page, setPage] = useState(1);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isSemanticLoading, setIsSemanticLoading] = useState(false);
-  const [isRecommendationLoading, setIsRecommendationLoading] = useState(false);
-  const [canUsePersonalizedActions, setCanUsePersonalizedActions] =
-    useState(false);
-  const [canManagePreferences, setCanManagePreferences] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const load = async () => {
-      setIsLoading(true);
-      setError(null);
+  const universitiesQuery = useQuery({
+    queryKey: ["universities"],
+    queryFn: () => apiFetch<University[]>("/api/universities"),
+  });
 
-      try {
-        const [universitiesData, coursesData] = await Promise.all([
-          apiFetch<University[]>("/api/universities"),
-          apiFetch<Course[]>("/api/courses"),
-        ]);
+  const coursesQuery = useQuery({
+    queryKey: ["courses"],
+    queryFn: () => apiFetch<Course[]>("/api/courses"),
+  });
 
-        setUniversities(universitiesData);
-        setCourses(coursesData);
+  const profileQuery = useQuery({
+    queryKey: ["auth", "profile", "universities-page"],
+    queryFn: fetchProfile,
+    retry: false,
+  });
 
-        const profileResponse = await fetch("/api/auth/profile", {
-          credentials: "include",
-        });
+  const universities = useMemo(
+    () => universitiesQuery.data ?? [],
+    [universitiesQuery.data],
+  );
+  const courses = useMemo(() => coursesQuery.data ?? [], [coursesQuery.data]);
+  const profile = profileQuery.data;
+  const canUsePersonalizedActions = Boolean(profile);
+  const canManagePreferences = profile?.role === "Student";
 
-        if (profileResponse.ok) {
-          const profilePayload = (await profileResponse.json()) as
-            | UserProfile
-            | { user?: UserProfile };
-          const user =
-            typeof profilePayload === "object" &&
-            profilePayload !== null &&
-            "user" in profilePayload
-              ? profilePayload.user
-              : (profilePayload as UserProfile);
+  const favoritesQuery = useQuery({
+    queryKey: ["favorites"],
+    enabled: canUsePersonalizedActions,
+    queryFn: () => apiFetch<Favorite[]>("/api/favorites"),
+  });
 
-          if (user) {
-            setCanUsePersonalizedActions(true);
-            setCanManagePreferences(user.role === "Student");
-
-            const [favoritesData] = await Promise.all([
-              apiFetch<Favorite[]>("/api/favorites"),
-            ]);
-            setFavorites(favoritesData);
-
-            if (user.role === "Student") {
-              setIsRecommendationLoading(true);
-              try {
-                const recommendationPayload = await apiFetch<unknown>(
-                  "/api/recommendations",
-                  {
-                    method: "POST",
-                    body: JSON.stringify({ topN: TOP_SECTION_SIZE }),
-                  },
-                );
-
-                const courseUniversityById = coursesData.reduce<
-                  Record<string, string>
-                >((acc, course) => {
-                  acc[course.id] = course.universityId;
-                  return acc;
-                }, {});
-
-                const recommendationData = extractRecommendationData(
-                  recommendationPayload,
-                  new Set(universitiesData.map((uni) => uni.id)),
-                  courseUniversityById,
-                );
-
-                setRecommendedUniversityIds(recommendationData.ids);
-                setRecommendationMetaByUniversityId(
-                  recommendationData.metaByUniversityId,
-                );
-              } catch (recommendationError) {
-                setError(
-                  recommendationError instanceof Error
-                    ? recommendationError.message
-                    : "Failed to load recommendations",
-                );
-              } finally {
-                setIsRecommendationLoading(false);
-              }
-            }
-          }
-        }
-      } catch (err) {
-        setError(
-          err instanceof Error ? err.message : "Failed to load universities",
-        );
-      } finally {
-        setIsLoading(false);
+  const semanticQuery = useQuery({
+    queryKey: ["universities", "semantic", query.trim(), country],
+    enabled: searchMode === "semantic" && query.trim().length >= 2,
+    queryFn: () => {
+      const params = new URLSearchParams({ q: query.trim() });
+      if (country !== "all") {
+        params.set("country", country);
       }
-    };
 
-    void load();
-  }, []);
+      return apiFetch<unknown>(
+        `/api/universities/semantic-search?${params.toString()}`,
+      );
+    },
+    retry: false,
+  });
 
-  useEffect(() => {
-    const runSemanticSearch = async () => {
-      if (searchMode !== "semantic") return;
-      if (query.trim().length < 2) {
-        setSemanticUniversities([]);
+  const recommendationsQuery = useQuery({
+    queryKey: ["recommendations", "universities-page", TOP_SECTION_SIZE],
+    enabled:
+      canManagePreferences && universities.length > 0 && courses.length > 0,
+    queryFn: () =>
+      apiFetch<unknown>("/api/recommendations", {
+        method: "POST",
+        body: JSON.stringify({ topN: TOP_SECTION_SIZE }),
+      }),
+    retry: false,
+  });
+
+  const toggleFavoriteMutation = useMutation({
+    mutationFn: async (payload: {
+      universityId: string;
+      favoriteId?: string;
+    }) => {
+      if (payload.favoriteId) {
+        await apiFetch(`/api/favorites/${payload.favoriteId}`, {
+          method: "DELETE",
+        });
         return;
       }
 
-      setIsSemanticLoading(true);
-      setError(null);
+      await apiFetch<Favorite>("/api/favorites", {
+        method: "POST",
+        body: JSON.stringify({ universityId: payload.universityId }),
+      });
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["favorites"] });
+    },
+  });
 
-      try {
-        const params = new URLSearchParams({ q: query.trim() });
-        if (country !== "all") {
-          params.set("country", country);
-        }
+  const savePreferencesMutation = useMutation({
+    mutationFn: () =>
+      apiFetch("/api/student-preferences", {
+        method: "PUT",
+        body: JSON.stringify({
+          preferredCountry: country === "all" ? undefined : country,
+          preferredField: query.trim() || undefined,
+        }),
+      }),
+  });
 
-        const response = await apiFetch<unknown>(
-          `/api/universities/semantic-search?${params.toString()}`,
-        );
-        setSemanticUniversities(normalizeUniversityArray(response));
-      } catch (err) {
-        setError(
-          err instanceof Error ? err.message : "Failed to run semantic search",
-        );
-      } finally {
-        setIsSemanticLoading(false);
+  const loadPreferencesMutation = useMutation({
+    mutationFn: () =>
+      apiFetch<StudentPreference | null>("/api/student-preferences"),
+  });
+
+  const isLoading = universitiesQuery.isLoading || coursesQuery.isLoading;
+  const isSemanticLoading = semanticQuery.isFetching;
+  const isRecommendationLoading = recommendationsQuery.isFetching;
+
+  const favorites = useMemo(
+    () => favoritesQuery.data ?? [],
+    [favoritesQuery.data],
+  );
+  const semanticUniversities = useMemo(
+    () => normalizeUniversityArray(semanticQuery.data),
+    [semanticQuery.data],
+  );
+
+  const { recommendedUniversityIds, recommendationMetaByUniversityId } =
+    useMemo(() => {
+      if (!recommendationsQuery.data) {
+        return {
+          recommendedUniversityIds: [] as string[],
+          recommendationMetaByUniversityId: {} as Record<
+            string,
+            RecommendationMeta
+          >,
+        };
       }
-    };
 
-    void runSemanticSearch();
-  }, [searchMode, query, country]);
+      const recommendationData = extractRecommendationData(
+        recommendationsQuery.data,
+        new Set(universities.map((uni) => uni.id)),
+        courses.reduce<Record<string, string>>((acc, course) => {
+          acc[course.id] = course.universityId;
+          return acc;
+        }, {}),
+      );
 
-  useEffect(() => {
-    setPage(1);
-  }, [query, country, searchMode]);
+      return {
+        recommendedUniversityIds: recommendationData.ids,
+        recommendationMetaByUniversityId: recommendationData.metaByUniversityId,
+      };
+    }, [courses, recommendationsQuery.data, universities]);
 
   const coursesCountByUniversity = useMemo(() => {
     return courses.reduce<Record<string, number>>((acc, course) => {
@@ -417,31 +433,20 @@ export default function UniversitiesBrowsePage() {
 
   const handleToggleFavorite = async (universityId: string) => {
     if (!canUsePersonalizedActions) {
-      setError("Login is required to save favorites.");
+      setActionError("Login is required to save favorites.");
       return;
     }
 
     const existingFavoriteId = favoriteIdByUniversity[universityId];
 
     try {
-      if (existingFavoriteId) {
-        await apiFetch(`/api/favorites/${existingFavoriteId}`, {
-          method: "DELETE",
-        });
-        setFavorites((prev) =>
-          prev.filter((favorite) => favorite.id !== existingFavoriteId),
-        );
-        return;
-      }
-
-      const created = await apiFetch<Favorite>("/api/favorites", {
-        method: "POST",
-        body: JSON.stringify({ universityId }),
+      setActionError(null);
+      await toggleFavoriteMutation.mutateAsync({
+        universityId,
+        favoriteId: existingFavoriteId,
       });
-
-      setFavorites((prev) => [created, ...prev]);
     } catch (err) {
-      setError(
+      setActionError(
         err instanceof Error ? err.message : "Failed to update favorites",
       );
     }
@@ -449,21 +454,15 @@ export default function UniversitiesBrowsePage() {
 
   const handleSavePreferences = async () => {
     if (!canManagePreferences) {
-      setError("Login as a student to save preferences.");
+      setActionError("Login as a student to save preferences.");
       return;
     }
 
     try {
-      setError(null);
-      await apiFetch("/api/student-preferences", {
-        method: "PUT",
-        body: JSON.stringify({
-          preferredCountry: country === "all" ? undefined : country,
-          preferredField: query.trim() || undefined,
-        }),
-      });
+      setActionError(null);
+      await savePreferencesMutation.mutateAsync();
     } catch (err) {
-      setError(
+      setActionError(
         err instanceof Error ? err.message : "Failed to save preferences",
       );
     }
@@ -471,25 +470,23 @@ export default function UniversitiesBrowsePage() {
 
   const handleLoadPreferences = async () => {
     if (!canManagePreferences) {
-      setError("Login as a student to load saved preferences.");
+      setActionError("Login as a student to load saved preferences.");
       return;
     }
 
     try {
-      setError(null);
-      const preference = await apiFetch<StudentPreference | null>(
-        "/api/student-preferences",
-      );
+      setActionError(null);
+      const preference = await loadPreferencesMutation.mutateAsync();
 
       if (!preference) {
-        setError("No saved preferences found.");
+        setActionError("No saved preferences found.");
         return;
       }
 
       setCountry(preference.preferredCountry?.toLowerCase() ?? "all");
       setQuery(preference.preferredField ?? "");
     } catch (err) {
-      setError(
+      setActionError(
         err instanceof Error ? err.message : "Failed to load preferences",
       );
     }
@@ -511,40 +508,61 @@ export default function UniversitiesBrowsePage() {
 
   const compareHref = `/universities/compare?ids=${selectedForCompare.join(",")}`;
 
+  const queryError =
+    (universitiesQuery.error as Error | null) ??
+    (coursesQuery.error as Error | null) ??
+    (semanticQuery.error as Error | null) ??
+    (recommendationsQuery.error as Error | null) ??
+    (favoritesQuery.error as Error | null);
+
+  const error = actionError ?? queryError?.message ?? null;
+
   const renderUniversityCard = (
     university: University,
     source: "recommended" | "default" = "default",
+    index: number = 0,
   ) => (
-    <UniversityCard
+    <motion.div
       key={university.id}
-      university={{
-        id: university.id,
-        name: university.name,
-        location: university.location,
-        photos: university.photos,
-        description: university.description,
-        coursesCount: coursesCountByUniversity[university.id] ?? 0,
-        isFavorite: Boolean(favoriteIdByUniversity[university.id]),
-        onToggleFavorite: canUsePersonalizedActions
-          ? handleToggleFavorite
-          : undefined,
-        isSelectedForCompare: selectedForCompare.includes(university.id),
-        onToggleCompare: handleToggleCompare,
-        recommendationScore:
-          source === "recommended"
-            ? recommendationMetaByUniversityId[university.id]?.score
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, delay: index * 0.05 }}
+    >
+      <UniversityCard
+        university={{
+          id: university.id,
+          name: university.name,
+          location: university.location,
+          photos: university.photos,
+          description: university.description,
+          coursesCount: coursesCountByUniversity[university.id] ?? 0,
+          isFavorite: Boolean(favoriteIdByUniversity[university.id]),
+          onToggleFavorite: canUsePersonalizedActions
+            ? handleToggleFavorite
             : undefined,
-        recommendationReason:
-          source === "recommended"
-            ? recommendationMetaByUniversityId[university.id]?.reason
-            : undefined,
-      }}
-    />
+          isSelectedForCompare: selectedForCompare.includes(university.id),
+          onToggleCompare: handleToggleCompare,
+          recommendationScore:
+            source === "recommended"
+              ? recommendationMetaByUniversityId[university.id]?.score
+              : undefined,
+          recommendationReason:
+            source === "recommended"
+              ? recommendationMetaByUniversityId[university.id]?.reason
+              : undefined,
+        }}
+      />
+    </motion.div>
   );
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-6 py-8">
-      <section className="relative overflow-hidden rounded-3xl border border-border/70 bg-linear-to-br from-primary/10 via-background to-accent/10 p-6 md:p-8">
+      <motion.section
+        className="relative overflow-hidden rounded-3xl border border-border/70 bg-linear-to-br from-primary/10 via-background to-accent/10 p-6 md:p-8"
+        initial={{ opacity: 0, y: -16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+      >
         <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-primary/15 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 left-1/3 h-52 w-52 rounded-full bg-accent/15 blur-3xl" />
         <div className="relative">
@@ -571,7 +589,7 @@ export default function UniversitiesBrowsePage() {
             }
           />
         </div>
-      </section>
+      </motion.section>
 
       <section className="space-y-3 rounded-2xl border border-border/80 bg-card p-4 shadow-sm">
         <h2 className="text-base font-semibold tracking-tight">
@@ -580,7 +598,10 @@ export default function UniversitiesBrowsePage() {
         <div className="grid gap-3 md:grid-cols-[1fr_auto_auto_auto]">
           <Input
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setPage(1);
+              setQuery(e.target.value);
+            }}
             placeholder={
               searchMode === "semantic"
                 ? "Describe your ideal university..."
@@ -590,7 +611,10 @@ export default function UniversitiesBrowsePage() {
           <select
             className="h-9 w-full rounded-md border border-border bg-background px-3 text-sm"
             value={country}
-            onChange={(e) => setCountry(e.target.value)}
+            onChange={(e) => {
+              setPage(1);
+              setCountry(e.target.value);
+            }}
           >
             <option value="all">All countries</option>
             {countries.map((item) => (
@@ -602,13 +626,19 @@ export default function UniversitiesBrowsePage() {
           <div className="grid grid-cols-2 gap-2">
             <Button
               variant={searchMode === "normal" ? "default" : "outline"}
-              onClick={() => setSearchMode("normal")}
+              onClick={() => {
+                setPage(1);
+                setSearchMode("normal");
+              }}
             >
               Normal
             </Button>
             <Button
               variant={searchMode === "semantic" ? "default" : "outline"}
-              onClick={() => setSearchMode("semantic")}
+              onClick={() => {
+                setPage(1);
+                setSearchMode("semantic");
+              }}
             >
               Semantic
             </Button>
@@ -632,9 +662,15 @@ export default function UniversitiesBrowsePage() {
       {isLoading ? (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 6 }).map((_, index) => (
-            <div
+            <motion.div
               key={`loading-card-${index}`}
-              className="h-72 animate-pulse rounded-2xl border border-border bg-muted/60"
+              className="h-72 rounded-2xl border border-border bg-muted/60"
+              animate={{ opacity: [0.5, 0.8, 0.5] }}
+              transition={{
+                duration: 2,
+                repeat: Infinity,
+                delay: index * 0.1,
+              }}
             />
           ))}
         </div>
@@ -671,8 +707,8 @@ export default function UniversitiesBrowsePage() {
 
         {recommendedUniversities.length > 0 ? (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {recommendedUniversities.map((university) =>
-              renderUniversityCard(university, "recommended"),
+            {recommendedUniversities.map((university, idx) =>
+              renderUniversityCard(university, "recommended", idx),
             )}
           </div>
         ) : null}
@@ -689,7 +725,9 @@ export default function UniversitiesBrowsePage() {
           </p>
         ) : (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {hotPicks.map((university) => renderUniversityCard(university))}
+            {hotPicks.map((university, idx) =>
+              renderUniversityCard(university, "default", idx),
+            )}
           </div>
         )}
       </section>
@@ -708,8 +746,8 @@ export default function UniversitiesBrowsePage() {
           </p>
         ) : (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {paginatedUniversities.map((university) =>
-              renderUniversityCard(university),
+            {paginatedUniversities.map((university, idx) =>
+              renderUniversityCard(university, "default", idx),
             )}
           </div>
         )}

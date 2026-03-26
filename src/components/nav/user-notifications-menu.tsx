@@ -1,5 +1,6 @@
 "use client";
 
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Bell } from "lucide-react";
@@ -29,6 +30,7 @@ type NotificationResponse = {
 };
 
 type StreamState = "connecting" | "live" | "reconnecting";
+const NOTIFICATIONS_QUERY_KEY = ["notifications", "menu", 8] as const;
 
 function relativeTime(value: string): string {
   const time = new Date(value).getTime();
@@ -47,28 +49,38 @@ function relativeTime(value: string): string {
 }
 
 export function UserNotificationsMenu() {
-  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
-  const [unreadCount, setUnreadCount] = useState(0);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
   const [streamState, setStreamState] = useState<StreamState>("connecting");
   const lastSeenRef = useRef<string | undefined>(undefined);
   const reconnectTimerRef = useRef<number | null>(null);
   const eventSourceRef = useRef<EventSource | null>(null);
 
-  const loadNotifications = useCallback(async () => {
+  const notificationsQuery = useQuery({
+    queryKey: NOTIFICATIONS_QUERY_KEY,
+    queryFn: () => apiFetch<NotificationResponse>("/api/notifications?take=8"),
+    refetchOnWindowFocus: false,
+  });
+
+  const notifications = useMemo(
+    () => notificationsQuery.data?.notifications ?? [],
+    [notificationsQuery.data?.notifications],
+  );
+  const unreadCount = notificationsQuery.data?.unreadCount ?? 0;
+  const loading = notificationsQuery.isLoading;
+
+  useEffect(() => {
+    lastSeenRef.current = notifications[0]?.createdAt;
+  }, [notifications]);
+
+  const refreshNotifications = useCallback(async () => {
     try {
-      const payload = await apiFetch<NotificationResponse>(
-        "/api/notifications?take=8",
-      );
-      setNotifications(payload.notifications);
-      setUnreadCount(payload.unreadCount);
-      lastSeenRef.current = payload.notifications[0]?.createdAt;
+      await queryClient.invalidateQueries({
+        queryKey: NOTIFICATIONS_QUERY_KEY,
+      });
     } catch {
       // Keep navbar resilient if notifications fail.
-    } finally {
-      setLoading(false);
     }
-  }, []);
+  }, [queryClient]);
 
   const closeStream = useCallback(() => {
     if (eventSourceRef.current) {
@@ -82,102 +94,127 @@ export function UserNotificationsMenu() {
     }
   }, []);
 
-  const openStream = useCallback(() => {
-    closeStream();
-    setStreamState("connecting");
-
-    const params = new URLSearchParams({
-      stream: "1",
-      take: "100",
-    });
-
-    if (lastSeenRef.current) {
-      params.set("after", lastSeenRef.current);
-    }
-
-    const eventSource = new EventSource(
-      `/api/notifications?${params.toString()}`,
-    );
-    eventSourceRef.current = eventSource;
-
-    eventSource.addEventListener("ready", () => {
-      setLoading(false);
-      setStreamState("live");
-    });
-
-    eventSource.addEventListener("notifications", (event) => {
-      try {
-        const incoming = JSON.parse(
-          (event as MessageEvent).data,
-        ) as NotificationItem[];
-
-        if (!Array.isArray(incoming) || incoming.length === 0) return;
-
-        setNotifications((prev) => {
-          const merged = [...incoming, ...prev];
-          const deduped = merged.filter(
-            (item, index, array) =>
-              array.findIndex((candidate) => candidate.id === item.id) ===
-              index,
-          );
-
-          const sorted = deduped
-            .sort(
-              (a, b) =>
-                new Date(b.createdAt).getTime() -
-                new Date(a.createdAt).getTime(),
-            )
-            .slice(0, 8);
-
-          lastSeenRef.current = sorted[0]?.createdAt;
-          return sorted;
-        });
-
-        setUnreadCount(
-          (prev) => prev + incoming.filter((item) => !item.isRead).length,
-        );
-        setStreamState("live");
-      } catch {
-        // Ignore malformed payloads and keep stream alive.
-      }
-    });
-
-    eventSource.onerror = () => {
-      setStreamState("reconnecting");
+  const openStream = useCallback(
+    function openStreamInternal() {
       closeStream();
-      void loadNotifications();
+      setStreamState("connecting");
 
-      reconnectTimerRef.current = window.setTimeout(() => {
-        openStream();
-      }, 2000);
-    };
-  }, [closeStream, loadNotifications]);
+      const params = new URLSearchParams({
+        stream: "1",
+        take: "100",
+      });
+
+      if (lastSeenRef.current) {
+        params.set("after", lastSeenRef.current);
+      }
+
+      const eventSource = new EventSource(
+        `/api/notifications?${params.toString()}`,
+      );
+      eventSourceRef.current = eventSource;
+
+      eventSource.addEventListener("ready", () => {
+        setStreamState("live");
+      });
+
+      eventSource.addEventListener("notifications", (event) => {
+        try {
+          const incoming = JSON.parse(
+            (event as MessageEvent).data,
+          ) as NotificationItem[];
+
+          if (!Array.isArray(incoming) || incoming.length === 0) return;
+
+          queryClient.setQueryData<NotificationResponse | undefined>(
+            NOTIFICATIONS_QUERY_KEY,
+            (current) => {
+              const existing = current?.notifications ?? [];
+              const merged = [...incoming, ...existing];
+              const deduped = merged.filter(
+                (item, index, array) =>
+                  array.findIndex((candidate) => candidate.id === item.id) ===
+                  index,
+              );
+
+              const sorted = deduped
+                .sort(
+                  (a, b) =>
+                    new Date(b.createdAt).getTime() -
+                    new Date(a.createdAt).getTime(),
+                )
+                .slice(0, 8);
+
+              const currentUnread = current?.unreadCount ?? 0;
+              const newUnread = incoming.filter((item) => !item.isRead).length;
+
+              lastSeenRef.current = sorted[0]?.createdAt;
+
+              return {
+                notifications: sorted,
+                unreadCount: currentUnread + newUnread,
+              };
+            },
+          );
+          setStreamState("live");
+        } catch {
+          // Ignore malformed payloads and keep stream alive.
+        }
+      });
+
+      eventSource.onerror = () => {
+        setStreamState("reconnecting");
+        closeStream();
+        void refreshNotifications();
+
+        reconnectTimerRef.current = window.setTimeout(() => {
+          openStreamInternal();
+        }, 2000);
+      };
+    },
+    [closeStream, queryClient, refreshNotifications],
+  );
 
   useEffect(() => {
-    void loadNotifications();
     openStream();
 
     return () => {
       closeStream();
     };
-  }, [closeStream, loadNotifications, openStream]);
+  }, [closeStream, openStream]);
 
   const unreadItems = useMemo(
     () => notifications.filter((item) => !item.isRead).length,
     [notifications],
   );
 
-  const markAsRead = async (id: string) => {
-    try {
-      await apiFetch(`/api/notifications/${id}`, {
+  const markAsReadMutation = useMutation({
+    mutationFn: (id: string) =>
+      apiFetch(`/api/notifications/${id}`, {
         method: "PATCH",
         body: JSON.stringify({ isRead: true }),
-      });
+      }),
+    onSuccess: (_, id) => {
+      queryClient.setQueryData<NotificationResponse | undefined>(
+        NOTIFICATIONS_QUERY_KEY,
+        (current) => {
+          if (!current) return current;
 
-      setNotifications((prev) =>
-        prev.map((item) => (item.id === id ? { ...item, isRead: true } : item)),
+          const nextNotifications = current.notifications.map((item) =>
+            item.id === id ? { ...item, isRead: true } : item,
+          );
+
+          return {
+            notifications: nextNotifications,
+            unreadCount: Math.max(0, current.unreadCount - 1),
+          };
+        },
       );
-      setUnreadCount((prev) => Math.max(0, prev - 1));
+    },
+  });
+
+  const markAsRead = async (id: string) => {
+    try {
+      await markAsReadMutation.mutateAsync(id);
     } catch {
       // Keep menu responsive even if update fails.
     }

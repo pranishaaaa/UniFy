@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BookmarkPlus } from "lucide-react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
@@ -27,37 +28,46 @@ type Course = {
 };
 
 export default function FavoritesPage() {
-  const [universities, setUniversities] = useState<University[]>([]);
-  const [favorites, setFavorites] = useState<Favorite[]>([]);
-  const [courses, setCourses] = useState<Course[]>([]);
+  const queryClient = useQueryClient();
   const [selectedForCompare, setSelectedForCompare] = useState<string[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const load = async () => {
-      setIsLoading(true);
-      setError(null);
+  const universitiesQuery = useQuery({
+    queryKey: ["universities"],
+    queryFn: () => apiFetch<University[]>("/api/universities"),
+  });
 
-      try {
-        const [universitiesData, favoritesData, coursesData] = await Promise.all([
-          apiFetch<University[]>("/api/universities"),
-          apiFetch<Favorite[]>("/api/favorites"),
-          apiFetch<Course[]>("/api/courses"),
-        ]);
+  const favoritesQuery = useQuery({
+    queryKey: ["favorites"],
+    queryFn: () => apiFetch<Favorite[]>("/api/favorites"),
+  });
 
-        setUniversities(universitiesData);
-        setFavorites(favoritesData);
-        setCourses(coursesData);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : "Failed to load favorites");
-      } finally {
-        setIsLoading(false);
-      }
-    };
+  const coursesQuery = useQuery({
+    queryKey: ["courses"],
+    queryFn: () => apiFetch<Course[]>("/api/courses"),
+  });
 
-    void load();
-  }, []);
+  const universities = useMemo(
+    () => universitiesQuery.data ?? [],
+    [universitiesQuery.data],
+  );
+  const favorites = useMemo(
+    () => favoritesQuery.data ?? [],
+    [favoritesQuery.data],
+  );
+  const courses = useMemo(() => coursesQuery.data ?? [], [coursesQuery.data]);
+  const isLoading =
+    universitiesQuery.isLoading ||
+    favoritesQuery.isLoading ||
+    coursesQuery.isLoading;
+
+  const removeFavoriteMutation = useMutation({
+    mutationFn: (favoriteId: string) =>
+      apiFetch(`/api/favorites/${favoriteId}`, { method: "DELETE" }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["favorites"] });
+    },
+  });
 
   const favoriteIdByUniversity = useMemo(() => {
     return favorites.reduce<Record<string, string>>((acc, favorite) => {
@@ -67,7 +77,9 @@ export default function FavoritesPage() {
   }, [favorites]);
 
   const favoriteUniversities = useMemo(() => {
-    const favoriteIds = new Set(favorites.map((favorite) => favorite.universityId));
+    const favoriteIds = new Set(
+      favorites.map((favorite) => favorite.universityId),
+    );
     return universities.filter((university) => favoriteIds.has(university.id));
   }, [favorites, universities]);
 
@@ -83,11 +95,13 @@ export default function FavoritesPage() {
     if (!favoriteId) return;
 
     try {
-      await apiFetch(`/api/favorites/${favoriteId}`, { method: "DELETE" });
-      setFavorites((prev) => prev.filter((favorite) => favorite.id !== favoriteId));
+      setActionError(null);
+      await removeFavoriteMutation.mutateAsync(favoriteId);
       setSelectedForCompare((prev) => prev.filter((id) => id !== universityId));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to remove favorite");
+      setActionError(
+        err instanceof Error ? err.message : "Failed to remove favorite",
+      );
     }
   };
 
@@ -106,6 +120,11 @@ export default function FavoritesPage() {
   };
 
   const compareHref = `/universities/compare?ids=${selectedForCompare.join(",")}`;
+  const queryError =
+    (universitiesQuery.error as Error | null) ??
+    (favoritesQuery.error as Error | null) ??
+    (coursesQuery.error as Error | null);
+  const error = actionError ?? queryError?.message ?? null;
 
   return (
     <div className="mx-auto max-w-7xl px-6 py-8">
@@ -115,15 +134,21 @@ export default function FavoritesPage() {
         actions={
           selectedForCompare.length >= 2 ? (
             <Button asChild>
-              <Link href={compareHref}>Compare Selected ({selectedForCompare.length})</Link>
+              <Link href={compareHref}>
+                Compare Selected ({selectedForCompare.length})
+              </Link>
             </Button>
           ) : (
-            <Button disabled>Compare Selected ({selectedForCompare.length})</Button>
+            <Button disabled>
+              Compare Selected ({selectedForCompare.length})
+            </Button>
           )
         }
       />
       {error ? <p className="mb-4 text-sm text-destructive">{error}</p> : null}
-      {isLoading ? <p className="text-sm text-muted-foreground">Loading favorites...</p> : null}
+      {isLoading ? (
+        <p className="text-sm text-muted-foreground">Loading favorites...</p>
+      ) : null}
       {!isLoading && favoriteUniversities.length === 0 ? (
         <EmptyState
           icon={BookmarkPlus}
@@ -149,7 +174,9 @@ export default function FavoritesPage() {
                 coursesCount: coursesCountByUniversity[university.id] ?? 0,
                 isFavorite: true,
                 onToggleFavorite: handleToggleFavorite,
-                isSelectedForCompare: selectedForCompare.includes(university.id),
+                isSelectedForCompare: selectedForCompare.includes(
+                  university.id,
+                ),
                 onToggleCompare: handleToggleCompare,
               }}
             />

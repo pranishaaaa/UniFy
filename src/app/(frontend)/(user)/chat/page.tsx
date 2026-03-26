@@ -1,5 +1,6 @@
 "use client";
 
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { PageHeader } from "@/components/shared/page-header";
@@ -20,6 +21,7 @@ type ChatListItem = {
 };
 
 type StreamState = "connecting" | "live" | "reconnecting";
+const CHAT_LIST_QUERY_KEY = ["chat", "list"] as const;
 
 function extractPreview(encryptedMessage: string): string {
   try {
@@ -34,25 +36,23 @@ function extractPreview(encryptedMessage: string): string {
 }
 
 export default function UserChatListPage() {
-  const [chats, setChats] = useState<ChatListItem[]>([]);
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
   const [streamState, setStreamState] = useState<StreamState>("connecting");
   const reconnectTimerRef = useRef<number | null>(null);
   const eventSourceRef = useRef<EventSource | null>(null);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await apiFetch<ChatListItem[]>("/api/chat");
-      setChats(data);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load chats");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const chatsQuery = useQuery({
+    queryKey: CHAT_LIST_QUERY_KEY,
+    queryFn: () => apiFetch<ChatListItem[]>("/api/chat"),
+  });
+
+  const chats = chatsQuery.data ?? [];
+  const error = chatsQuery.error as Error | null;
+  const loading = chatsQuery.isLoading;
+
+  const refreshChats = useCallback(async () => {
+    await queryClient.invalidateQueries({ queryKey: CHAT_LIST_QUERY_KEY });
+  }, [queryClient]);
 
   const closeStream = useCallback(() => {
     if (eventSourceRef.current) {
@@ -66,52 +66,52 @@ export default function UserChatListPage() {
     }
   }, []);
 
-  const openStream = useCallback(() => {
-    closeStream();
-    setStreamState("connecting");
-
-    const eventSource = new EventSource("/api/chat?stream=1");
-    eventSourceRef.current = eventSource;
-
-    eventSource.addEventListener("ready", () => {
-      setLoading(false);
-      setStreamState("live");
-    });
-
-    eventSource.addEventListener("chats", (event) => {
-      try {
-        const incoming = JSON.parse(
-          (event as MessageEvent).data,
-        ) as ChatListItem[];
-        if (!Array.isArray(incoming)) return;
-
-        setChats(incoming);
-        setLoading(false);
-        setStreamState("live");
-      } catch {
-        // Ignore malformed stream payloads.
-      }
-    });
-
-    eventSource.onerror = () => {
-      setStreamState("reconnecting");
+  const openStream = useCallback(
+    function openStreamInternal() {
       closeStream();
-      void load();
+      setStreamState("connecting");
 
-      reconnectTimerRef.current = window.setTimeout(() => {
-        openStream();
-      }, 2000);
-    };
-  }, [closeStream, load]);
+      const eventSource = new EventSource("/api/chat?stream=1");
+      eventSourceRef.current = eventSource;
+
+      eventSource.addEventListener("ready", () => {
+        setStreamState("live");
+      });
+
+      eventSource.addEventListener("chats", (event) => {
+        try {
+          const incoming = JSON.parse(
+            (event as MessageEvent).data,
+          ) as ChatListItem[];
+          if (!Array.isArray(incoming)) return;
+
+          queryClient.setQueryData(CHAT_LIST_QUERY_KEY, incoming);
+          setStreamState("live");
+        } catch {
+          // Ignore malformed stream payloads.
+        }
+      });
+
+      eventSource.onerror = () => {
+        setStreamState("reconnecting");
+        closeStream();
+        void refreshChats();
+
+        reconnectTimerRef.current = window.setTimeout(() => {
+          openStreamInternal();
+        }, 2000);
+      };
+    },
+    [closeStream, queryClient, refreshChats],
+  );
 
   useEffect(() => {
-    void load();
     openStream();
 
     return () => {
       closeStream();
     };
-  }, [closeStream, load, openStream]);
+  }, [closeStream, openStream]);
 
   return (
     <div className="mx-auto max-w-6xl px-6 py-8 space-y-6">
@@ -134,7 +134,9 @@ export default function UserChatListPage() {
         }
       />
 
-      {error ? <p className="text-sm text-destructive">{error}</p> : null}
+      {error ? (
+        <p className="text-sm text-destructive">{error.message}</p>
+      ) : null}
       {loading ? (
         <p className="text-sm text-muted-foreground">Loading chats...</p>
       ) : null}

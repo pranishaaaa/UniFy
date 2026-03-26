@@ -1,5 +1,6 @@
 "use client";
 
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -31,6 +32,7 @@ type ChatDetailPayload = {
 };
 
 type StreamState = "connecting" | "live" | "reconnecting";
+const chatDetailQueryKey = (id: string) => ["chat", "detail", id] as const;
 
 type Envelope = {
   version: 1;
@@ -96,30 +98,52 @@ function createEnvelope(
 export default function ChatDetailPage() {
   const params = useParams<{ id: string }>();
   const { user } = useAuth();
+  const queryClient = useQueryClient();
 
-  const [payload, setPayload] = useState<ChatDetailPayload | null>(null);
   const [draft, setDraft] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [sending, setSending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [streamState, setStreamState] = useState<StreamState>("connecting");
   const lastSeenRef = useRef<string | undefined>(undefined);
   const reconnectTimerRef = useRef<number | null>(null);
   const eventSourceRef = useRef<EventSource | null>(null);
 
-  const load = useCallback(async () => {
-    if (!params?.id) return;
+  const chatQuery = useQuery({
+    queryKey: params?.id ? chatDetailQueryKey(params.id) : ["chat", "detail"],
+    enabled: Boolean(params?.id),
+    queryFn: () => apiFetch<ChatDetailPayload>(`/api/chat/${params.id}`),
+  });
 
-    try {
-      const data = await apiFetch<ChatDetailPayload>(`/api/chat/${params.id}`);
-      setPayload(data);
-      lastSeenRef.current = data.messages[data.messages.length - 1]?.createdAt;
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to load chat");
-    } finally {
-      setLoading(false);
-    }
-  }, [params?.id]);
+  const payload = chatQuery.data ?? null;
+  const loading = chatQuery.isLoading;
+
+  const refreshChat = useCallback(async () => {
+    if (!params?.id) return;
+    await queryClient.invalidateQueries({
+      queryKey: chatDetailQueryKey(params.id),
+    });
+  }, [params?.id, queryClient]);
+
+  const sendMessageMutation = useMutation({
+    mutationFn: (encryptedMessage: Envelope) => {
+      if (!params?.id) {
+        throw new Error("Chat id is missing");
+      }
+
+      return apiFetch(`/api/chat/${params.id}`, {
+        method: "POST",
+        body: JSON.stringify({ encryptedMessage }),
+      });
+    },
+    onSuccess: async () => {
+      await refreshChat();
+    },
+  });
+
+  useEffect(() => {
+    if (!payload) return;
+    lastSeenRef.current =
+      payload.messages[payload.messages.length - 1]?.createdAt;
+  }, [payload]);
 
   const closeStream = useCallback(() => {
     if (eventSourceRef.current) {
@@ -133,76 +157,80 @@ export default function ChatDetailPage() {
     }
   }, []);
 
-  const openStream = useCallback(() => {
-    if (!params?.id) return;
+  const openStream = useCallback(
+    function openStreamInternal() {
+      if (!params?.id) return;
 
-    closeStream();
-    setStreamState("connecting");
-
-    const query = new URLSearchParams({ stream: "1", take: "100" });
-    if (lastSeenRef.current) {
-      query.set("after", lastSeenRef.current);
-    }
-
-    const eventSource = new EventSource(
-      `/api/chat/${params.id}?${query.toString()}`,
-    );
-    eventSourceRef.current = eventSource;
-
-    eventSource.addEventListener("ready", () => {
-      setStreamState("live");
-    });
-
-    eventSource.addEventListener("messages", (event) => {
-      try {
-        const incoming = JSON.parse(
-          (event as MessageEvent).data,
-        ) as ChatMessage[];
-        if (!Array.isArray(incoming) || incoming.length === 0) return;
-
-        setPayload((prev) => {
-          if (!prev) return prev;
-
-          const merged = [...prev.messages, ...incoming];
-          const deduped = merged.filter(
-            (item, index, array) =>
-              array.findIndex((candidate) => candidate.id === item.id) ===
-              index,
-          );
-
-          const sortedMessages = deduped.sort(
-            (a, b) =>
-              new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(),
-          );
-          lastSeenRef.current =
-            sortedMessages[sortedMessages.length - 1]?.createdAt;
-
-          return {
-            ...prev,
-            messages: sortedMessages,
-          };
-        });
-
-        setStreamState("live");
-      } catch {
-        // Ignore malformed payloads and keep stream alive.
-      }
-    });
-
-    eventSource.onerror = () => {
-      setStreamState("reconnecting");
       closeStream();
-      void load();
+      setStreamState("connecting");
 
-      reconnectTimerRef.current = window.setTimeout(() => {
-        openStream();
-      }, 2000);
-    };
-  }, [closeStream, load, params?.id]);
+      const query = new URLSearchParams({ stream: "1", take: "100" });
+      if (lastSeenRef.current) {
+        query.set("after", lastSeenRef.current);
+      }
 
-  useEffect(() => {
-    void load();
-  }, [load]);
+      const eventSource = new EventSource(
+        `/api/chat/${params.id}?${query.toString()}`,
+      );
+      eventSourceRef.current = eventSource;
+
+      eventSource.addEventListener("ready", () => {
+        setStreamState("live");
+      });
+
+      eventSource.addEventListener("messages", (event) => {
+        try {
+          const incoming = JSON.parse(
+            (event as MessageEvent).data,
+          ) as ChatMessage[];
+          if (!Array.isArray(incoming) || incoming.length === 0) return;
+
+          queryClient.setQueryData<ChatDetailPayload | undefined>(
+            chatDetailQueryKey(params.id),
+            (current) => {
+              if (!current) return current;
+
+              const merged = [...current.messages, ...incoming];
+              const deduped = merged.filter(
+                (item, index, array) =>
+                  array.findIndex((candidate) => candidate.id === item.id) ===
+                  index,
+              );
+
+              const sortedMessages = deduped.sort(
+                (a, b) =>
+                  new Date(a.createdAt).getTime() -
+                  new Date(b.createdAt).getTime(),
+              );
+
+              lastSeenRef.current =
+                sortedMessages[sortedMessages.length - 1]?.createdAt;
+
+              return {
+                ...current,
+                messages: sortedMessages,
+              };
+            },
+          );
+
+          setStreamState("live");
+        } catch {
+          // Ignore malformed payloads and keep stream alive.
+        }
+      });
+
+      eventSource.onerror = () => {
+        setStreamState("reconnecting");
+        closeStream();
+        void refreshChat();
+
+        reconnectTimerRef.current = window.setTimeout(() => {
+          openStreamInternal();
+        }, 2000);
+      };
+    },
+    [closeStream, params?.id, queryClient, refreshChat],
+  );
 
   useEffect(() => {
     if (!params?.id) return;
@@ -226,8 +254,7 @@ export default function ChatDetailPage() {
   const sendMessage = async () => {
     if (!params?.id || !draft.trim() || !user || !recipientUserId) return;
 
-    setSending(true);
-    setError(null);
+    setActionError(null);
 
     try {
       const encryptedMessage = createEnvelope(
@@ -236,19 +263,19 @@ export default function ChatDetailPage() {
         recipientUserId,
       );
 
-      await apiFetch(`/api/chat/${params.id}`, {
-        method: "POST",
-        body: JSON.stringify({ encryptedMessage }),
-      });
+      await sendMessageMutation.mutateAsync(encryptedMessage);
 
       setDraft("");
-      await load();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to send message");
-    } finally {
-      setSending(false);
+      setActionError(
+        err instanceof Error ? err.message : "Failed to send message",
+      );
     }
   };
+
+  const error =
+    actionError ??
+    (chatQuery.error instanceof Error ? chatQuery.error.message : null);
 
   return (
     <div className="mx-auto max-w-5xl px-6 py-8 space-y-6">
@@ -326,9 +353,9 @@ export default function ChatDetailPage() {
           />
           <Button
             onClick={() => void sendMessage()}
-            disabled={sending || !draft.trim()}
+            disabled={sendMessageMutation.isPending || !draft.trim()}
           >
-            {sending ? "Sending..." : "Send"}
+            {sendMessageMutation.isPending ? "Sending..." : "Send"}
           </Button>
         </div>
       </div>

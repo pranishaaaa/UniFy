@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { ArrowRight, Flame, Sparkles } from "lucide-react";
+import { motion } from "motion/react";
 import { UniversityCard } from "@/components/cards/university-card";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api";
@@ -133,71 +135,67 @@ function extractRecommendationData(
 }
 
 export default function StudentDashboardPage() {
-  const [universities, setUniversities] = useState<University[]>([]);
-  const [courses, setCourses] = useState<Course[]>([]);
-  const [recommendedUniversityIds, setRecommendedUniversityIds] = useState<
-    string[]
-  >([]);
-  const [
-    recommendationMetaByUniversityId,
-    setRecommendationMetaByUniversityId,
-  ] = useState<Record<string, RecommendationMeta>>({});
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const universitiesQuery = useQuery({
+    queryKey: ["universities"],
+    queryFn: () => apiFetch<University[]>("/api/universities"),
+  });
 
-  useEffect(() => {
-    const load = async () => {
-      setIsLoading(true);
-      setError(null);
+  const coursesQuery = useQuery({
+    queryKey: ["courses"],
+    queryFn: () => apiFetch<Course[]>("/api/courses"),
+  });
 
-      try {
-        const [universitiesData, coursesData] = await Promise.all([
-          apiFetch<University[]>("/api/universities"),
-          apiFetch<Course[]>("/api/courses"),
-        ]);
+  const recommendationQuery = useQuery({
+    queryKey: ["recommendations", "dashboard", RECOMMENDATION_SIZE],
+    enabled:
+      (universitiesQuery.data?.length ?? 0) > 0 &&
+      (coursesQuery.data?.length ?? 0) > 0,
+    queryFn: () =>
+      apiFetch<unknown>("/api/recommendations", {
+        method: "POST",
+        body: JSON.stringify({ topN: RECOMMENDATION_SIZE }),
+      }),
+    retry: false,
+  });
 
-        setUniversities(universitiesData);
-        setCourses(coursesData);
+  const universities = useMemo(
+    () => universitiesQuery.data ?? [],
+    [universitiesQuery.data],
+  );
+  const courses = useMemo(() => coursesQuery.data ?? [], [coursesQuery.data]);
+  const isLoading = universitiesQuery.isLoading || coursesQuery.isLoading;
+  const error = (universitiesQuery.error ?? coursesQuery.error) as Error | null;
 
-        try {
-          const recommendationPayload = await apiFetch<unknown>(
-            "/api/recommendations",
-            {
-              method: "POST",
-              body: JSON.stringify({ topN: RECOMMENDATION_SIZE }),
-            },
-          );
-
-          const recommendationData = extractRecommendationData(
-            recommendationPayload,
-            new Set(universitiesData.map((university) => university.id)),
-            coursesData.reduce<Record<string, string>>((acc, course) => {
-              acc[course.id] = course.universityId;
-              return acc;
-            }, {}),
-          );
-
-          setRecommendedUniversityIds(recommendationData.ids);
-          setRecommendationMetaByUniversityId(
-            recommendationData.metaByUniversityId,
-          );
-        } catch {
-          setRecommendedUniversityIds([]);
-          setRecommendationMetaByUniversityId({});
-        }
-      } catch (loadError) {
-        setError(
-          loadError instanceof Error
-            ? loadError.message
-            : "Failed to load dashboard",
-        );
-      } finally {
-        setIsLoading(false);
+  const { recommendedUniversityIds, recommendationMetaByUniversityId } =
+    useMemo(() => {
+      if (
+        !recommendationQuery.data ||
+        universities.length === 0 ||
+        courses.length === 0
+      ) {
+        return {
+          recommendedUniversityIds: [] as string[],
+          recommendationMetaByUniversityId: {} as Record<
+            string,
+            RecommendationMeta
+          >,
+        };
       }
-    };
 
-    void load();
-  }, []);
+      const recommendationData = extractRecommendationData(
+        recommendationQuery.data,
+        new Set(universities.map((university) => university.id)),
+        courses.reduce<Record<string, string>>((acc, course) => {
+          acc[course.id] = course.universityId;
+          return acc;
+        }, {}),
+      );
+
+      return {
+        recommendedUniversityIds: recommendationData.ids,
+        recommendationMetaByUniversityId: recommendationData.metaByUniversityId,
+      };
+    }, [courses, recommendationQuery.data, universities]);
 
   const coursesCountByUniversity = useMemo(() => {
     return courses.reduce<Record<string, number>>((acc, course) => {
@@ -235,7 +233,12 @@ export default function StudentDashboardPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-6 py-8">
-      <section className="relative overflow-hidden rounded-3xl border border-border/70 bg-linear-to-br from-primary/10 via-background to-accent/15 p-7 md:p-10">
+      <motion.section
+        className="relative overflow-hidden rounded-3xl border border-border/70 bg-linear-to-br from-primary/10 via-background to-accent/15 p-7 md:p-10"
+        initial={{ opacity: 0, y: -16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5 }}
+      >
         <div className="pointer-events-none absolute -right-20 -top-20 h-60 w-60 rounded-full bg-primary/20 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-24 left-1/4 h-56 w-56 rounded-full bg-accent/20 blur-3xl" />
         <div className="relative space-y-4">
@@ -263,20 +266,26 @@ export default function StudentDashboardPage() {
             </Button>
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {error ? (
         <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {error}
+          {error.message}
         </p>
       ) : null}
 
       {isLoading ? (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 3 }).map((_, index) => (
-            <div
+            <motion.div
               key={`dashboard-loading-${index}`}
-              className="h-72 animate-pulse rounded-2xl border border-border bg-muted/60"
+              className="h-72 rounded-2xl border border-border bg-muted/60"
+              animate={{ opacity: [0.5, 0.8, 0.5] }}
+              transition={{
+                duration: 2,
+                repeat: Infinity,
+                delay: index * 0.1,
+              }}
             />
           ))}
         </div>
@@ -297,23 +306,31 @@ export default function StudentDashboardPage() {
               </p>
             ) : (
               <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-                {recommended.map((university) => (
-                  <UniversityCard
+                {recommended.map((university, idx) => (
+                  <motion.div
                     key={university.id}
-                    university={{
-                      id: university.id,
-                      name: university.name,
-                      location: university.location,
-                      description: university.description,
-                      photos: university.photos,
-                      coursesCount:
-                        coursesCountByUniversity[university.id] ?? 0,
-                      recommendationScore:
-                        recommendationMetaByUniversityId[university.id]?.score,
-                      recommendationReason:
-                        recommendationMetaByUniversityId[university.id]?.reason,
-                    }}
-                  />
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.4, delay: idx * 0.05 }}
+                  >
+                    <UniversityCard
+                      university={{
+                        id: university.id,
+                        name: university.name,
+                        location: university.location,
+                        description: university.description,
+                        photos: university.photos,
+                        coursesCount:
+                          coursesCountByUniversity[university.id] ?? 0,
+                        recommendationScore:
+                          recommendationMetaByUniversityId[university.id]
+                            ?.score,
+                        recommendationReason:
+                          recommendationMetaByUniversityId[university.id]
+                            ?.reason,
+                      }}
+                    />
+                  </motion.div>
                 ))}
               </div>
             )}
@@ -331,18 +348,25 @@ export default function StudentDashboardPage() {
             </div>
 
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {hotPicks.map((university) => (
-                <UniversityCard
+              {hotPicks.map((university, idx) => (
+                <motion.div
                   key={university.id}
-                  university={{
-                    id: university.id,
-                    name: university.name,
-                    location: university.location,
-                    description: university.description,
-                    photos: university.photos,
-                    coursesCount: coursesCountByUniversity[university.id] ?? 0,
-                  }}
-                />
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, delay: idx * 0.05 }}
+                >
+                  <UniversityCard
+                    university={{
+                      id: university.id,
+                      name: university.name,
+                      location: university.location,
+                      description: university.description,
+                      photos: university.photos,
+                      coursesCount:
+                        coursesCountByUniversity[university.id] ?? 0,
+                    }}
+                  />
+                </motion.div>
               ))}
             </div>
           </div>

@@ -2,6 +2,9 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useMutation } from "@tanstack/react-query";
+import { useForm } from "react-hook-form";
+import { apiFetch, ApiError } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,74 +17,91 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 
+type LoginFormValues = {
+  email: string;
+  password: string;
+};
+
 export default function LoginPage() {
-  const [formData, setFormData] = useState({
-    email: "",
-    password: "",
+  const [socialError, setSocialError] = useState("");
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginFormValues>({
+    defaultValues: {
+      email: "",
+      password: "",
+    },
   });
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [isLoading, setIsLoading] = useState(false);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-    if (errors[name]) {
-      setErrors((prev) => ({ ...prev, [name]: "" }));
-    }
-  };
+  const loginMutation = useMutation({
+    mutationFn: (values: LoginFormValues) =>
+      apiFetch<{
+        user?: {
+          role?: "Student" | "University" | "Admin";
+        };
+      }>("/api/auth/login", {
+        method: "POST",
+        body: JSON.stringify(values),
+      }),
+  });
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
-    setErrors({});
+  const onSubmit = async (values: LoginFormValues) => {
+    setSocialError("");
 
     try {
-      const response = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
-      });
+      const data = await loginMutation.mutateAsync(values);
 
-      const data = await response.json();
+      const role = data?.user?.role;
 
-      if (!response.ok) {
-        if (data.errors) {
-          const fieldErrors: Record<string, string> = {};
-          data.errors.forEach((err: { path: string[]; message: string }) => {
-            if (err.path?.[0]) {
-              fieldErrors[err.path[0]] = err.message;
+      if (role === "Admin") {
+        window.location.assign("/dashboard/admin");
+      } else if (role === "University") {
+        window.location.assign("/dashboard/university");
+      } else {
+        window.location.assign("/dashboard");
+      }
+    } catch (error) {
+      if (error instanceof ApiError) {
+        const payload = error.data as {
+          errors?: { path: string[]; message: string }[];
+          message?: string;
+        };
+
+        if (Array.isArray(payload.errors)) {
+          payload.errors.forEach((err: { path: string[]; message: string }) => {
+            const field = err.path?.[0];
+            if (field === "email" || field === "password") {
+              setError(field, { type: "server", message: err.message });
             }
           });
-          setErrors(fieldErrors);
-        } else {
-          setErrors({ general: data.message || "Login failed" });
-        }
-      } else {
-        const role = data?.user?.role as
-          | "Student"
-          | "University"
-          | "Admin"
-          | undefined;
 
-        if (role === "Admin") {
-          window.location.href = "/dashboard/admin";
-        } else if (role === "University") {
-          window.location.href = "/dashboard/university";
-        } else {
-          window.location.href = "/dashboard";
+          return;
+        }
+
+        if (typeof payload.message === "string" && payload.message) {
+          setError("root.server", {
+            type: "server",
+            message: payload.message,
+          });
+
+          return;
         }
       }
-    } catch {
-      setErrors({ general: "Something went wrong. Please try again." });
-    } finally {
-      setIsLoading(false);
+
+      setError("root.server", {
+        type: "server",
+        message: "Something went wrong. Please try again.",
+      });
     }
   };
 
   const handleSocialClick = (provider: "Google" | "GitHub") => {
-    setErrors({
-      general: `${provider} sign-in is coming soon. Please use email and password for now.`,
-    });
+    setSocialError(
+      `${provider} sign-in is coming soon. Please use email and password for now.`,
+    );
   };
 
   return (
@@ -178,10 +198,10 @@ export default function LoginPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="px-0 lg:px-6">
-              <form onSubmit={handleSubmit} className="space-y-4">
-                {errors.general && (
+              <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+                {(errors.root?.server?.message || socialError) && (
                   <div className="p-3 rounded-lg bg-destructive/10 text-destructive text-sm">
-                    {errors.general}
+                    {errors.root?.server?.message || socialError}
                   </div>
                 )}
 
@@ -189,16 +209,17 @@ export default function LoginPage() {
                   <Label htmlFor="email">Email</Label>
                   <Input
                     id="email"
-                    name="email"
                     type="email"
                     placeholder="you@example.com"
-                    value={formData.email}
-                    onChange={handleChange}
-                    required
-                    className={errors.email ? "border-destructive" : ""}
+                    {...register("email", { required: "Email is required" })}
+                    className={
+                      errors.email?.message ? "border-destructive" : ""
+                    }
                   />
-                  {errors.email && (
-                    <p className="text-sm text-destructive">{errors.email}</p>
+                  {errors.email?.message && (
+                    <p className="text-sm text-destructive">
+                      {errors.email.message}
+                    </p>
                   )}
                 </div>
 
@@ -214,23 +235,28 @@ export default function LoginPage() {
                   </div>
                   <Input
                     id="password"
-                    name="password"
                     type="password"
                     placeholder="••••••••"
-                    value={formData.password}
-                    onChange={handleChange}
-                    required
-                    className={errors.password ? "border-destructive" : ""}
+                    {...register("password", {
+                      required: "Password is required",
+                    })}
+                    className={
+                      errors.password?.message ? "border-destructive" : ""
+                    }
                   />
-                  {errors.password && (
+                  {errors.password?.message && (
                     <p className="text-sm text-destructive">
-                      {errors.password}
+                      {errors.password.message}
                     </p>
                   )}
                 </div>
 
-                <Button type="submit" className="w-full" disabled={isLoading}>
-                  {isLoading ? (
+                <Button
+                  type="submit"
+                  className="w-full"
+                  disabled={isSubmitting || loginMutation.isPending}
+                >
+                  {isSubmitting || loginMutation.isPending ? (
                     <span className="flex items-center gap-2">
                       <svg className="animate-spin h-4 w-4" viewBox="0 0 24 24">
                         <circle
