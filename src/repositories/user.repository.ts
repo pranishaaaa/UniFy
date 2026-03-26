@@ -4,7 +4,12 @@ import type {
   RegisterUserDto,
   LoginUserDto,
 } from "@/lib/validators/user.validator";
-import { User } from "@/generated/prisma/client";
+import { StudentProfile, University, User } from "@/generated/prisma/client";
+
+type UserWithProfile = User & {
+  studentProfile: StudentProfile | null;
+  university: University | null;
+};
 
 async function register(registerUserDto: RegisterUserDto): Promise<User> {
   const existing = await prisma.user.findFirst({
@@ -90,7 +95,7 @@ async function getUsers(): Promise<User[]> {
   return users;
 }
 
-async function getUserById(userId: string): Promise<User | null> {
+async function getUserById(userId: string): Promise<UserWithProfile | null> {
   const user = await prisma.user.findUnique({
     where: { id: userId },
     include: {
@@ -98,7 +103,7 @@ async function getUserById(userId: string): Promise<User | null> {
       university: true,
     },
   });
-  return user ? user : null;
+  return user;
 }
 
 const UserRepository = {

@@ -5,10 +5,6 @@ import {
   UpdateReviewDto,
 } from "@/lib/validators/review.validator";
 
-type CreateReviewInput = CreateReviewDto & {
-  studentId: string;
-};
-
 async function getAll(): Promise<Review[]> {
   return prisma.review.findMany({
     orderBy: { createdAt: "desc" },
@@ -49,7 +45,7 @@ async function getByStudentAndUniversity(
   });
 }
 
-async function create(data: CreateReviewInput): Promise<Review> {
+async function create(data: CreateReviewDto): Promise<Review> {
   return prisma.review.create({
     data: {
       studentId: data.studentId,

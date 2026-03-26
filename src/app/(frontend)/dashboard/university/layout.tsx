@@ -2,15 +2,42 @@
 
 import { ReactNode, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { UniversityNav } from "@/components/nav/university-nav";
+import {
+  Building2,
+  ChartColumnBig,
+  Files,
+  GraduationCap,
+  MessageSquareQuote,
+} from "lucide-react";
+import { DashboardShell } from "@/components/nav/dashboard-shell";
 import { useAuth } from "@/providers/auth-provider";
+
+const links = [
+  { href: "/dashboard/university", label: "Dashboard", icon: ChartColumnBig },
+  {
+    href: "/dashboard/university/courses",
+    label: "Courses",
+    icon: GraduationCap,
+  },
+  {
+    href: "/dashboard/university/applications",
+    label: "Applications",
+    icon: Files,
+  },
+  {
+    href: "/dashboard/university/reviews",
+    label: "Reviews",
+    icon: MessageSquareQuote,
+  },
+  { href: "/dashboard/university/details", label: "Details", icon: Building2 },
+];
 
 export default function UniversityDashboardLayout({
   children,
 }: {
   children: ReactNode;
 }) {
-  const { user, loading } = useAuth();
+  const { user, loading, logout } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
@@ -25,9 +52,25 @@ export default function UniversityDashboardLayout({
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
-      <UniversityNav />
-      <main className="mx-auto max-w-7xl px-6 py-8">{children}</main>
-    </div>
+    <DashboardShell
+      userName={user.username || "University"}
+      userEmail={user.email || "university@unify.com"}
+      roleLabel="University Dashboard"
+      rootHref="/dashboard/university"
+      links={links}
+      profileItems={[
+        { label: "University Profile", href: "/dashboard/university/details" },
+        {
+          label: "Logout",
+          destructive: true,
+          onClick: async () => {
+            await logout();
+            window.location.href = "/login";
+          },
+        },
+      ]}
+    >
+      {children}
+    </DashboardShell>
   );
 }

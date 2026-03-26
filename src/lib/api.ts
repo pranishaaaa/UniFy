@@ -1,3 +1,15 @@
+export class ApiError extends Error {
+  status: number;
+  data: unknown;
+
+  constructor(message: string, status: number, data: unknown) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.data = data;
+  }
+}
+
 export async function apiFetch<T>(
   input: string,
   init?: RequestInit,
@@ -12,11 +24,18 @@ export async function apiFetch<T>(
   });
 
   const text = await response.text();
-  const data = text ? JSON.parse(text) : null;
+  const data = text ? (JSON.parse(text) as unknown) : null;
 
   if (!response.ok) {
-    const message = data?.message || data?.error || "Request failed";
-    throw new Error(message);
+    const payload =
+      typeof data === "object" && data !== null
+        ? (data as Record<string, unknown>)
+        : null;
+    const message =
+      (typeof payload?.message === "string" && payload.message) ||
+      (typeof payload?.error === "string" && payload.error) ||
+      "Request failed";
+    throw new ApiError(message, response.status, data);
   }
 
   return data as T;

@@ -86,7 +86,7 @@ function findRule(pathname: string, method: string): Rule | undefined {
   });
 }
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Allow auth endpoints and public routes

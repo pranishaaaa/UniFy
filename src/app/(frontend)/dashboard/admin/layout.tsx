@@ -2,11 +2,27 @@
 
 import { ReactNode, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { AdminNav } from "@/components/nav/admin-nav";
+import { BarChart3, Building2, ShieldCheck, Users } from "lucide-react";
+import { DashboardShell } from "@/components/nav/dashboard-shell";
 import { useAuth } from "@/providers/auth-provider";
 
-export default function AdminDashboardLayout({ children }: { children: ReactNode }) {
-  const { user, loading } = useAuth();
+const links = [
+  { href: "/dashboard/admin", label: "Overview", icon: BarChart3 },
+  {
+    href: "/dashboard/admin/universities",
+    label: "Universities",
+    icon: Building2,
+  },
+  { href: "/dashboard/admin/users", label: "Users", icon: Users },
+  { href: "/dashboard/admin/reports", label: "Reports", icon: ShieldCheck },
+];
+
+export default function AdminDashboardLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const { user, loading, logout } = useAuth();
   const router = useRouter();
 
   useEffect(() => {
@@ -21,9 +37,25 @@ export default function AdminDashboardLayout({ children }: { children: ReactNode
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
-      <AdminNav />
-      <main className="mx-auto max-w-7xl px-6 py-8">{children}</main>
-    </div>
+    <DashboardShell
+      userName={user.username || "Admin"}
+      userEmail={user.email || "admin@unify.com"}
+      roleLabel="Admin Console"
+      rootHref="/dashboard/admin"
+      links={links}
+      profileItems={[
+        { label: "Account Settings", href: "/dashboard/admin/settings" },
+        {
+          label: "Logout",
+          destructive: true,
+          onClick: async () => {
+            await logout();
+            window.location.href = "/login";
+          },
+        },
+      ]}
+    >
+      {children}
+    </DashboardShell>
   );
 }

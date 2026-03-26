@@ -8,12 +8,17 @@ import { NextRequest } from "next/server";
 export const GET = withRoles(
   [Role.Student, Role.University, Role.Admin],
   async (
-    _req: NextRequest,
-    { params }: { params: Promise<{ id: string }> },
+    request: NextRequest,
+    { params }: { params: Promise<Record<string, string>> },
     auth,
   ) => {
+    void request;
     try {
-      const { id } = await params;
+      const id = (await params).id;
+
+      if (!id) {
+        return NextResponse.json({ error: "Missing user id" }, { status: 400 });
+      }
 
       if (auth.role !== Role.Admin && auth.userId !== id) {
         return NextResponse.json({ error: "Forbidden" }, { status: 403 });

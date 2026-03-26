@@ -1,67 +1,101 @@
 "use client";
 
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiFetch, ApiError } from "@/lib/api";
 import { ReadUserDto } from "@/lib/validators/user.validator";
-import {
-  createContext,
-  useContext,
-  useState,
-  useEffect,
-  ReactNode,
-} from "react";
+import { createContext, useContext, ReactNode } from "react";
 
 interface AuthContextType {
   user: ReadUserDto | null;
   login: (email: string, password: string) => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
   loading: boolean;
 }
 
 const AuthContext = createContext<AuthContextType>({
   user: null,
   login: async () => {},
-  logout: () => {},
+  logout: async () => {},
   loading: true,
 });
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
 
-  useEffect(() => {
-    const fetchUser = async () => {
+  const profileQuery = useQuery({
+    queryKey: ["auth", "profile"],
+    queryFn: async () => {
       try {
-        const res = await fetch("/api/auth/profile");
-        if (res.ok) {
-          const data = await res.json();
-          setUser(data);
+        const payload = await apiFetch<ReadUserDto | { user?: ReadUserDto }>(
+          "/api/auth/profile",
+        );
+
+        if (
+          typeof payload === "object" &&
+          payload !== null &&
+          "user" in payload
+        ) {
+          return (payload as { user?: ReadUserDto }).user ?? null;
         }
-      } catch (err) {
-        console.error("Failed to fetch user:", err);
-      } finally {
-        setLoading(false);
+
+        return payload as ReadUserDto;
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 401) {
+          return null;
+        }
+
+        throw error;
       }
-    };
-    fetchUser();
-  }, []);
+    },
+    retry: false,
+  });
+
+  const loginMutation = useMutation({
+    mutationFn: (credentials: { email: string; password: string }) =>
+      apiFetch<ReadUserDto | { user?: ReadUserDto }>("/api/auth/login", {
+        method: "POST",
+        body: JSON.stringify(credentials),
+      }),
+    onSuccess: (payload) => {
+      const user =
+        typeof payload === "object" && payload !== null && "user" in payload
+          ? ((payload as { user?: ReadUserDto }).user ?? null)
+          : (payload as ReadUserDto);
+
+      queryClient.setQueryData(["auth", "profile"], user);
+    },
+  });
+
+  const logoutMutation = useMutation({
+    mutationFn: () =>
+      apiFetch<{ ok?: boolean }>("/api/auth/logout", {
+        method: "POST",
+      }),
+    onSuccess: () => {
+      queryClient.setQueryData(["auth", "profile"], null);
+    },
+    onError: () => {
+      queryClient.setQueryData(["auth", "profile"], null);
+    },
+  });
 
   const login = async (email: string, password: string) => {
-    const res = await fetch("/api/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password }),
-    });
-    const data = await res.json();
-    if (res.ok) setUser(data.user);
-    else throw new Error(data.error);
+    await loginMutation.mutateAsync({ email, password });
   };
 
   const logout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
-    setUser(null);
+    await logoutMutation.mutateAsync();
   };
 
   return (
-    <AuthContext.Provider value={{ user, login, logout, loading }}>
+    <AuthContext.Provider
+      value={{
+        user: (profileQuery.data ?? null) as ReadUserDto | null,
+        login,
+        logout,
+        loading: profileQuery.isLoading,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

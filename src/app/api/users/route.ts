@@ -6,6 +6,7 @@ import { Role } from "@/generated/prisma/enums";
 import { NextRequest } from "next/server";
 
 export const GET = withRoles([Role.Admin], async (_request: NextRequest) => {
+  void _request;
   try {
     const users = await UserRepository.getUsers();
     const usersDto = users as ReadUserDto[];

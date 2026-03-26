@@ -12,6 +12,7 @@ export const readReviewSchema = z.object({
 
 export const createReviewSchema = z.object({
   universityId: z.uuid(),
+  studentId: z.uuid(),
   rating: z
     .number()
     .int()
