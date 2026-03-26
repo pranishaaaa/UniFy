@@ -54,9 +54,7 @@ async function getByStudentId(studentId: string) {
   return applications;
 }
 
-async function getByUniversityUserId(
-  universityUserId: string,
-): Promise<Application[]> {
+async function getByUniversityUserId(universityUserId: string) {
   const applications = await prisma.application.findMany({
     where: {
       deletedAt: null,
@@ -66,6 +64,16 @@ async function getByUniversityUserId(
         },
       },
     },
+    include: {
+      course: {
+        select: {
+          title: true,
+          degreeType: true,
+          university: { select: { id: true, name: true } },
+        },
+      },
+    },
+    orderBy: { createdAt: "desc" },
   });
   return applications;
 }
