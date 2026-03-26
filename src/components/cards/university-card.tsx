@@ -3,15 +3,11 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Heart, MapPin, Trophy } from "lucide-react";
+import type { ReadUniversityDto } from "@/lib/validators/university.validator";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
-type University = {
-  id: string;
-  name: string;
-  location?: string;
-  photos?: string[];
-  description?: string | null;
+type University = ReadUniversityDto & {
   qsRank?: number | null;
   coursesCount?: number;
   recommendationScore?: number;
@@ -36,7 +32,7 @@ export function UniversityCard({ university }: { university: University }) {
       : null;
 
   return (
-    <Card className="group overflow-hidden rounded-2xl border border-border/80 bg-card/95 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg">
+    <Card className="group overflow-hidden rounded-2xl border border-border/80 bg-card/95 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-black/10 dark:hover:shadow-black/30">
       <div className="relative h-44 overflow-hidden bg-secondary-200">
         <Image
           src={image}
@@ -44,7 +40,8 @@ export function UniversityCard({ university }: { university: University }) {
           fill
           className="object-cover transition-transform duration-300 group-hover:scale-105"
         />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-linear-to-t from-black/60 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-black/65 to-transparent" />
+        <div className="pointer-events-none absolute right-0 top-0 h-20 w-20 rounded-bl-3xl bg-white/10 backdrop-blur-sm" />
         {typeof university.qsRank === "number" ? (
           <span className="absolute left-3 top-3 rounded-full border border-white/50 bg-black/50 px-2 py-1 text-xs font-medium text-white backdrop-blur">
             QS #{university.qsRank}
@@ -67,14 +64,16 @@ export function UniversityCard({ university }: { university: University }) {
       </div>
       <CardContent className="space-y-3 p-5">
         <div className="flex items-start justify-between gap-3">
-          <h3 className="text-lg font-semibold text-foreground">
+          <h3 className="line-clamp-1 text-lg font-semibold text-foreground">
             {university.name}
           </h3>
         </div>
 
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
           <MapPin className="size-4" />
-          <span>{university.location || "Location not available"}</span>
+          <span className="line-clamp-1">
+            {university.location || "Location not available"}
+          </span>
         </div>
 
         <div className="flex items-center gap-2 text-sm text-muted-foreground">

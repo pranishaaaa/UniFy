@@ -3,6 +3,8 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { motion } from "motion/react";
+import { MessageSquareText, MessageCircleMore } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { apiFetch } from "@/lib/api";
@@ -114,36 +116,75 @@ export default function UserChatListPage() {
   }, [closeStream, openStream]);
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-8 space-y-6">
-      <PageHeader
-        title="Chats"
-        subtitle="Your recent conversations with universities, updated live."
-        badge={
-          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground">
-            <span
-              className={`inline-block size-1.5 rounded-full ${
-                streamState === "live"
-                  ? "bg-emerald-500"
-                  : streamState === "reconnecting"
-                    ? "bg-amber-500"
-                    : "bg-sky-500"
-              }`}
-            />
-            {streamState}
-          </span>
-        }
-      />
+    <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+      <motion.section
+        className="relative overflow-hidden rounded-3xl border border-border/70 bg-linear-to-br from-primary/10 via-background to-accent/10 p-6 sm:p-8"
+        initial={{ opacity: 0, y: -12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.45 }}
+      >
+        <div className="pointer-events-none absolute -right-16 -top-12 h-48 w-48 rounded-full bg-primary/20 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-14 left-1/4 h-44 w-44 rounded-full bg-accent/20 blur-3xl" />
+
+        <div className="relative space-y-4">
+          <PageHeader
+            title="Chats"
+            subtitle="Your recent conversations with universities, updated live."
+            badge={
+              <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground">
+                <span
+                  className={`inline-block size-1.5 rounded-full ${
+                    streamState === "live"
+                      ? "bg-emerald-500"
+                      : streamState === "reconnecting"
+                        ? "bg-amber-500"
+                        : "bg-sky-500"
+                  }`}
+                />
+                {streamState}
+              </span>
+            }
+          />
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="rounded-2xl border border-border/70 bg-card/80 p-4 backdrop-blur">
+              <p className="text-xs text-muted-foreground">Conversations</p>
+              <p className="mt-1 text-2xl font-semibold tracking-tight">
+                {chats.length}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-border/70 bg-card/80 p-4 backdrop-blur">
+              <p className="text-xs text-muted-foreground">Live stream</p>
+              <p className="mt-1 text-2xl font-semibold tracking-tight capitalize">
+                {streamState}
+              </p>
+            </div>
+          </div>
+        </div>
+      </motion.section>
 
       {error ? (
         <p className="text-sm text-destructive">{error.message}</p>
       ) : null}
       {loading ? (
-        <p className="text-sm text-muted-foreground">Loading chats...</p>
+        <div className="grid gap-3">
+          {Array.from({ length: 3 }).map((_, idx) => (
+            <motion.div
+              key={`chat-list-skeleton-${idx}`}
+              className="h-24 rounded-2xl border border-border bg-muted/60"
+              animate={{ opacity: [0.45, 0.8, 0.45] }}
+              transition={{ duration: 1.8, repeat: Infinity, delay: idx * 0.1 }}
+            />
+          ))}
+        </div>
       ) : null}
 
       {!loading && chats.length === 0 ? (
-        <Card>
-          <CardContent className="py-8 text-sm text-muted-foreground">
+        <Card className="rounded-2xl border border-border/80">
+          <CardContent className="py-10 text-center text-sm text-muted-foreground">
+            <div className="mx-auto mb-3 grid size-12 place-items-center rounded-full bg-primary/10 text-primary">
+              <MessageSquareText className="size-6" />
+            </div>
             No chats yet. Start by opening a university and sending your first
             message.
           </CardContent>
@@ -151,24 +192,36 @@ export default function UserChatListPage() {
       ) : null}
 
       <div className="grid gap-3">
-        {chats.map((chat) => (
-          <Link key={chat.id} href={`/chat/${chat.id}`}>
-            <Card className="transition-colors hover:bg-muted/40">
-              <CardContent className="flex items-center justify-between gap-4 py-4">
-                <div className="space-y-1">
-                  <p className="text-sm font-semibold">
-                    Conversation #{chat.id.slice(0, 8)}
-                  </p>
-                  <p className="line-clamp-1 text-xs text-muted-foreground">
-                    {chat.lastMessage
-                      ? extractPreview(chat.lastMessage.encryptedMessage)
-                      : "No messages yet"}
-                  </p>
-                </div>
-                <span className="text-xs text-muted-foreground">Open</span>
-              </CardContent>
-            </Card>
-          </Link>
+        {chats.map((chat, idx) => (
+          <motion.div
+            key={chat.id}
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, delay: idx * 0.03 }}
+          >
+            <Link href={`/chat/${chat.id}`}>
+              <Card className="rounded-2xl border border-border/80 transition-all hover:-translate-y-0.5 hover:bg-muted/30 hover:shadow-md">
+                <CardContent className="flex items-center justify-between gap-4 py-4">
+                  <div className="flex min-w-0 items-start gap-3">
+                    <div className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+                      <MessageCircleMore className="size-4" />
+                    </div>
+                    <div className="min-w-0 space-y-1">
+                      <p className="text-sm font-semibold">
+                        Conversation #{chat.id.slice(0, 8)}
+                      </p>
+                      <p className="line-clamp-1 text-xs text-muted-foreground">
+                        {chat.lastMessage
+                          ? extractPreview(chat.lastMessage.encryptedMessage)
+                          : "No messages yet"}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-xs text-muted-foreground">Open</span>
+                </CardContent>
+              </Card>
+            </Link>
+          </motion.div>
         ))}
       </div>
     </div>

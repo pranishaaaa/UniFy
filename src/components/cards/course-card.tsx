@@ -1,22 +1,43 @@
 import Link from "next/link";
 import { GraduationCap, Clock3, Wallet } from "lucide-react";
+import type { ReadCourseDto } from "@/lib/validators/course.validator";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
-type Course = {
+type LightweightCourse = {
   id: string;
   title: string;
-  degreeType?: string;
-  durationMonths?: number;
-  tuitionMin?: number | null;
-  tuitionMax?: number | null;
   universityId?: string;
+  degreeType?: ReadCourseDto["degreeType"];
+  durationMonths?: number;
+  tuitionMin?: number | string | null;
+  tuitionMax?: number | string | null;
 };
 
+type Course = ReadCourseDto | LightweightCourse;
+
 export function CourseCard({ course }: { course: Course }) {
+  const normalizedMin =
+    course.tuitionMin === null || course.tuitionMin === undefined
+      ? null
+      : Number(course.tuitionMin);
+  const normalizedMax =
+    course.tuitionMax === null || course.tuitionMax === undefined
+      ? null
+      : Number(course.tuitionMax);
+
+  const minFee =
+    normalizedMin !== null && !Number.isNaN(normalizedMin)
+      ? normalizedMin
+      : null;
+  const maxFee =
+    normalizedMax !== null && !Number.isNaN(normalizedMax)
+      ? normalizedMax
+      : null;
+
   const feeText =
-    course.tuitionMin || course.tuitionMax
-      ? `$${course.tuitionMin ?? 0} - $${course.tuitionMax ?? course.tuitionMin ?? 0}`
+    minFee !== null || maxFee !== null
+      ? `$${minFee ?? 0} - $${maxFee ?? minFee ?? 0}`
       : "Fee not published";
 
   return (
@@ -32,7 +53,9 @@ export function CourseCard({ course }: { course: Course }) {
         <div className="flex items-center gap-2">
           <Clock3 className="size-4" />
           <span>
-            {course.durationMonths ? `${course.durationMonths} months` : "Duration pending"}
+            {course.durationMonths
+              ? `${course.durationMonths} months`
+              : "Duration pending"}
           </span>
         </div>
         <div className="flex items-center gap-2">
@@ -42,7 +65,9 @@ export function CourseCard({ course }: { course: Course }) {
 
         {course.universityId ? (
           <Button asChild variant="outline" className="mt-2 w-full">
-            <Link href={`/universities/${course.universityId}/courses/${course.id}`}>
+            <Link
+              href={`/universities/${course.universityId}/courses/${course.id}`}
+            >
               View Course
             </Link>
           </Button>

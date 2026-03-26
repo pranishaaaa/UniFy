@@ -1,12 +1,21 @@
 "use client";
 
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
-import { useState } from "react";
+import { Menu } from "lucide-react";
+import { motion } from "motion/react";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/providers/auth-provider";
 import { NavProfileMenu } from "@/components/nav/nav-profile-menu";
 import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { UserNotificationsMenu } from "@/components/nav/user-notifications-menu";
 
 const links = [
@@ -20,36 +29,41 @@ const links = [
 
 export function UserNav() {
   const { user, logout } = useAuth();
-  const [open, setOpen] = useState(false);
   const pathname = usePathname();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/60 bg-background/85 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
-        <Link
-          href="/dashboard"
-          className="bg-linear-to-r from-primary to-accent bg-clip-text text-xl font-bold tracking-tight text-transparent"
-        >
-          UniFy
+    <header className="sticky top-0 z-50 border-b border-border/60 bg-background/75 backdrop-blur-xl supports-backdrop-filter:bg-background/55">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
+        <Link href="/dashboard" className="flex items-center gap-3">
+          <div className="grid size-9 place-items-center rounded-xl bg-linear-to-br from-primary/90 to-accent/90 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/30">
+            UF
+          </div>
+          <span className="text-lg font-semibold tracking-tight">UniFy</span>
         </Link>
 
-        <nav className="hidden items-center gap-2 md:flex">
+        <nav className="hidden items-center gap-1 md:flex">
           {links.map((link) => (
-            <Link
+            <motion.div
               key={link.href}
-              href={link.href}
-              className={`rounded-full px-3 py-1.5 text-sm font-medium transition-colors ${
-                pathname === link.href || pathname.startsWith(`${link.href}/`)
-                  ? "bg-primary/10 text-primary"
-                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
-              }`}
+              whileHover={{ y: -1 }}
+              whileTap={{ scale: 0.98 }}
             >
-              {link.label}
-            </Link>
+              <Link
+                href={link.href}
+                className={`rounded-full px-3 py-2 text-sm font-medium transition-colors ${
+                  pathname === link.href || pathname.startsWith(`${link.href}/`)
+                    ? "bg-primary/15 text-primary"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                }`}
+              >
+                {link.label}
+              </Link>
+            </motion.div>
           ))}
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
+          <ThemeToggle />
           <UserNotificationsMenu />
           <NavProfileMenu
             name={user?.username || "User"}
@@ -68,53 +82,66 @@ export function UserNav() {
           />
         </div>
 
-        <Button
-          variant="ghost"
-          size="icon"
-          className="md:hidden"
-          onClick={() => setOpen((p) => !p)}
-        >
-          {open ? <X className="size-4" /> : <Menu className="size-4" />}
-        </Button>
-      </div>
-
-      {open ? (
-        <div className="border-t bg-background px-6 py-4 md:hidden">
-          <div className="space-y-3">
-            {links.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`block rounded-lg px-3 py-2 text-sm ${
-                  pathname === link.href || pathname.startsWith(`${link.href}/`)
-                    ? "bg-primary/10 font-medium text-primary"
-                    : "text-foreground"
-                }`}
-                onClick={() => setOpen(false)}
+        <div className="flex items-center gap-2 md:hidden">
+          <ThemeToggle />
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button
+                variant="outline"
+                size="icon"
+                aria-label="Open navigation menu"
               >
-                {link.label}
-              </Link>
-            ))}
-            <hr className="border-border" />
-            <Link
-              href="/profile"
-              className="block text-sm text-foreground"
-              onClick={() => setOpen(false)}
-            >
-              Edit Profile
-            </Link>
-            <button
-              className="block text-sm text-rose-600"
-              onClick={async () => {
-                await logout();
-                window.location.href = "/login";
-              }}
-            >
-              Logout
-            </button>
-          </div>
+                <Menu className="size-4" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-[88vw] sm:max-w-sm">
+              <SheetHeader>
+                <SheetTitle>Navigation</SheetTitle>
+              </SheetHeader>
+              <div className="mt-6 space-y-1">
+                {links.map((link) => (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    className={`block rounded-lg px-3 py-2.5 text-sm ${
+                      pathname === link.href ||
+                      pathname.startsWith(`${link.href}/`)
+                        ? "bg-primary/15 font-medium text-primary"
+                        : "text-foreground"
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
+                ))}
+              </div>
+
+              <div className="mt-5">
+                <Separator />
+              </div>
+
+              <div className="mt-4 space-y-2">
+                <Button
+                  variant="ghost"
+                  className="w-full justify-start"
+                  asChild
+                >
+                  <Link href="/profile">Edit Profile</Link>
+                </Button>
+                <Button
+                  variant="ghost"
+                  className="w-full justify-start text-destructive hover:text-destructive"
+                  onClick={async () => {
+                    await logout();
+                    window.location.href = "/login";
+                  }}
+                >
+                  Logout
+                </Button>
+              </div>
+            </SheetContent>
+          </Sheet>
         </div>
-      ) : null}
+      </div>
     </header>
   );
 }

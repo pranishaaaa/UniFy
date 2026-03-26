@@ -4,39 +4,27 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { motion } from "motion/react";
+import { Search, Sparkles } from "lucide-react";
+import type { ReadCourseDto } from "@/lib/validators/course.validator";
+import type { ReadFavoriteDto } from "@/lib/validators/favorite.validator";
+import type { UpsertStudentPreferenceDto } from "@/lib/validators/student-preference.validator";
+import type { ReadUniversityDto } from "@/lib/validators/university.validator";
+import type { ReadUserDto } from "@/lib/validators/user.validator";
 import { UniversityCard } from "@/components/cards/university-card";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { apiFetch, ApiError } from "@/lib/api";
 
-type University = {
-  id: string;
-  name: string;
-  description: string | null;
-  location: string;
-  photos: string[];
-};
+type University = ReadUniversityDto;
 
-type Course = {
-  id: string;
-  universityId: string;
-};
+type Course = ReadCourseDto;
 
-type Favorite = {
-  id: string;
-  universityId: string;
-};
+type Favorite = ReadFavoriteDto;
 
-type UserProfile = {
-  id: string;
-  role: "Student" | "University" | "Admin";
-};
+type UserProfile = ReadUserDto;
 
-type StudentPreference = {
-  preferredCountry: string | null;
-  preferredField: string | null;
-};
+type StudentPreference = UpsertStudentPreferenceDto;
 
 type SearchMode = "normal" | "semantic";
 
@@ -530,11 +518,7 @@ export default function UniversitiesBrowsePage() {
     >
       <UniversityCard
         university={{
-          id: university.id,
-          name: university.name,
-          location: university.location,
-          photos: university.photos,
-          description: university.description,
+          ...university,
           coursesCount: coursesCountByUniversity[university.id] ?? 0,
           isFavorite: Boolean(favoriteIdByUniversity[university.id]),
           onToggleFavorite: canUsePersonalizedActions
@@ -556,21 +540,21 @@ export default function UniversitiesBrowsePage() {
   );
 
   return (
-    <div className="mx-auto max-w-7xl space-y-8 px-6 py-8">
+    <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
       <motion.section
         className="relative overflow-hidden rounded-3xl border border-border/70 bg-linear-to-br from-primary/10 via-background to-accent/10 p-6 md:p-8"
         initial={{ opacity: 0, y: -16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
       >
-        <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-primary/15 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 left-1/3 h-52 w-52 rounded-full bg-accent/15 blur-3xl" />
-        <div className="relative">
+        <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-primary/20 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 left-1/3 h-52 w-52 rounded-full bg-accent/20 blur-3xl" />
+        <div className="relative space-y-4">
           <PageHeader
             title="Discover Universities"
             subtitle="Recommendations, hot picks, and a full searchable directory in one place."
             badge={
-              <span className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+              <span className="rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary shadow-sm">
                 {filtered.length} matches ({searchMode})
               </span>
             }
@@ -588,14 +572,39 @@ export default function UniversitiesBrowsePage() {
               )
             }
           />
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="rounded-2xl border border-border/70 bg-card/80 p-4 backdrop-blur">
+              <p className="text-xs text-muted-foreground">
+                Total Universities
+              </p>
+              <p className="mt-1 text-2xl font-semibold tracking-tight">
+                {universities.length}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-border/70 bg-card/80 p-4 backdrop-blur">
+              <p className="text-xs text-muted-foreground">Recommended</p>
+              <p className="mt-1 text-2xl font-semibold tracking-tight">
+                {recommendedUniversities.length}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-border/70 bg-card/80 p-4 backdrop-blur">
+              <p className="text-xs text-muted-foreground">Compare Queue</p>
+              <p className="mt-1 text-2xl font-semibold tracking-tight">
+                {selectedForCompare.length}/3
+              </p>
+            </div>
+          </div>
         </div>
       </motion.section>
 
-      <section className="space-y-3 rounded-2xl border border-border/80 bg-card p-4 shadow-sm">
-        <h2 className="text-base font-semibold tracking-tight">
+      <section className="space-y-4 rounded-2xl border border-border/80 bg-card/90 p-4 shadow-sm backdrop-blur sm:p-5">
+        <h2 className="flex items-center gap-2 text-base font-semibold tracking-tight">
+          <Search className="size-4 text-primary" />
           Search and Filters
         </h2>
-        <div className="grid gap-3 md:grid-cols-[1fr_auto_auto_auto]">
+
+        <div className="grid gap-3 lg:grid-cols-[1fr_auto_auto_auto]">
           <Input
             value={query}
             onChange={(e) => {
@@ -607,9 +616,10 @@ export default function UniversitiesBrowsePage() {
                 ? "Describe your ideal university..."
                 : "University, city, keyword..."
             }
+            className="h-10"
           />
           <select
-            className="h-9 w-full rounded-md border border-border bg-background px-3 text-sm"
+            className="h-10 w-full rounded-md border border-border bg-background px-3 text-sm"
             value={country}
             onChange={(e) => {
               setPage(1);
@@ -623,13 +633,14 @@ export default function UniversitiesBrowsePage() {
               </option>
             ))}
           </select>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-2 sm:min-w-56">
             <Button
               variant={searchMode === "normal" ? "default" : "outline"}
               onClick={() => {
                 setPage(1);
                 setSearchMode("normal");
               }}
+              className="h-10"
             >
               Normal
             </Button>
@@ -639,19 +650,26 @@ export default function UniversitiesBrowsePage() {
                 setPage(1);
                 setSearchMode("semantic");
               }}
+              className="h-10"
             >
               Semantic
             </Button>
           </div>
           {canManagePreferences ? (
-            <div className="grid grid-cols-2 gap-2">
-              <Button variant="outline" onClick={handleLoadPreferences}>
+            <div className="grid grid-cols-2 gap-2 sm:min-w-56">
+              <Button
+                variant="outline"
+                onClick={handleLoadPreferences}
+                className="h-10"
+              >
                 Load Saved
               </Button>
-              <Button onClick={handleSavePreferences}>Save Filters</Button>
+              <Button onClick={handleSavePreferences} className="h-10">
+                Save Filters
+              </Button>
             </div>
           ) : (
-            <p className="text-xs text-muted-foreground self-center">
+            <p className="self-center text-xs text-muted-foreground">
               Login as a student to save and reuse preferences.
             </p>
           )}
@@ -677,13 +695,15 @@ export default function UniversitiesBrowsePage() {
       ) : null}
       {isSemanticLoading ? (
         <p className="rounded-lg border border-border/70 bg-card px-3 py-2 text-sm text-muted-foreground">
-          Running semantic search...
+          Running semantic search with intent matching...
         </p>
       ) : null}
 
-      <section className="space-y-4 rounded-2xl border border-border/80 bg-card p-4 shadow-sm">
+      <section className="space-y-4 rounded-2xl border border-border/80 bg-card p-4 shadow-sm sm:p-5">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-xl font-semibold">Recommended For You</h2>
+          <h2 className="flex items-center gap-2 text-xl font-semibold">
+            <Sparkles className="size-5 text-primary" /> Recommended For You
+          </h2>
           {!canManagePreferences ? (
             <span className="text-xs text-muted-foreground">
               Student login required for personalized recommendations.
@@ -716,7 +736,7 @@ export default function UniversitiesBrowsePage() {
 
       <section
         id="all-universities"
-        className="space-y-4 rounded-2xl border border-border/80 bg-card p-4 shadow-sm"
+        className="space-y-4 rounded-2xl border border-border/80 bg-card p-4 shadow-sm sm:p-5"
       >
         <h2 className="text-xl font-semibold">Hot Picks</h2>
         {hotPicks.length === 0 ? (
@@ -732,7 +752,7 @@ export default function UniversitiesBrowsePage() {
         )}
       </section>
 
-      <section className="space-y-4 rounded-2xl border border-border/80 bg-card p-4 shadow-sm">
+      <section className="space-y-4 rounded-2xl border border-border/80 bg-card p-4 shadow-sm sm:p-5">
         <div className="flex items-center justify-between">
           <h2 className="text-xl font-semibold">All Universities</h2>
           <span className="text-xs text-muted-foreground">
@@ -752,7 +772,7 @@ export default function UniversitiesBrowsePage() {
           </div>
         )}
 
-        <div className="flex items-center justify-end gap-2">
+        <div className="flex items-center justify-end gap-2 pt-1">
           <Button
             variant="outline"
             onClick={() => setPage((prev) => Math.max(1, prev - 1))}

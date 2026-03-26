@@ -4,6 +4,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { motion } from "motion/react";
+import { MessageSquareText, SendHorizontal } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -278,38 +280,65 @@ export default function ChatDetailPage() {
     (chatQuery.error instanceof Error ? chatQuery.error.message : null);
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-8 space-y-6">
-      <PageHeader
-        title={payload ? `Chat with ${payload.chat.university.name}` : "Chat"}
-        subtitle="Messages update live in real time."
-        badge={
-          <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground">
-            <span
-              className={`inline-block size-1.5 rounded-full ${
-                streamState === "live"
-                  ? "bg-emerald-500"
-                  : streamState === "reconnecting"
-                    ? "bg-amber-500"
-                    : "bg-sky-500"
-              }`}
-            />
-            {streamState}
-          </span>
-        }
-        actions={
-          <Button asChild variant="outline">
-            <Link href="/chat">Back to Chats</Link>
-          </Button>
-        }
-      />
+    <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
+      <motion.section
+        className="relative overflow-hidden rounded-3xl border border-border/70 bg-linear-to-br from-primary/10 via-background to-accent/10 p-6 sm:p-8"
+        initial={{ opacity: 0, y: -12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.45 }}
+      >
+        <div className="pointer-events-none absolute -right-16 -top-12 h-48 w-48 rounded-full bg-primary/20 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-12 left-1/4 h-44 w-44 rounded-full bg-accent/20 blur-3xl" />
+
+        <div className="relative">
+          <PageHeader
+            title={
+              payload ? `Chat with ${payload.chat.university.name}` : "Chat"
+            }
+            subtitle="Messages update live in real time."
+            badge={
+              <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground">
+                <span
+                  className={`inline-block size-1.5 rounded-full ${
+                    streamState === "live"
+                      ? "bg-emerald-500"
+                      : streamState === "reconnecting"
+                        ? "bg-amber-500"
+                        : "bg-sky-500"
+                  }`}
+                />
+                {streamState}
+              </span>
+            }
+            actions={
+              <Button asChild variant="outline">
+                <Link href="/chat">Back to Chats</Link>
+              </Button>
+            }
+          />
+        </div>
+      </motion.section>
 
       {error ? <p className="text-sm text-destructive">{error}</p> : null}
       {loading ? (
-        <p className="text-sm text-muted-foreground">Loading conversation...</p>
+        <div className="space-y-3">
+          {Array.from({ length: 4 }).map((_, idx) => (
+            <motion.div
+              key={`chat-detail-skeleton-${idx}`}
+              className="h-16 rounded-2xl border border-border bg-muted/60"
+              animate={{ opacity: [0.45, 0.8, 0.45] }}
+              transition={{
+                duration: 1.8,
+                repeat: Infinity,
+                delay: idx * 0.08,
+              }}
+            />
+          ))}
+        </div>
       ) : null}
 
-      <div className="rounded-2xl border border-border bg-card p-4">
-        <div className="max-h-[420px] space-y-3 overflow-y-auto pr-1">
+      <div className="rounded-2xl border border-border/80 bg-card p-4 sm:p-5">
+        <div className="max-h-[460px] space-y-3 overflow-y-auto pr-1">
           {payload?.messages.map((message) => {
             const mine = message.senderId === user?.id;
 
@@ -319,10 +348,10 @@ export default function ChatDetailPage() {
                 className={`flex ${mine ? "justify-end" : "justify-start"}`}
               >
                 <div
-                  className={`max-w-[80%] rounded-xl px-3 py-2 text-sm ${
+                  className={`max-w-[82%] rounded-2xl px-3 py-2.5 text-sm shadow-sm ${
                     mine
                       ? "bg-primary text-primary-foreground"
-                      : "bg-muted text-foreground"
+                      : "bg-muted text-foreground border border-border/70"
                   }`}
                 >
                   <p>{decodeMessage(message.encryptedMessage)}</p>
@@ -335,7 +364,12 @@ export default function ChatDetailPage() {
           })}
 
           {payload && payload.messages.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No messages yet.</p>
+            <div className="rounded-2xl border border-dashed border-border px-4 py-10 text-center text-sm text-muted-foreground">
+              <div className="mx-auto mb-3 grid size-11 place-items-center rounded-full bg-primary/10 text-primary">
+                <MessageSquareText className="size-5" />
+              </div>
+              No messages yet. Start the conversation.
+            </div>
           ) : null}
         </div>
 
@@ -344,6 +378,7 @@ export default function ChatDetailPage() {
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             placeholder="Write a message..."
+            className="h-10"
             onKeyDown={(event) => {
               if (event.key === "Enter") {
                 event.preventDefault();
@@ -354,8 +389,10 @@ export default function ChatDetailPage() {
           <Button
             onClick={() => void sendMessage()}
             disabled={sendMessageMutation.isPending || !draft.trim()}
+            className="h-10"
           >
             {sendMessageMutation.isPending ? "Sending..." : "Send"}
+            <SendHorizontal className="size-4" />
           </Button>
         </div>
       </div>

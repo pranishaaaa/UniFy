@@ -3,24 +3,25 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Flame, Sparkles } from "lucide-react";
+import {
+  ArrowRight,
+  Building2,
+  Flame,
+  GraduationCap,
+  Sparkles,
+  Target,
+} from "lucide-react";
 import { motion } from "motion/react";
+import type { ReadCourseDto } from "@/lib/validators/course.validator";
+import type { ReadUniversityDto } from "@/lib/validators/university.validator";
 import { UniversityCard } from "@/components/cards/university-card";
+import { StatCard } from "@/components/shared/stat-card";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api";
 
-type University = {
-  id: string;
-  name: string;
-  description: string | null;
-  location: string;
-  photos: string[];
-};
+type University = ReadUniversityDto;
 
-type Course = {
-  id: string;
-  universityId: string;
-};
+type Course = ReadCourseDto;
 
 type RecommendationMeta = {
   score?: number;
@@ -231,16 +232,30 @@ export default function StudentDashboardPage() {
       .slice(0, 3);
   }, [universities, coursesCountByUniversity]);
 
+  const totalPrograms = useMemo(
+    () =>
+      Object.values(coursesCountByUniversity).reduce(
+        (sum, count) => sum + count,
+        0,
+      ),
+    [coursesCountByUniversity],
+  );
+
+  const averageProgramsPerUniversity = useMemo(() => {
+    if (universities.length === 0) return 0;
+    return Math.round(totalPrograms / universities.length);
+  }, [totalPrograms, universities.length]);
+
   return (
-    <div className="mx-auto max-w-7xl space-y-8 px-6 py-8">
+    <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
       <motion.section
-        className="relative overflow-hidden rounded-3xl border border-border/70 bg-linear-to-br from-primary/10 via-background to-accent/15 p-7 md:p-10"
+        className="relative overflow-hidden rounded-3xl border border-border/70 bg-linear-to-br from-primary/10 via-background to-accent/15 p-6 md:p-9"
         initial={{ opacity: 0, y: -16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
       >
-        <div className="pointer-events-none absolute -right-20 -top-20 h-60 w-60 rounded-full bg-primary/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 left-1/4 h-56 w-56 rounded-full bg-accent/20 blur-3xl" />
+        <div className="pointer-events-none absolute -right-20 -top-20 h-60 w-60 rounded-full bg-primary/25 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 left-1/4 h-56 w-56 rounded-full bg-accent/25 blur-3xl" />
         <div className="relative space-y-4">
           <p className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
             Student Home
@@ -264,6 +279,31 @@ export default function StudentDashboardPage() {
                 Jump to all results
               </Link>
             </Button>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div className="rounded-2xl border border-border/70 bg-card/80 p-4 backdrop-blur">
+              <p className="text-xs text-muted-foreground">
+                Recommendation Pool
+              </p>
+              <p className="mt-1 text-2xl font-semibold tracking-tight">
+                {recommendedUniversityIds.length}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-border/70 bg-card/80 p-4 backdrop-blur">
+              <p className="text-xs text-muted-foreground">Tracked Programs</p>
+              <p className="mt-1 text-2xl font-semibold tracking-tight">
+                {totalPrograms}
+              </p>
+            </div>
+            <div className="rounded-2xl border border-border/70 bg-card/80 p-4 backdrop-blur">
+              <p className="text-xs text-muted-foreground">
+                Avg Programs / Uni
+              </p>
+              <p className="mt-1 text-2xl font-semibold tracking-tight">
+                {averageProgramsPerUniversity}
+              </p>
+            </div>
           </div>
         </div>
       </motion.section>
@@ -292,8 +332,35 @@ export default function StudentDashboardPage() {
       ) : null}
 
       {!isLoading ? (
-        <section className="space-y-8">
-          <div className="space-y-4 rounded-2xl border border-border/80 bg-card p-4 shadow-sm">
+        <section className="space-y-6">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            <StatCard
+              label="Universities"
+              value={universities.length}
+              icon={Building2}
+              trend={{ value: 0, label: "catalog size" }}
+            />
+            <StatCard
+              label="Programs"
+              value={totalPrograms}
+              icon={GraduationCap}
+              trend={{ value: 0, label: "available now" }}
+            />
+            <StatCard
+              label="Recommended"
+              value={recommended.length}
+              icon={Target}
+              trend={{ value: 0, label: "for you" }}
+            />
+            <StatCard
+              label="Hot Picks"
+              value={hotPicks.length}
+              icon={Flame}
+              trend={{ value: 0, label: "currently trending" }}
+            />
+          </div>
+
+          <div className="space-y-4 rounded-2xl border border-border/80 bg-card p-4 shadow-sm sm:p-5">
             <div className="flex items-center gap-2">
               <Sparkles className="size-4 text-primary" />
               <h2 className="text-xl font-semibold">Recommended for you</h2>
@@ -315,11 +382,7 @@ export default function StudentDashboardPage() {
                   >
                     <UniversityCard
                       university={{
-                        id: university.id,
-                        name: university.name,
-                        location: university.location,
-                        description: university.description,
-                        photos: university.photos,
+                        ...university,
                         coursesCount:
                           coursesCountByUniversity[university.id] ?? 0,
                         recommendationScore:
@@ -336,7 +399,7 @@ export default function StudentDashboardPage() {
             )}
           </div>
 
-          <div className="space-y-4 rounded-2xl border border-border/80 bg-card p-4 shadow-sm">
+          <div className="space-y-4 rounded-2xl border border-border/80 bg-card p-4 shadow-sm sm:p-5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Flame className="size-4 text-accent" />
@@ -357,11 +420,7 @@ export default function StudentDashboardPage() {
                 >
                   <UniversityCard
                     university={{
-                      id: university.id,
-                      name: university.name,
-                      location: university.location,
-                      description: university.description,
-                      photos: university.photos,
+                      ...university,
                       coursesCount:
                         coursesCountByUniversity[university.id] ?? 0,
                     }}
