@@ -17,7 +17,9 @@ import type { ReadUniversityDto } from "@/lib/validators/university.validator";
 import { UniversityCard } from "@/components/cards/university-card";
 import { StatCard } from "@/components/shared/stat-card";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { apiFetch } from "@/lib/api";
+import { fadeInUp, staggerContainer } from "@/lib/motion";
 
 type RecommendationMeta = {
   score?: number;
@@ -311,52 +313,70 @@ export default function StudentDashboardPage() {
       ) : null}
 
       {isLoading ? (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {Array.from({ length: 3 }).map((_, index) => (
-            <motion.div
-              key={`dashboard-loading-${index}`}
-              className="h-72 rounded-2xl border border-border bg-muted/60"
-              animate={{ opacity: [0.5, 0.8, 0.5] }}
-              transition={{
-                duration: 2,
-                repeat: Infinity,
-                delay: index * 0.1,
-              }}
-            />
-          ))}
+        <div className="space-y-6">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div
+                key={`stat-skel-${i}`}
+                className="rounded-2xl border border-border/60 bg-card/80 p-5"
+              >
+                <div className="mb-3 flex items-start justify-between">
+                  <Skeleton className="h-4 w-20" />
+                  <Skeleton className="size-9 rounded-xl" />
+                </div>
+                <Skeleton className="h-8 w-16" />
+              </div>
+            ))}
+          </div>
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div
+                key={`card-skel-${i}`}
+                className="space-y-3 rounded-2xl border border-border/60 bg-card/80 p-0 overflow-hidden"
+              >
+                <Skeleton className="h-48 w-full rounded-none" />
+                <div className="space-y-2 px-5 pb-5">
+                  <Skeleton className="h-4 w-3/4" />
+                  <Skeleton className="h-3 w-full" />
+                  <Skeleton className="h-3 w-2/3" />
+                  <Skeleton className="mt-3 h-9 w-full rounded-lg" />
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       ) : null}
 
       {!isLoading ? (
-        <section className="space-y-6">
+        <motion.section
+          className="space-y-6"
+          variants={staggerContainer}
+          initial="hidden"
+          animate="visible"
+        >
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatCard
               label="Universities"
               value={universities.length}
               icon={Building2}
-              trend={{ value: 0, label: "catalog size" }}
             />
             <StatCard
               label="Programs"
               value={totalPrograms}
               icon={GraduationCap}
-              trend={{ value: 0, label: "available now" }}
             />
             <StatCard
               label="Recommended"
               value={recommended.length}
               icon={Target}
-              trend={{ value: 0, label: "for you" }}
             />
-            <StatCard
-              label="Hot Picks"
-              value={hotPicks.length}
-              icon={Flame}
-              trend={{ value: 0, label: "currently trending" }}
-            />
+            <StatCard label="Hot Picks" value={hotPicks.length} icon={Flame} />
           </div>
 
-          <div className="space-y-4 rounded-2xl border border-border/80 bg-card p-4 shadow-sm sm:p-5">
+          <motion.div
+            variants={fadeInUp}
+            className="space-y-4 rounded-2xl border border-border/80 bg-card p-4 shadow-sm sm:p-5"
+          >
             <div className="flex items-center gap-2">
               <Sparkles className="size-4 text-primary" />
               <h2 className="text-xl font-semibold">Recommended for you</h2>
@@ -393,9 +413,12 @@ export default function StudentDashboardPage() {
                 ))}
               </div>
             )}
-          </div>
+          </motion.div>
 
-          <div className="space-y-4 rounded-2xl border border-border/80 bg-card p-4 shadow-sm sm:p-5">
+          <motion.div
+            variants={fadeInUp}
+            className="space-y-4 rounded-2xl border border-border/80 bg-card p-4 shadow-sm sm:p-5"
+          >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Flame className="size-4 text-accent" />
@@ -424,8 +447,8 @@ export default function StudentDashboardPage() {
                 </motion.div>
               ))}
             </div>
-          </div>
-        </section>
+          </motion.div>
+        </motion.section>
       ) : null}
     </div>
   );

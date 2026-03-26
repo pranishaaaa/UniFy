@@ -21001,7 +21001,7 @@
   },
   {
     "id": "00000000-0000-4000-8000-000000000001",
-    "username": "admin_seed",
+    "username": "admin",
     "email": "admin@unify.example",
     "phone": null,
     "passwordHash": "$2b$16$9s/92LqsT2AWtL.gMrzBEeaJtczwpL6A8P40WGRQ9e47rb7Y/zvRm",

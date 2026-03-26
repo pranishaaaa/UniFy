@@ -3,7 +3,13 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BookmarkPlus, Compass, Scale, Sparkles } from "lucide-react";
+import {
+  BookmarkPlus,
+  Compass,
+  GraduationCap,
+  Scale,
+  Sparkles,
+} from "lucide-react";
 import { motion } from "motion/react";
 import type { ReadCourseDto } from "@/lib/validators/course.validator";
 import type { ReadFavoriteDto } from "@/lib/validators/favorite.validator";
@@ -12,8 +18,10 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatCard } from "@/components/shared/stat-card";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { UniversityCard } from "@/components/cards/university-card";
 import { apiFetch } from "@/lib/api";
+import { fadeInUp, staggerContainer } from "@/lib/motion";
 
 export default function FavoritesPage() {
   const queryClient = useQueryClient();
@@ -172,7 +180,12 @@ export default function FavoritesPage() {
         </div>
       </motion.section>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <motion.div
+        className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+        variants={staggerContainer}
+        initial="hidden"
+        animate="visible"
+      >
         <StatCard
           label="Universities Saved"
           value={favoriteUniversities.length}
@@ -183,23 +196,37 @@ export default function FavoritesPage() {
           value={selectedForCompare.length}
           icon={Scale}
         />
-        <StatCard label="Explore More" value="Discover" icon={Compass} />
-      </div>
+        <StatCard
+          label="Programs in Shortlist"
+          value={favoriteUniversities.reduce(
+            (sum, uni) => sum + (coursesCountByUniversity[uni.id] ?? 0),
+            0,
+          )}
+          icon={GraduationCap}
+        />
+      </motion.div>
 
-      {error ? <p className="mb-4 text-sm text-destructive">{error}</p> : null}
+      {error ? (
+        <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          {error}
+        </p>
+      ) : null}
+
       {isLoading ? (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {Array.from({ length: 3 }).map((_, index) => (
-            <motion.div
-              key={`favorites-loading-${index}`}
-              className="h-72 rounded-2xl border border-border bg-muted/60"
-              animate={{ opacity: [0.45, 0.8, 0.45] }}
-              transition={{
-                duration: 1.8,
-                repeat: Infinity,
-                delay: index * 0.1,
-              }}
-            />
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div
+              key={`fav-skel-${i}`}
+              className="overflow-hidden rounded-2xl border border-border/60 bg-card/80"
+            >
+              <Skeleton className="h-48 w-full rounded-none" />
+              <div className="space-y-2 p-5">
+                <Skeleton className="h-4 w-3/4" />
+                <Skeleton className="h-3 w-full" />
+                <Skeleton className="h-3 w-2/3" />
+                <Skeleton className="mt-3 h-9 w-full rounded-lg" />
+              </div>
+            </div>
           ))}
         </div>
       ) : null}
@@ -223,14 +250,14 @@ export default function FavoritesPage() {
           }
         />
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <motion.div
+          className="grid gap-4 md:grid-cols-2 xl:grid-cols-3"
+          variants={staggerContainer}
+          initial="hidden"
+          animate="visible"
+        >
           {favoriteUniversities.map((university, idx) => (
-            <motion.div
-              key={university.id}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.35, delay: idx * 0.04 }}
-            >
+            <motion.div key={university.id} variants={fadeInUp}>
               <UniversityCard
                 university={{
                   ...university,
@@ -245,7 +272,7 @@ export default function FavoritesPage() {
               />
             </motion.div>
           ))}
-        </div>
+        </motion.div>
       )}
     </div>
   );
