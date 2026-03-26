@@ -223,32 +223,42 @@ export function UserNotificationsMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="icon" aria-label="Notifications">
+        <Button
+          variant="outline"
+          size="icon"
+          aria-label="Notifications"
+          className="relative border-border/60"
+        >
           <span className="relative inline-flex">
             <Bell className="size-4" />
             {unreadCount > 0 ? (
-              <span className="absolute -right-2 -top-2 inline-flex min-h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-semibold text-white">
+              <span className="absolute -right-2 -top-2 inline-flex min-h-4 min-w-4 animate-pulse-soft items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-semibold text-white shadow-sm shadow-rose-600/40">
                 {unreadCount > 9 ? "9+" : unreadCount}
               </span>
             ) : null}
           </span>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-80">
+      <DropdownMenuContent
+        align="end"
+        className="w-80 border-border/60 bg-card/95 backdrop-blur-xl"
+      >
         <DropdownMenuLabel className="flex items-center justify-between">
-          <span>Notifications</span>
+          <span className="font-semibold">Notifications</span>
           <span className="inline-flex items-center gap-2 text-xs text-muted-foreground">
             <span
               className={`inline-block size-1.5 rounded-full ${
                 streamState === "live"
-                  ? "bg-emerald-500"
+                  ? "bg-success"
                   : streamState === "reconnecting"
-                    ? "bg-amber-500"
-                    : "bg-sky-500"
+                    ? "bg-warning"
+                    : "bg-info"
               }`}
             />
             {streamState}
-            <span>{unreadItems} unread</span>
+            <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium">
+              {unreadItems} unread
+            </span>
           </span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />

@@ -3,28 +3,43 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { motion } from "motion/react";
-import { Search, Sparkles } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import {
+  BookOpen,
+  ChevronLeft,
+  ChevronRight,
+  Filter,
+  Flame,
+  Globe,
+  GraduationCap,
+  Search,
+  Sparkles,
+  TrendingUp,
+  X,
+  Zap,
+} from "lucide-react";
 import type { ReadCourseDto } from "@/lib/validators/course.validator";
 import type { ReadFavoriteDto } from "@/lib/validators/favorite.validator";
 import type { UpsertStudentPreferenceDto } from "@/lib/validators/student-preference.validator";
 import type { ReadUniversityDto } from "@/lib/validators/university.validator";
 import type { ReadUserDto } from "@/lib/validators/user.validator";
 import { UniversityCard } from "@/components/cards/university-card";
+import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 import { apiFetch, ApiError } from "@/lib/api";
-
-type University = ReadUniversityDto;
-
-type Course = ReadCourseDto;
-
-type Favorite = ReadFavoriteDto;
-
-type UserProfile = ReadUserDto;
-
-type StudentPreference = UpsertStudentPreferenceDto;
+import { fadeInUp, staggerContainer } from "@/lib/motion";
 
 type SearchMode = "normal" | "semantic";
 
@@ -36,9 +51,9 @@ type RecommendationMeta = {
 const PAGE_SIZE = 9;
 const TOP_SECTION_SIZE = 6;
 
-function normalizeUniversityArray(payload: unknown): University[] {
+function normalizeUniversityArray(payload: unknown): ReadUniversityDto[] {
   if (Array.isArray(payload)) {
-    return payload as University[];
+    return payload as ReadUniversityDto[];
   }
 
   if (
@@ -47,7 +62,7 @@ function normalizeUniversityArray(payload: unknown): University[] {
     "results" in payload &&
     Array.isArray((payload as { results: unknown }).results)
   ) {
-    return (payload as { results: University[] }).results;
+    return (payload as { results: ReadUniversityDto[] }).results;
   }
 
   return [];
@@ -158,7 +173,7 @@ function extractRecommendationData(
 }
 
 function matchesUniversityFilters(
-  university: University,
+  university: ReadUniversityDto,
   query: string,
   country: string,
 ): boolean {
@@ -176,17 +191,17 @@ function matchesUniversityFilters(
   return matchesQuery && matchesCountry;
 }
 
-async function fetchProfile(): Promise<UserProfile | null> {
+async function fetchProfile(): Promise<ReadUserDto | null> {
   try {
-    const payload = await apiFetch<UserProfile | { user?: UserProfile }>(
+    const payload = await apiFetch<ReadUserDto | { user?: ReadUserDto }>(
       "/api/auth/profile",
     );
 
     if (typeof payload === "object" && payload !== null && "user" in payload) {
-      return (payload as { user?: UserProfile }).user ?? null;
+      return (payload as { user?: ReadUserDto }).user ?? null;
     }
 
-    return payload as UserProfile;
+    return payload as ReadUserDto;
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) {
       return null;
@@ -208,12 +223,12 @@ export default function UniversitiesBrowsePage() {
 
   const universitiesQuery = useQuery({
     queryKey: ["universities"],
-    queryFn: () => apiFetch<University[]>("/api/universities"),
+    queryFn: () => apiFetch<ReadUniversityDto[]>("/api/universities"),
   });
 
   const coursesQuery = useQuery({
     queryKey: ["courses"],
-    queryFn: () => apiFetch<Course[]>("/api/courses"),
+    queryFn: () => apiFetch<ReadCourseDto[]>("/api/courses"),
   });
 
   const profileQuery = useQuery({
@@ -234,7 +249,7 @@ export default function UniversitiesBrowsePage() {
   const favoritesQuery = useQuery({
     queryKey: ["favorites"],
     enabled: canUsePersonalizedActions,
-    queryFn: () => apiFetch<Favorite[]>("/api/favorites"),
+    queryFn: () => apiFetch<ReadFavoriteDto[]>("/api/favorites"),
   });
 
   const semanticQuery = useQuery({
@@ -277,7 +292,7 @@ export default function UniversitiesBrowsePage() {
         return;
       }
 
-      await apiFetch<Favorite>("/api/favorites", {
+      await apiFetch<ReadFavoriteDto>("/api/favorites", {
         method: "POST",
         body: JSON.stringify({ universityId: payload.universityId }),
       });
@@ -300,7 +315,7 @@ export default function UniversitiesBrowsePage() {
 
   const loadPreferencesMutation = useMutation({
     mutationFn: () =>
-      apiFetch<StudentPreference | null>("/api/student-preferences"),
+      apiFetch<UpsertStudentPreferenceDto | null>("/api/student-preferences"),
   });
 
   const isLoading = universitiesQuery.isLoading || coursesQuery.isLoading;
@@ -351,7 +366,7 @@ export default function UniversitiesBrowsePage() {
   }, [courses]);
 
   const universityById = useMemo(() => {
-    return universities.reduce<Record<string, University>>(
+    return universities.reduce<Record<string, ReadUniversityDto>>(
       (acc, university) => {
         acc[university.id] = university;
         return acc;
@@ -391,7 +406,7 @@ export default function UniversitiesBrowsePage() {
   const recommendedUniversities = useMemo(() => {
     return recommendedUniversityIds
       .map((id) => universityById[id])
-      .filter((uni): uni is University => Boolean(uni))
+      .filter((uni): uni is ReadUniversityDto => Boolean(uni))
       .filter((uni) => matchesUniversityFilters(uni, query, country))
       .slice(0, TOP_SECTION_SIZE);
   }, [recommendedUniversityIds, universityById, query, country]);
@@ -418,6 +433,20 @@ export default function UniversitiesBrowsePage() {
     const start = (page - 1) * PAGE_SIZE;
     return filtered.slice(start, start + PAGE_SIZE);
   }, [filtered, page]);
+
+  const pageNumbers = useMemo((): (number | "ellipsis")[] => {
+    if (totalPages <= 7) {
+      return Array.from({ length: totalPages }, (_, i) => i + 1);
+    }
+    const pages: (number | "ellipsis")[] = [1];
+    const left = Math.max(2, page - 1);
+    const right = Math.min(totalPages - 1, page + 1);
+    if (left > 2) pages.push("ellipsis");
+    for (let i = left; i <= right; i++) pages.push(i);
+    if (right < totalPages - 1) pages.push("ellipsis");
+    if (totalPages > 1) pages.push(totalPages);
+    return pages;
+  }, [page, totalPages]);
 
   const handleToggleFavorite = async (universityId: string) => {
     if (!canUsePersonalizedActions) {
@@ -506,7 +535,7 @@ export default function UniversitiesBrowsePage() {
   const error = actionError ?? queryError?.message ?? null;
 
   const renderUniversityCard = (
-    university: University,
+    university: ReadUniversityDto,
     source: "recommended" | "default" = "default",
     index: number = 0,
   ) => (

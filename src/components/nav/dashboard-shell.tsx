@@ -1,10 +1,10 @@
 "use client";
 
-import { ReactNode } from "react";
+import { ReactNode, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LucideIcon, Menu } from "lucide-react";
-import { motion } from "motion/react";
+import { LucideIcon, Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { motion, AnimatePresence } from "motion/react";
 import { cn } from "@/lib/utils";
 import { NavProfileMenu } from "@/components/nav/nav-profile-menu";
 import { Button } from "@/components/ui/button";
@@ -41,9 +41,11 @@ type DashboardShellProps = {
 
 function SideLinks({
   links,
+  collapsed,
   closeOnNavigate,
 }: {
   links: NavItem[];
+  collapsed?: boolean;
   closeOnNavigate?: () => void;
 }) {
   const pathname = usePathname();
@@ -56,19 +58,34 @@ function SideLinks({
         const Icon = link.icon;
 
         return (
-          <motion.div key={link.href} whileHover={{ x: 2 }}>
+          <motion.div key={link.href} whileHover={{ x: collapsed ? 0 : 2 }}>
             <Link
               href={link.href}
               onClick={closeOnNavigate}
+              title={collapsed ? link.label : undefined}
               className={cn(
-                "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
+                "flex items-center gap-3 rounded-xl text-sm font-medium transition-colors",
+                collapsed ? "justify-center px-2 py-2.5" : "px-3 py-2.5",
                 active
                   ? "bg-primary/15 text-primary shadow-sm"
                   : "text-muted-foreground hover:bg-muted/70 hover:text-foreground",
               )}
             >
-              <Icon className="size-4" />
-              {link.label}
+              <Icon className="size-4 shrink-0" />
+              <AnimatePresence initial={false}>
+                {!collapsed ? (
+                  <motion.span
+                    key="label"
+                    initial={{ opacity: 0, width: 0 }}
+                    animate={{ opacity: 1, width: "auto" }}
+                    exit={{ opacity: 0, width: 0 }}
+                    transition={{ duration: 0.2 }}
+                    className="overflow-hidden whitespace-nowrap"
+                  >
+                    {link.label}
+                  </motion.span>
+                ) : null}
+              </AnimatePresence>
             </Link>
           </motion.div>
         );
@@ -86,6 +103,8 @@ export function DashboardShell({
   links,
   profileItems,
 }: DashboardShellProps) {
+  const [collapsed, setCollapsed] = useState(false);
+
   return (
     <div className="min-h-screen bg-background">
       <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
@@ -94,36 +113,98 @@ export function DashboardShell({
       </div>
 
       <div className="mx-auto flex w-full max-w-[1600px]">
-        <aside className="sticky top-0 hidden h-screen w-72 border-r border-border/70 bg-card/65 p-4 backdrop-blur-xl lg:block">
-          <Link
-            href={rootHref}
-            className="mb-6 flex items-center gap-3 rounded-2xl border border-border/70 bg-background/70 p-3"
-          >
-            <div className="grid size-10 place-items-center rounded-xl bg-linear-to-br from-primary/90 to-accent/90 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/30">
-              UF
-            </div>
-            <div>
-              <p className="text-base font-semibold tracking-tight">UniFy</p>
-              <p className="text-xs text-muted-foreground">{roleLabel}</p>
-            </div>
-          </Link>
+        {/* Collapsible sidebar */}
+        <motion.aside
+          animate={{ width: collapsed ? 72 : 288 }}
+          transition={{ duration: 0.3, ease: [0.25, 0.1, 0.25, 1] }}
+          className="sticky top-0 hidden h-screen shrink-0 border-r border-border/70 bg-card/65 p-4 backdrop-blur-xl lg:block"
+        >
+          <div className="flex h-full flex-col">
+            {/* Logo */}
+            <Link
+              href={rootHref}
+              className={cn(
+                "mb-4 flex items-center gap-3 rounded-2xl border border-border/70 bg-background/70 p-3",
+                collapsed && "justify-center p-2",
+              )}
+            >
+              <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-linear-to-br from-primary/90 to-accent/90 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/30">
+                UF
+              </div>
+              <AnimatePresence initial={false}>
+                {!collapsed ? (
+                  <motion.div
+                    key="brand"
+                    initial={{ opacity: 0, width: 0 }}
+                    animate={{ opacity: 1, width: "auto" }}
+                    exit={{ opacity: 0, width: 0 }}
+                    transition={{ duration: 0.2 }}
+                    className="overflow-hidden"
+                  >
+                    <p className="whitespace-nowrap text-base font-semibold tracking-tight">
+                      UniFy
+                    </p>
+                    <p className="whitespace-nowrap text-xs text-muted-foreground">
+                      {roleLabel}
+                    </p>
+                  </motion.div>
+                ) : null}
+              </AnimatePresence>
+            </Link>
 
-          <SideLinks links={links} />
+            {/* Collapse toggle */}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setCollapsed((c) => !c)}
+              className="mb-4 self-end text-muted-foreground hover:text-foreground"
+              aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            >
+              {collapsed ? (
+                <PanelLeftOpen className="size-4" />
+              ) : (
+                <PanelLeftClose className="size-4" />
+              )}
+            </Button>
 
-          <div className="mt-6">
-            <Separator />
+            {/* Navigation links */}
+            <SideLinks links={links} collapsed={collapsed} />
+
+            <div className="mt-auto">
+              <Separator className="mb-4" />
+
+              <div
+                className={cn(
+                  "flex items-center rounded-2xl border border-border/70 bg-background/60",
+                  collapsed
+                    ? "justify-center p-2"
+                    : "justify-between gap-2 p-3",
+                )}
+              >
+                <AnimatePresence initial={false}>
+                  {!collapsed ? (
+                    <motion.div
+                      key="user-info"
+                      initial={{ opacity: 0, width: 0 }}
+                      animate={{ opacity: 1, width: "auto" }}
+                      exit={{ opacity: 0, width: 0 }}
+                      transition={{ duration: 0.2 }}
+                      className="min-w-0 overflow-hidden"
+                    >
+                      <p className="truncate text-sm font-semibold">
+                        {userName}
+                      </p>
+                      <p className="truncate text-xs text-muted-foreground">
+                        {userEmail}
+                      </p>
+                    </motion.div>
+                  ) : null}
+                </AnimatePresence>
+                <ThemeToggle />
+              </div>
+            </div>
           </div>
-
-          <div className="mt-6 flex items-center justify-between rounded-2xl border border-border/70 bg-background/60 p-3">
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold">{userName}</p>
-              <p className="truncate text-xs text-muted-foreground">
-                {userEmail}
-              </p>
-            </div>
-            <ThemeToggle />
-          </div>
-        </aside>
+        </motion.aside>
 
         <div className="flex min-h-screen flex-1 flex-col">
           <header className="sticky top-0 z-40 border-b border-border/70 bg-background/75 backdrop-blur-xl lg:hidden">

@@ -17,8 +17,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { apiFetch } from "@/lib/api";
 
-type University = ReadUniversityDto;
-
 const features = [
   {
     title: "Smart Discovery",
@@ -43,7 +41,7 @@ const features = [
 export default function Home() {
   const universitiesQuery = useQuery({
     queryKey: ["universities", "landing", 4],
-    queryFn: () => apiFetch<University[]>("/api/universities?limit=4"),
+    queryFn: () => apiFetch<ReadUniversityDto[]>("/api/universities?limit=4"),
   });
 
   const universities = universitiesQuery.data ?? [];

@@ -15,12 +15,6 @@ import { Button } from "@/components/ui/button";
 import { UniversityCard } from "@/components/cards/university-card";
 import { apiFetch } from "@/lib/api";
 
-type University = ReadUniversityDto;
-
-type Favorite = ReadFavoriteDto;
-
-type Course = ReadCourseDto;
-
 export default function FavoritesPage() {
   const queryClient = useQueryClient();
   const [selectedForCompare, setSelectedForCompare] = useState<string[]>([]);
@@ -28,17 +22,17 @@ export default function FavoritesPage() {
 
   const universitiesQuery = useQuery({
     queryKey: ["universities"],
-    queryFn: () => apiFetch<University[]>("/api/universities"),
+    queryFn: () => apiFetch<ReadUniversityDto[]>("/api/universities"),
   });
 
   const favoritesQuery = useQuery({
     queryKey: ["favorites"],
-    queryFn: () => apiFetch<Favorite[]>("/api/favorites"),
+    queryFn: () => apiFetch<ReadFavoriteDto[]>("/api/favorites"),
   });
 
   const coursesQuery = useQuery({
     queryKey: ["courses"],
-    queryFn: () => apiFetch<Course[]>("/api/courses"),
+    queryFn: () => apiFetch<ReadCourseDto[]>("/api/courses"),
   });
 
   const universities = useMemo(

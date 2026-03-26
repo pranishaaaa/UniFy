@@ -17,10 +17,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { apiFetch } from "@/lib/api";
 
-type University = ReadUniversityDto;
-
-type Course = ReadCourseDto;
-
 type UniversityComparison = {
   id: string;
   name: string;
@@ -51,8 +47,8 @@ function formatTuition(value: number | null): string {
 
 function CompareUniversitiesContent() {
   const searchParams = useSearchParams();
-  const [universities, setUniversities] = useState<University[]>([]);
-  const [courses, setCourses] = useState<Course[]>([]);
+  const [universities, setUniversities] = useState<ReadUniversityDto[]>([]);
+  const [courses, setCourses] = useState<ReadCourseDto[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -75,8 +71,8 @@ function CompareUniversitiesContent() {
 
       try {
         const [universitiesData, coursesData] = await Promise.all([
-          apiFetch<University[]>("/api/universities"),
-          apiFetch<Course[]>("/api/courses"),
+          apiFetch<ReadUniversityDto[]>("/api/universities"),
+          apiFetch<ReadCourseDto[]>("/api/courses"),
         ]);
 
         setUniversities(universitiesData);

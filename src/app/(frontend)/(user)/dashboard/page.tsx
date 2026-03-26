@@ -19,10 +19,6 @@ import { StatCard } from "@/components/shared/stat-card";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api";
 
-type University = ReadUniversityDto;
-
-type Course = ReadCourseDto;
-
 type RecommendationMeta = {
   score?: number;
   reason?: string;
@@ -138,12 +134,12 @@ function extractRecommendationData(
 export default function StudentDashboardPage() {
   const universitiesQuery = useQuery({
     queryKey: ["universities"],
-    queryFn: () => apiFetch<University[]>("/api/universities"),
+    queryFn: () => apiFetch<ReadUniversityDto[]>("/api/universities"),
   });
 
   const coursesQuery = useQuery({
     queryKey: ["courses"],
-    queryFn: () => apiFetch<Course[]>("/api/courses"),
+    queryFn: () => apiFetch<ReadCourseDto[]>("/api/courses"),
   });
 
   const recommendationQuery = useQuery({
@@ -206,7 +202,7 @@ export default function StudentDashboardPage() {
   }, [courses]);
 
   const universityById = useMemo(() => {
-    return universities.reduce<Record<string, University>>(
+    return universities.reduce<Record<string, ReadUniversityDto>>(
       (acc, university) => {
         acc[university.id] = university;
         return acc;
@@ -218,7 +214,7 @@ export default function StudentDashboardPage() {
   const recommended = useMemo(() => {
     return recommendedUniversityIds
       .map((id) => universityById[id])
-      .filter((value): value is University => Boolean(value))
+      .filter((value): value is ReadUniversityDto => Boolean(value))
       .slice(0, RECOMMENDATION_SIZE);
   }, [recommendedUniversityIds, universityById]);
 
