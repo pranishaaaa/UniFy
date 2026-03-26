@@ -5,28 +5,55 @@ import { ReviewRepository } from "@/repositories/review.repository";
 import { UniversityRepository } from "@/repositories/university.repository";
 import { NotificationRepository } from "@/repositories/notification.repository";
 import { NextRequest, NextResponse } from "next/server";
-import { ZodError } from "zod";
+import { ZodError, z } from "zod";
 
-export const GET = withRoles(
-  [Role.Student, Role.Admin],
-  async (_request: NextRequest, _context, auth) => {
-    try {
-      if (auth.role === Role.Admin) {
-        const reviews = await ReviewRepository.getAll();
-        return NextResponse.json(reviews, { status: 200 });
-      }
+export async function GET(request: NextRequest) {
+  try {
+    const universityId = request.nextUrl.searchParams.get("universityId");
+    const studentId = request.nextUrl.searchParams.get("studentId");
 
-      const reviews = await ReviewRepository.getByStudentId(auth.userId);
-      return NextResponse.json(reviews, { status: 200 });
-    } catch (error) {
-      console.error(error);
+    if (universityId && !z.uuid().safeParse(universityId).success) {
       return NextResponse.json(
-        { message: "Failed to fetch reviews" },
-        { status: 500 },
+        { message: "Invalid universityId" },
+        { status: 400 },
       );
     }
-  },
-);
+
+    if (studentId && !z.uuid().safeParse(studentId).success) {
+      return NextResponse.json(
+        { message: "Invalid studentId" },
+        { status: 400 },
+      );
+    }
+
+    if (universityId && studentId) {
+      const review = await ReviewRepository.getByStudentAndUniversity(
+        studentId,
+        universityId,
+      );
+      return NextResponse.json(review ? [review] : [], { status: 200 });
+    }
+
+    if (universityId) {
+      const reviews = await ReviewRepository.getByUniversityId(universityId);
+      return NextResponse.json(reviews, { status: 200 });
+    }
+
+    if (studentId) {
+      const reviews = await ReviewRepository.getByStudentId(studentId);
+      return NextResponse.json(reviews, { status: 200 });
+    }
+
+    const reviews = await ReviewRepository.getAll();
+    return NextResponse.json(reviews, { status: 200 });
+  } catch (error) {
+    console.error(error);
+    return NextResponse.json(
+      { message: "Failed to fetch reviews" },
+      { status: 500 },
+    );
+  }
+}
 
 export const POST = withRoles(
   [Role.Student],

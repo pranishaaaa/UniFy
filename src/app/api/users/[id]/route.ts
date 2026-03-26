@@ -1,27 +1,38 @@
 import { NextResponse } from "next/server";
 import UserRepository from "@/repositories/user.repository";
 import { ReadUserDto } from "@/lib/validators/user.validator";
+import { withRoles } from "@/lib/auth/with-roles";
+import { Role } from "@/generated/prisma/enums";
+import { NextRequest } from "next/server";
 
-export async function GET(
-  _req: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    const { id } = await params;
-    console.log(id);
-    const user = await UserRepository.getUserById(id);
+export const GET = withRoles(
+  [Role.Student, Role.University, Role.Admin],
+  async (
+    _req: NextRequest,
+    { params }: { params: Promise<{ id: string }> },
+    auth,
+  ) => {
+    try {
+      const { id } = await params;
 
-    if (!user)
-      return NextResponse.json({ error: "User not found" }, { status: 404 });
+      if (auth.role !== Role.Admin && auth.userId !== id) {
+        return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+      }
 
-    const userDto = user as ReadUserDto;
-    return NextResponse.json(userDto);
-  } catch (err) {
-    console.error(err);
+      const user = await UserRepository.getUserById(id);
 
-    return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 }
-    );
-  }
-}
+      if (!user)
+        return NextResponse.json({ error: "User not found" }, { status: 404 });
+
+      const userDto = user as ReadUserDto;
+      return NextResponse.json(userDto);
+    } catch (err) {
+      console.error(err);
+
+      return NextResponse.json(
+        { error: "Internal server error" },
+        { status: 500 },
+      );
+    }
+  },
+);

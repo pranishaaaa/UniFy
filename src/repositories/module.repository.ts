@@ -1,9 +1,23 @@
-import { Module } from "@/generated/prisma/client";
+import { Module, Prisma } from "@/generated/prisma/client";
 import prisma from "@/lib/prisma";
 import {
   CreateModuleDto,
   UpdateModuleDto,
 } from "@/lib/validators/module.validator";
+
+type ModuleWithUniversityOwner = Prisma.ModuleGetPayload<{
+  include: {
+    course: {
+      select: {
+        university: {
+          select: {
+            userId: true;
+          };
+        };
+      };
+    };
+  };
+}>;
 
 async function get(): Promise<Module[]> {
   const modules = await prisma.module.findMany();
@@ -22,6 +36,26 @@ async function getByCourseId(courseId: string): Promise<Module[]> {
     where: { courseId },
   });
   return modules;
+}
+
+async function getByIdWithUniversityOwner(
+  id: string,
+): Promise<ModuleWithUniversityOwner | null> {
+  const moduleRecord = await prisma.module.findUnique({
+    where: { id },
+    include: {
+      course: {
+        select: {
+          university: {
+            select: {
+              userId: true,
+            },
+          },
+        },
+      },
+    },
+  });
+  return moduleRecord;
 }
 
 async function create(data: CreateModuleDto): Promise<Module> {
@@ -49,6 +83,7 @@ async function remove(id: string): Promise<Module> {
 export const ModuleRepository = {
   get,
   getById,
+  getByIdWithUniversityOwner,
   getByCourseId,
   create,
   update,

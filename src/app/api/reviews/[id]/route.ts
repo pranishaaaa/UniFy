@@ -5,41 +5,37 @@ import { ReviewRepository } from "@/repositories/review.repository";
 import { NextRequest, NextResponse } from "next/server";
 import { z, ZodError } from "zod";
 
-export const GET = withRoles(
-  [Role.Student, Role.Admin],
-  async (_request: NextRequest, context, auth) => {
-    try {
-      const { id } = await context.params;
+export async function GET(
+  _request: NextRequest,
+  context: { params: Promise<{ id: string }> },
+) {
+  try {
+    const { id } = await context.params;
 
-      if (!z.uuid().safeParse(id).success) {
-        return NextResponse.json(
-          { message: "Invalid review id" },
-          { status: 400 },
-        );
-      }
-
-      const review = await ReviewRepository.getById(id);
-      if (!review) {
-        return NextResponse.json(
-          { message: "Review not found" },
-          { status: 404 },
-        );
-      }
-
-      if (auth.role === Role.Student && review.studentId !== auth.userId) {
-        return NextResponse.json({ message: "Forbidden" }, { status: 403 });
-      }
-
-      return NextResponse.json(review, { status: 200 });
-    } catch (error) {
-      console.error(error);
+    if (!z.uuid().safeParse(id).success) {
       return NextResponse.json(
-        { message: "Failed to fetch review" },
-        { status: 500 },
+        { message: "Invalid review id" },
+        { status: 400 },
       );
     }
-  },
-);
+
+    const review = await ReviewRepository.getById(id);
+    if (!review) {
+      return NextResponse.json(
+        { message: "Review not found" },
+        { status: 404 },
+      );
+    }
+
+    return NextResponse.json(review, { status: 200 });
+  } catch (error) {
+    console.error(error);
+    return NextResponse.json(
+      { message: "Failed to fetch review" },
+      { status: 500 },
+    );
+  }
+}
 
 export const PUT = withRoles(
   [Role.Student, Role.Admin],

@@ -1,8 +1,11 @@
 import { NextResponse } from "next/server";
 import UserRepository from "@/repositories/user.repository";
 import { ReadUserDto } from "@/lib/validators/user.validator";
+import { withRoles } from "@/lib/auth/with-roles";
+import { Role } from "@/generated/prisma/enums";
+import { NextRequest } from "next/server";
 
-export async function GET() {
+export const GET = withRoles([Role.Admin], async (_request: NextRequest) => {
   try {
     const users = await UserRepository.getUsers();
     const usersDto = users as ReadUserDto[];
@@ -13,7 +16,7 @@ export async function GET() {
 
     return NextResponse.json(
       { error: "Internal server error" },
-      { status: 500 }
+      { status: 500 },
     );
   }
-}
+});

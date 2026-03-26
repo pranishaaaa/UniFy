@@ -1,34 +1,129 @@
-import { Application } from "@/generated/prisma/client";
+import { Application, Prisma } from "@/generated/prisma/client";
 import prisma from "@/lib/prisma";
 import {
   CreateApplicationDto,
   UpdateApplicationDto,
 } from "@/lib/validators/application.validator";
 
+type CreateApplicationInput = CreateApplicationDto;
+
 async function get(): Promise<Application[]> {
   const applications = await prisma.application.findMany();
   return applications;
 }
 
+type ApplicationWithUniversityOwner = Prisma.ApplicationGetPayload<{
+  include: {
+    course: {
+      select: {
+        university: {
+          select: {
+            userId: true;
+          };
+        };
+      };
+    };
+  };
+}>;
+
+async function getAllActive(): Promise<Application[]> {
+  const applications = await prisma.application.findMany({
+    where: { deletedAt: null },
+  });
+  return applications;
+}
+
+async function getByStudentId(studentId: string): Promise<Application[]> {
+  const applications = await prisma.application.findMany({
+    where: { studentId, deletedAt: null },
+  });
+  return applications;
+}
+
+async function getByUniversityUserId(
+  universityUserId: string,
+): Promise<Application[]> {
+  const applications = await prisma.application.findMany({
+    where: {
+      deletedAt: null,
+      course: {
+        university: {
+          userId: universityUserId,
+        },
+      },
+    },
+  });
+  return applications;
+}
+
 async function getByCourseId(courseId: string): Promise<Application[]> {
   const applications = await prisma.application.findMany({
-    where: { courseId },
+    where: { courseId, deletedAt: null },
   });
   return applications;
 }
 
 async function getById(id: string): Promise<Application | null> {
-  const application = await prisma.application.findUnique({
-    where: { id },
+  const application = await prisma.application.findFirst({
+    where: { id, deletedAt: null },
   });
   return application;
 }
 
-async function create(data: CreateApplicationDto): Promise<Application> {
-  const application = await prisma.application.create({
-    data,
+async function getByIdWithUniversityOwner(
+  id: string,
+): Promise<ApplicationWithUniversityOwner | null> {
+  const application = await prisma.application.findFirst({
+    where: { id, deletedAt: null },
+    include: {
+      course: {
+        select: {
+          university: {
+            select: {
+              userId: true,
+            },
+          },
+        },
+      },
+    },
   });
   return application;
+}
+
+async function getByStudentAndCourse(
+  studentId: string,
+  courseId: string,
+): Promise<Application | null> {
+  const application = await prisma.application.findFirst({
+    where: {
+      studentId,
+      courseId,
+      deletedAt: null,
+    },
+  });
+  return application;
+}
+
+async function create(data: CreateApplicationInput): Promise<Application> {
+  try {
+    const application = await prisma.application.create({
+      data: {
+        ...data,
+        applyType: data.applyType ?? "Normal",
+        applicantDocuments: data.applicantDocuments ?? [],
+        status: data.status ?? "Pending",
+      },
+    });
+    return application;
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      throw new Error("Application already exists for this course");
+    }
+    throw error;
+  }
 }
 
 async function update(
@@ -43,16 +138,24 @@ async function update(
 }
 
 async function remove(id: string): Promise<Application> {
-  const application = await prisma.application.delete({
+  const application = await prisma.application.update({
     where: { id },
+    data: {
+      deletedAt: new Date(),
+    },
   });
   return application;
 }
 
 export const ApplicationRepository = {
   get,
+  getAllActive,
+  getByStudentId,
+  getByUniversityUserId,
   getByCourseId,
   getById,
+  getByIdWithUniversityOwner,
+  getByStudentAndCourse,
   create,
   update,
   remove,

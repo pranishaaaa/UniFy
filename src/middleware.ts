@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { jwtVerify } from "jose";
 import { Role } from "@/generated/prisma/enums";
+import { getRequiredEnv } from "@/lib/env";
 
 const AUTH_COOKIE_NAME = "auth-token";
 
@@ -31,7 +32,7 @@ const rules: Rule[] = [
   },
   {
     prefix: "/api/users",
-    methods: ["GET", "PUT", "DELETE"],
+    methods: ["PUT", "DELETE"],
     roles: [Role.Admin],
   },
   {
@@ -41,7 +42,7 @@ const rules: Rule[] = [
   },
   {
     prefix: "/api/reviews",
-    methods: ["GET", "POST", "PUT", "DELETE"],
+    methods: ["POST", "PUT", "DELETE"],
     roles: [Role.Student, Role.Admin],
   },
   {
@@ -57,9 +58,7 @@ const rules: Rule[] = [
 ];
 
 function getJwtSecret(): Uint8Array {
-  const secret = process.env.JWT_SECRET;
-  if (!secret) throw new Error("JWT_SECRET is not configured");
-  return new TextEncoder().encode(secret);
+  return new TextEncoder().encode(getRequiredEnv("JWT_SECRET"));
 }
 
 async function getRoleFromToken(token: string): Promise<Role | null> {
