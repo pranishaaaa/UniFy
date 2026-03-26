@@ -22,6 +22,13 @@ async function getByStudentId(studentId: string): Promise<Review[]> {
   });
 }
 
+async function getByUniversityId(universityId: string): Promise<Review[]> {
+  return prisma.review.findMany({
+    where: { universityId },
+    orderBy: { createdAt: "desc" },
+  });
+}
+
 async function getById(id: string): Promise<Review | null> {
   return prisma.review.findUnique({
     where: { id },
@@ -72,6 +79,7 @@ async function remove(id: string): Promise<Review> {
 export const ReviewRepository = {
   getAll,
   getByStudentId,
+  getByUniversityId,
   getById,
   getByStudentAndUniversity,
   create,

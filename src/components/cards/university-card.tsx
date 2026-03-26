@@ -14,6 +14,8 @@ type University = {
   description?: string | null;
   qsRank?: number | null;
   coursesCount?: number;
+  recommendationScore?: number;
+  recommendationReason?: string;
   isFavorite?: boolean;
   onToggleFavorite?: (id: string) => void;
   isSelectedForCompare?: boolean;
@@ -24,6 +26,14 @@ export function UniversityCard({ university }: { university: University }) {
   const image = university.photos?.[0] || "/image.png";
   const canToggleFavorite = typeof university.onToggleFavorite === "function";
   const canToggleCompare = typeof university.onToggleCompare === "function";
+  const recommendationPercent =
+    typeof university.recommendationScore === "number"
+      ? Math.round(
+          university.recommendationScore <= 1
+            ? university.recommendationScore * 100
+            : university.recommendationScore,
+        )
+      : null;
 
   return (
     <Card className="group overflow-hidden rounded-2xl border border-border shadow-sm transition-all hover:shadow-md">
@@ -42,12 +52,18 @@ export function UniversityCard({ university }: { university: University }) {
           aria-label="Toggle favorite"
           disabled={!canToggleFavorite}
         >
-          <Heart className={university.isFavorite ? "fill-current text-rose-600" : ""} />
+          <Heart
+            className={
+              university.isFavorite ? "fill-current text-rose-600" : ""
+            }
+          />
         </Button>
       </div>
       <CardContent className="space-y-3 p-5">
         <div className="flex items-start justify-between gap-3">
-          <h3 className="text-lg font-semibold text-foreground">{university.name}</h3>
+          <h3 className="text-lg font-semibold text-foreground">
+            {university.name}
+          </h3>
           {typeof university.qsRank === "number" ? (
             <span className="rounded-full bg-blue-100 px-2 py-1 text-xs font-medium text-blue-700">
               #{university.qsRank}
@@ -66,7 +82,25 @@ export function UniversityCard({ university }: { university: University }) {
         </div>
 
         {university.description ? (
-          <p className="line-clamp-2 text-sm text-muted-foreground">{university.description}</p>
+          <p className="line-clamp-2 text-sm text-muted-foreground">
+            {university.description}
+          </p>
+        ) : null}
+
+        {typeof university.recommendationScore === "number" ||
+        university.recommendationReason ? (
+          <div className="flex flex-wrap gap-2">
+            {recommendationPercent !== null ? (
+              <span className="rounded-full bg-emerald-100 px-2 py-1 text-xs font-medium text-emerald-700">
+                Match {recommendationPercent}%
+              </span>
+            ) : null}
+            {university.recommendationReason ? (
+              <span className="line-clamp-1 rounded-full bg-amber-100 px-2 py-1 text-xs font-medium text-amber-700">
+                {university.recommendationReason}
+              </span>
+            ) : null}
+          </div>
         ) : null}
 
         {canToggleCompare ? (
@@ -75,7 +109,9 @@ export function UniversityCard({ university }: { university: University }) {
               <Link href={`/universities/${university.id}`}>Details</Link>
             </Button>
             <Button
-              variant={university.isSelectedForCompare ? "default" : "secondary"}
+              variant={
+                university.isSelectedForCompare ? "default" : "secondary"
+              }
               onClick={() => university.onToggleCompare?.(university.id)}
             >
               {university.isSelectedForCompare ? "Selected" : "Compare"}

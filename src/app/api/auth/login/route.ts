@@ -7,6 +7,7 @@ import {
 } from "@/lib/validators/user.validator";
 import { ZodError } from "zod";
 import jwt from "jsonwebtoken";
+import { getRequiredEnv } from "@/lib/env";
 
 export async function POST(req: Request) {
   try {
@@ -16,7 +17,7 @@ export async function POST(req: Request) {
     const user = await UserRepository.login(loginUserDto);
     const token = jwt.sign(
       { userId: user.id, email: user.email, role: user.role },
-      process.env.JWT_SECRET!,
+      getRequiredEnv("JWT_SECRET"),
       { expiresIn: "7d" },
     );
 
@@ -25,7 +26,7 @@ export async function POST(req: Request) {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "strict",
-      maxAge: 60 * 60, // 1 hour
+      maxAge: 60 * 60 * 24 * 7, // 7 days
     });
 
     return response;

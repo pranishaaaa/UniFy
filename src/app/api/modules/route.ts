@@ -1,7 +1,10 @@
 import { ModuleRepository } from "@/repositories/module.repository";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { createModuleSchema } from "@/lib/validators/module.validator";
 import { ZodError } from "zod";
+import { withRoles } from "@/lib/auth/with-roles";
+import { Role } from "@/generated/prisma/enums";
+import { CourseRepository } from "@/repositories/course.repository";
 
 export async function GET() {
   try {
@@ -16,21 +19,43 @@ export async function GET() {
   }
 }
 
-export async function POST(request: Request) {
-  try {
-    const data = await request.json();
-    const parsedData = createModuleSchema.parse(data);
-    const _module = await ModuleRepository.create(parsedData);
-    return NextResponse.json(_module, { status: 201 });
-  } catch (error) {
-    if (error instanceof ZodError) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
-    }
+export const POST = withRoles(
+  [Role.University, Role.Admin],
+  async (request: NextRequest, _context, auth) => {
+    try {
+      const data = await request.json();
+      const parsedData = createModuleSchema.parse(data);
 
-    console.error(error);
-    return NextResponse.json(
-      { error: "Failed to create module" },
-      { status: 500 },
-    );
-  }
-}
+      const course = await CourseRepository.getByIdWithUniversityOwner(
+        parsedData.courseId,
+      );
+
+      if (!course) {
+        return NextResponse.json(
+          { error: "Course not found" },
+          { status: 404 },
+        );
+      }
+
+      if (
+        auth.role === Role.University &&
+        course.university.userId !== auth.userId
+      ) {
+        return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+      }
+
+      const _module = await ModuleRepository.create(parsedData);
+      return NextResponse.json(_module, { status: 201 });
+    } catch (error) {
+      if (error instanceof ZodError) {
+        return NextResponse.json({ error: error.message }, { status: 400 });
+      }
+
+      console.error(error);
+      return NextResponse.json(
+        { error: "Failed to create module" },
+        { status: 500 },
+      );
+    }
+  },
+);
