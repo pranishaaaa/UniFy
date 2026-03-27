@@ -98,7 +98,7 @@ export const POST = withRoles(
           type: "review_posted",
           title: "New Review Posted",
           message: `A student posted a ${parsed.rating}-star review of your university`,
-          actionUrl: `/api/universities/${parsed.universityId}/reviews`,
+          actionUrl: "/dashboard/university/reviews",
         });
       } catch (notifError) {
         console.error("Failed to create notification:", notifError);

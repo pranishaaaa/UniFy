@@ -183,7 +183,7 @@ export const POST = withRoles(
           type: "chat_message",
           title: "New Chat Message",
           message: "You have a new message",
-          actionUrl: `/api/chat/${id}`,
+          actionUrl: `/chat/${id}`,
         });
       } catch (notifError) {
         console.error("Failed to create notification:", notifError);

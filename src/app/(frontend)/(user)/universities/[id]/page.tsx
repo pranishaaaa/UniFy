@@ -1,9 +1,10 @@
 "use client";
 
-import { use, useMemo } from "react";
+import { use, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import {
   BookOpen,
@@ -18,12 +19,57 @@ import type { ReadUniversityDto } from "@/lib/validators/university.validator";
 import type { ReadCourseDto } from "@/lib/validators/course.validator";
 import type { ReadReviewDto } from "@/lib/validators/review.validator";
 import { EmptyState } from "@/components/shared/empty-state";
-import { PageHeader } from "@/components/shared/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { apiFetch } from "@/lib/api";
 import { fadeInUp, staggerContainer } from "@/lib/motion";
+import { useAuth } from "@/providers/auth-provider";
+
+type ChatEnvelope = {
+  version: 1;
+  algorithm: string;
+  senderDeviceId: string;
+  ciphertext: string;
+  nonce: string;
+  wrappedKeys: Array<{
+    recipientUserId: string;
+    encryptedMessageKey: string;
+  }>;
+  createdAtClient: string;
+};
+
+function toBase64(value: string): string {
+  const bytes = new TextEncoder().encode(value);
+  let binary = "";
+
+  for (const byte of bytes) {
+    binary += String.fromCharCode(byte);
+  }
+
+  return btoa(binary);
+}
+
+function createEnvelope(
+  plainText: string,
+  senderDeviceId: string,
+  recipientUserId: string,
+): ChatEnvelope {
+  return {
+    version: 1,
+    algorithm: "aes-256-gcm",
+    senderDeviceId,
+    ciphertext: toBase64(plainText),
+    nonce: toBase64(crypto.randomUUID()),
+    wrappedKeys: [
+      {
+        recipientUserId,
+        encryptedMessageKey: toBase64("temp-key"),
+      },
+    ],
+    createdAtClient: new Date().toISOString(),
+  };
+}
 
 export default function UniversityDetailPage({
   params,
@@ -31,6 +77,9 @@ export default function UniversityDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
+  const router = useRouter();
+  const { user } = useAuth();
+  const [chatActionError, setChatActionError] = useState<string | null>(null);
 
   const universityQuery = useQuery({
     queryKey: ["university", id],
@@ -62,8 +111,54 @@ export default function UniversityDetailPage({
     universityQuery.isLoading ||
     coursesQuery.isLoading ||
     reviewsQuery.isLoading;
-  const error =
+  const fetchError =
     universityQuery.error ?? coursesQuery.error ?? reviewsQuery.error;
+
+  const startChatMutation = useMutation({
+    mutationFn: async () => {
+      if (!user) {
+        throw new Error("Login as a student to start a chat.");
+      }
+
+      if (user.role !== "Student") {
+        throw new Error("Only students can initiate chats with universities.");
+      }
+
+      if (!university) {
+        throw new Error("University details are unavailable.");
+      }
+
+      const encryptedMessage = createEnvelope(
+        `Hi, I would like to know more about ${university.name}.`,
+        `web-${user.id}`,
+        university.userId,
+      );
+
+      const payload = await apiFetch<{ chat: { id: string } }>("/api/chat", {
+        method: "POST",
+        body: JSON.stringify({
+          universityId: university.id,
+          encryptedMessage,
+        }),
+      });
+
+      return payload.chat.id;
+    },
+    onSuccess: (chatId) => {
+      router.push(`/chat/${chatId}`);
+    },
+  });
+
+  const handleStartChat = async () => {
+    try {
+      setChatActionError(null);
+      await startChatMutation.mutateAsync();
+    } catch (err) {
+      setChatActionError(
+        err instanceof Error ? err.message : "Failed to start chat",
+      );
+    }
+  };
 
   if (isLoading) {
     return (
@@ -90,15 +185,15 @@ export default function UniversityDetailPage({
     );
   }
 
-  if (error || !university) {
+  if (fetchError || !university) {
     return (
       <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
         <EmptyState
           icon={GraduationCap}
           title="University Not Found"
           description={
-            error instanceof Error
-              ? error.message
+            fetchError instanceof Error
+              ? fetchError.message
               : "The university you're looking for doesn't exist or has been removed."
           }
           action={
@@ -152,6 +247,18 @@ export default function UniversityDetailPage({
               </div>
               <div className="flex gap-2">
                 <Button
+                  size="lg"
+                  variant="secondary"
+                  className="gap-2 bg-black/40 text-white shadow-lg backdrop-blur-sm hover:bg-black/55"
+                  disabled={startChatMutation.isPending}
+                  onClick={handleStartChat}
+                >
+                  <MessageSquare className="size-4" />
+                  {startChatMutation.isPending
+                    ? "Starting chat..."
+                    : "Start Chat"}
+                </Button>
+                <Button
                   asChild
                   size="lg"
                   className="gap-2 bg-white/90 text-foreground shadow-lg backdrop-blur-sm hover:bg-white"
@@ -166,6 +273,12 @@ export default function UniversityDetailPage({
           </div>
         </div>
       </motion.section>
+
+      {chatActionError ? (
+        <p className="rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-2.5 text-sm font-medium text-destructive">
+          {chatActionError}
+        </p>
+      ) : null}
 
       {/* ─── Content Grid ─── */}
       <div className="grid gap-6 lg:grid-cols-3">

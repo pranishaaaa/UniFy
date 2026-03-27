@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { Bell, Menu, Shield } from "lucide-react";
 import { motion } from "motion/react";
@@ -31,8 +32,14 @@ export function AdminNav() {
     <header className="sticky top-0 z-50 border-b border-border/60 bg-background/75 backdrop-blur-xl supports-backdrop-filter:bg-background/55">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
         <Link href="/dashboard/admin" className="flex items-center gap-3">
-          <div className="grid size-9 place-items-center rounded-xl bg-linear-to-br from-primary/90 to-accent/90 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/30">
-            UF
+          <div className="size-9 overflow-hidden rounded-xl border border-border/50 bg-background shadow-md">
+            <Image
+              src="/image.png"
+              alt="UniFy logo"
+              width={36}
+              height={36}
+              className="h-full w-full object-cover"
+            />
           </div>
           <span className="text-lg font-semibold tracking-tight">UniFy</span>
           <span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-primary">

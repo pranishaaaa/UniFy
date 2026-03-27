@@ -3,7 +3,13 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { motion } from "motion/react";
-import { ClipboardList, FileText, GraduationCap, Star } from "lucide-react";
+import {
+  ClipboardList,
+  FileText,
+  GraduationCap,
+  MessageCircle,
+  Star,
+} from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatCard } from "@/components/shared/stat-card";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -53,15 +59,27 @@ export default function UniversityDashboardHomePage() {
     if (!uniId) return;
     let failures = 0;
     Promise.all([
-      apiFetch<Application[]>("/api/applications").catch(() => { failures++; return []; }),
-      apiFetch<Course[]>(`/api/universities/${uniId}/courses`).catch(() => { failures++; return []; }),
-      apiFetch<Review[]>(`/api/reviews?universityId=${uniId}`).catch(() => { failures++; return []; }),
+      apiFetch<Application[]>("/api/applications").catch(() => {
+        failures++;
+        return [];
+      }),
+      apiFetch<Course[]>(`/api/universities/${uniId}/courses`).catch(() => {
+        failures++;
+        return [];
+      }),
+      apiFetch<Review[]>(`/api/reviews?universityId=${uniId}`).catch(() => {
+        failures++;
+        return [];
+      }),
     ])
       .then(([apps, crs, revs]) => {
         setApplications(apps);
         setCourses(crs);
         setReviews(revs);
-        if (failures > 0) setError("Some data couldn\u2019t be loaded. Results may be incomplete.");
+        if (failures > 0)
+          setError(
+            "Some data couldn\u2019t be loaded. Results may be incomplete.",
+          );
       })
       .finally(() => setLoading(false));
   }, [uniId]);
@@ -167,7 +185,29 @@ export default function UniversityDashboardHomePage() {
           </CardContent>
         </Card>
       </motion.div>
+
+      <motion.div variants={fadeInUp} initial="hidden" animate="visible">
+        <Card className="border-border/60 bg-linear-to-br from-primary/5 to-transparent">
+          <CardHeader className="flex-row items-center justify-between">
+            <CardTitle className="text-lg">Student Messages</CardTitle>
+            <Link
+              href="/chat"
+              className="text-sm font-medium text-primary hover:underline"
+            >
+              Open chat inbox
+            </Link>
+          </CardHeader>
+          <CardContent>
+            <Link
+              href="/chat"
+              className="inline-flex items-center gap-2 rounded-lg border border-border/60 bg-background/80 px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+            >
+              <MessageCircle className="size-4 text-primary" />
+              Reply to student conversations
+            </Link>
+          </CardContent>
+        </Card>
+      </motion.div>
     </div>
   );
 }
-

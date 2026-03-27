@@ -29,9 +29,8 @@ export const POST = withRoles(
       }
 
       const result = await fastApiRequest<unknown>({
-        path: "/api/recommendations",
-        method: "POST",
-        body: payload,
+        path: `/api/recommendations/${payload.studentId}`,
+        method: "GET",
       });
 
       return NextResponse.json(result, { status: 200 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "motion/react";
@@ -214,12 +214,21 @@ async function fetchProfile(): Promise<ReadUserDto | null> {
 export default function UniversitiesBrowsePage() {
   const queryClient = useQueryClient();
 
-  const [query, setQuery] = useState("");
+  const [searchInput, setSearchInput] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
   const [country, setCountry] = useState("all");
   const [searchMode, setSearchMode] = useState<SearchMode>("normal");
   const [selectedForCompare, setSelectedForCompare] = useState<string[]>([]);
   const [page, setPage] = useState(1);
   const [actionError, setActionError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setDebouncedQuery(searchInput);
+    }, 500);
+
+    return () => clearTimeout(timer);
+  }, [searchInput]);
 
   const universitiesQuery = useQuery({
     queryKey: ["universities"],
@@ -253,10 +262,10 @@ export default function UniversitiesBrowsePage() {
   });
 
   const semanticQuery = useQuery({
-    queryKey: ["universities", "semantic", query.trim(), country],
-    enabled: searchMode === "semantic" && query.trim().length >= 2,
+    queryKey: ["universities", "semantic", debouncedQuery.trim(), country],
+    enabled: searchMode === "semantic" && debouncedQuery.trim().length >= 2,
     queryFn: () => {
-      const params = new URLSearchParams({ q: query.trim() });
+      const params = new URLSearchParams({ q: debouncedQuery.trim() });
       if (country !== "all") {
         params.set("country", country);
       }
@@ -308,7 +317,7 @@ export default function UniversitiesBrowsePage() {
         method: "PUT",
         body: JSON.stringify({
           preferredCountry: country === "all" ? undefined : country,
-          preferredField: query.trim() || undefined,
+          preferredField: searchInput.trim() || undefined,
         }),
       }),
   });
@@ -395,9 +404,9 @@ export default function UniversitiesBrowsePage() {
   const filteredNormal = useMemo(
     () =>
       universities.filter((uni) =>
-        matchesUniversityFilters(uni, query, country),
+        matchesUniversityFilters(uni, debouncedQuery, country),
       ),
-    [country, query, universities],
+    [country, debouncedQuery, universities],
   );
 
   const filtered =
@@ -407,9 +416,9 @@ export default function UniversitiesBrowsePage() {
     return recommendedUniversityIds
       .map((id) => universityById[id])
       .filter((uni): uni is ReadUniversityDto => Boolean(uni))
-      .filter((uni) => matchesUniversityFilters(uni, query, country))
+      .filter((uni) => matchesUniversityFilters(uni, debouncedQuery, country))
       .slice(0, TOP_SECTION_SIZE);
-  }, [recommendedUniversityIds, universityById, query, country]);
+  }, [recommendedUniversityIds, universityById, debouncedQuery, country]);
 
   const recommendedIdSet = useMemo(
     () => new Set(recommendedUniversities.map((uni) => uni.id)),
@@ -501,7 +510,8 @@ export default function UniversitiesBrowsePage() {
       }
 
       setCountry(preference.preferredCountry?.toLowerCase() ?? "all");
-      setQuery(preference.preferredField ?? "");
+      setSearchInput(preference.preferredField ?? "");
+      setDebouncedQuery(preference.preferredField ?? "");
     } catch (err) {
       setActionError(
         err instanceof Error ? err.message : "Failed to load preferences",
@@ -687,10 +697,10 @@ export default function UniversitiesBrowsePage() {
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              value={query}
+              value={searchInput}
               onChange={(e) => {
                 setPage(1);
-                setQuery(e.target.value);
+                setSearchInput(e.target.value);
               }}
               placeholder={
                 searchMode === "semantic"

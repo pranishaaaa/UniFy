@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { ReactNode, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -128,8 +129,14 @@ export function DashboardShell({
                 collapsed && "justify-center p-2",
               )}
             >
-              <div className="grid size-10 shrink-0 place-items-center rounded-xl bg-linear-to-br from-primary/90 to-accent/90 text-sm font-bold text-primary-foreground shadow-lg shadow-primary/30">
-                UF
+              <div className="size-10 shrink-0 overflow-hidden rounded-xl border border-border/50 bg-background shadow-md">
+                <Image
+                  src="/image.png"
+                  alt="UniFy logo"
+                  width={40}
+                  height={40}
+                  className="h-full w-full object-cover"
+                />
               </div>
               <AnimatePresence initial={false}>
                 {!collapsed ? (
