@@ -21,17 +21,23 @@ export async function POST(req: Request) {
     console.error(err);
 
     if (err instanceof ZodError) {
-      return NextResponse.json({ error: err.message }, { status: 400 });
+      return NextResponse.json(
+        {
+          errors: err.issues.map((issue) => ({
+            path: issue.path.map(String),
+            message: issue.message,
+          })),
+        },
+        { status: 400 },
+      );
     }
 
     if (err instanceof Error && err.message.includes("already in use")) {
-      return NextResponse.json({ error: err.message }, { status: 409 });
+      return NextResponse.json({ message: err.message }, { status: 409 });
     }
 
     return NextResponse.json(
-      {
-        error: "Internal server error",
-      },
+      { message: "Internal server error" },
       { status: 500 },
     );
   }
