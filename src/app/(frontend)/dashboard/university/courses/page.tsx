@@ -22,6 +22,7 @@ export default function UniversityCoursesPage() {
   const { user } = useAuth();
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const uniId = (user as Record<string, unknown>)?.university
     ? ((user as Record<string, unknown>).university as { id: string }).id
@@ -34,7 +35,9 @@ export default function UniversityCoursesPage() {
     }
     apiFetch<Course[]>(`/api/universities/${uniId}/courses`)
       .then(setCourses)
-      .catch(() => {})
+      .catch((e: unknown) =>
+        setError(e instanceof Error ? e.message : "Failed to load courses"),
+      )
       .finally(() => setLoading(false));
   }, [uniId]);
 
@@ -44,6 +47,11 @@ export default function UniversityCoursesPage() {
         title="Courses"
         subtitle="Manage your course catalog and content."
       />
+      {error && (
+        <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          {error}
+        </p>
+      )}
       {!loading && courses.length === 0 ? (
         <EmptyState
           icon={GraduationCap}

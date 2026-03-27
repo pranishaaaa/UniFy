@@ -21,11 +21,16 @@ export default function UniversityCourseScholarshipsPage() {
   const { id } = useParams<{ id: string }>();
   const [scholarships, setScholarships] = useState<Scholarship[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     apiFetch<Scholarship[]>(`/api/courses/${id}/scholarships`)
       .then(setScholarships)
-      .catch(() => {})
+      .catch((e: unknown) =>
+        setError(
+          e instanceof Error ? e.message : "Failed to load scholarships",
+        ),
+      )
       .finally(() => setLoading(false));
   }, [id]);
 
@@ -35,6 +40,11 @@ export default function UniversityCourseScholarshipsPage() {
         title="Scholarships"
         subtitle="Manage scholarship listings for this course."
       />
+      {error && (
+        <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          {error}
+        </p>
+      )}
       {!loading && scholarships.length === 0 ? (
         <EmptyState
           icon={Award}

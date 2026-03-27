@@ -50,14 +50,16 @@ export default function AdminOverviewPage() {
     pending: 0,
   });
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     async function load() {
       try {
+        let failures = 0;
         const [unis, users, apps] = await Promise.all([
-          apiFetch<UniversityRow[]>("/api/universities").catch(() => []),
-          apiFetch<UserRow[]>("/api/users").catch(() => []),
-          apiFetch<ApplicationRow[]>("/api/applications").catch(() => []),
+          apiFetch<UniversityRow[]>("/api/universities").catch(() => { failures++; return []; }),
+          apiFetch<UserRow[]>("/api/users").catch(() => { failures++; return []; }),
+          apiFetch<ApplicationRow[]>("/api/applications").catch(() => { failures++; return []; }),
         ]);
         const pending = apps.filter(
           (a) => a.status?.toLowerCase() === "pending",
@@ -69,8 +71,9 @@ export default function AdminOverviewPage() {
           pending,
         });
         setApplications(apps.slice(0, 20));
+        if (failures > 0) setError("Some data couldn\u2019t be loaded. Results may be incomplete.");
       } catch {
-        /* ignore */
+        setError("Failed to load dashboard data.");
       } finally {
         setLoading(false);
       }
@@ -107,6 +110,12 @@ export default function AdminOverviewPage() {
           ) : undefined
         }
       />
+
+      {error && (
+        <div className="rounded-lg border border-amber-200/60 bg-amber-50/50 px-3 py-2 text-sm text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400">
+          {error}
+        </div>
+      )}
 
       <motion.div
         variants={staggerContainer}

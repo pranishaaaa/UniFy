@@ -46,11 +46,16 @@ export default function UniversityApplicationDetailPage() {
   const [app, setApp] = useState<ApplicationDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     apiFetch<ApplicationDetail>(`/api/applications/${id}`)
       .then(setApp)
-      .catch(() => {})
+      .catch((e: unknown) =>
+        setError(
+          e instanceof Error ? e.message : "Failed to load application",
+        ),
+      )
       .finally(() => setLoading(false));
   }, [id]);
 
@@ -88,8 +93,13 @@ export default function UniversityApplicationDetailPage() {
       <div className="space-y-6">
         <PageHeader
           title="Application Not Found"
-          subtitle="The application may have been deleted."
+          subtitle={error ?? "The application may have been deleted."}
         />
+        {error && (
+          <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            {error}
+          </p>
+        )}
         <Button variant="outline" onClick={() => router.back()}>
           Go Back
         </Button>

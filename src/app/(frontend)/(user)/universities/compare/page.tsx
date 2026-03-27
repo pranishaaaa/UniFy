@@ -120,90 +120,6 @@ function CompareUniversitiesContent() {
           .filter((value): value is number => value !== null);
         const degreeTypes = Array.from(
           new Set(universityCourses.map((course) => course.degreeType)),
-        ).join(", ");
-
-        return {
-          id: university.id,
-          name: university.name,
-          location: university.location,
-          description: university.description ?? "No description provided.",
-          totalCourses: universityCourses.length,
-          minTuition: tuitionMins.length > 0 ? Math.min(...tuitionMins) : null,
-          maxTuition:
-            tuitionMaxes.length > 0 ? Math.max(...tuitionMaxes) : null,
-          degreeTypes: degreeTypes || "N/A",
-        };
-      })
-      .filter((value): value is UniversityComparison => value !== null);
-  }, [courses, selectedIds, universities]);
-
-  const totalComparedPrograms = useMemo(
-    () =>
-      comparedUniversities.reduce((sum, item) => sum + item.totalCourses, 0),
-    [comparedUniversities],
-  );
-
-function CompareUniversitiesContent() {
-  const searchParams = useSearchParams();
-  const [universities, setUniversities] = useState<ReadUniversityDto[]>([]);
-  const [courses, setCourses] = useState<ReadCourseDto[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const selectedIds = useMemo(() => {
-    const value = searchParams.get("ids") ?? "";
-    return Array.from(
-      new Set(
-        value
-          .split(",")
-          .map((id) => id.trim())
-          .filter(Boolean),
-      ),
-    ).slice(0, 3);
-  }, [searchParams]);
-
-  useEffect(() => {
-    const load = async () => {
-      setIsLoading(true);
-      setError(null);
-
-      try {
-        const [universitiesData, coursesData] = await Promise.all([
-          apiFetch<ReadUniversityDto[]>("/api/universities"),
-          apiFetch<ReadCourseDto[]>("/api/courses"),
-        ]);
-
-        setUniversities(universitiesData);
-        setCourses(coursesData);
-      } catch (err) {
-        setError(
-          err instanceof Error ? err.message : "Failed to load comparison data",
-        );
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    void load();
-  }, []);
-
-  const comparedUniversities = useMemo<UniversityComparison[]>(() => {
-    return selectedIds
-      .map((selectedId) => {
-        const university = universities.find((item) => item.id === selectedId);
-        if (!university) return null;
-
-        const universityCourses = courses.filter(
-          (course) => course.universityId === university.id,
-        );
-        const tuitionMins = universityCourses
-          .map((course) => parseNumber(course.tuitionMin))
-          .filter((value): value is number => value !== null);
-        const tuitionMaxes = universityCourses
-          .map((course) => parseNumber(course.tuitionMax))
-          .filter((value): value is number => value !== null);
-        const degreeTypes = Array.from(
-          new Set(universityCourses.map((course) => course.degreeType)),
         );
 
         return {
@@ -216,7 +132,7 @@ function CompareUniversitiesContent() {
           maxTuition:
             tuitionMaxes.length > 0 ? Math.max(...tuitionMaxes) : null,
           degreeTypes,
-        };
+        } as UniversityComparison;
       })
       .filter((value): value is UniversityComparison => value !== null);
   }, [courses, selectedIds, universities]);
@@ -268,7 +184,8 @@ function CompareUniversitiesContent() {
       {
         label: "Degree Types",
         icon: GraduationCap,
-        getValue: (u) => (u.degreeTypes.length > 0 ? u.degreeTypes.join(", ") : "N/A"),
+        getValue: (u) =>
+          u.degreeTypes.length > 0 ? u.degreeTypes.join(", ") : "N/A",
         isBest: (u) =>
           bestValues?.mostDegreeTypes === u.degreeTypes.length &&
           u.degreeTypes.length > 0,
@@ -414,10 +331,7 @@ function CompareUniversitiesContent() {
                     Attribute
                   </TableHead>
                   {comparedUniversities.map((uni) => (
-                    <TableHead
-                      key={uni.id}
-                      className="px-4 py-3 text-center"
-                    >
+                    <TableHead key={uni.id} className="px-4 py-3 text-center">
                       <Link
                         href={`/universities/${uni.id}`}
                         className="text-sm font-semibold text-foreground hover:text-primary transition-colors"
@@ -469,10 +383,7 @@ function CompareUniversitiesContent() {
                     </span>
                   </TableCell>
                   {comparedUniversities.map((uni) => (
-                    <TableCell
-                      key={uni.id}
-                      className="px-4 py-3 text-center"
-                    >
+                    <TableCell key={uni.id} className="px-4 py-3 text-center">
                       <p className="line-clamp-3 text-sm text-muted-foreground whitespace-normal">
                         {uni.description}
                       </p>
@@ -515,15 +426,10 @@ function CompareUniversitiesContent() {
           </motion.div>
 
           {/* Action row */}
-          <motion.div
-            variants={fadeInUp}
-            className="flex flex-wrap gap-3"
-          >
+          <motion.div variants={fadeInUp} className="flex flex-wrap gap-3">
             {comparedUniversities.map((uni) => (
               <Button key={uni.id} asChild variant="outline">
-                <Link href={`/universities/${uni.id}`}>
-                  View {uni.name}
-                </Link>
+                <Link href={`/universities/${uni.id}`}>View {uni.name}</Link>
               </Button>
             ))}
           </motion.div>

@@ -26,6 +26,7 @@ export default function UniversityDetailsPage() {
   const { user } = useAuth();
   const [uni, setUni] = useState<UniDetail | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const uniId = (user as Record<string, unknown>)?.university
     ? ((user as Record<string, unknown>).university as { id: string }).id
@@ -38,7 +39,9 @@ export default function UniversityDetailsPage() {
     }
     apiFetch<UniDetail>(`/api/universities/${uniId}`)
       .then(setUni)
-      .catch(() => {})
+      .catch((e: unknown) =>
+        setError(e instanceof Error ? e.message : "Failed to load details"),
+      )
       .finally(() => setLoading(false));
   }, [uniId]);
 
@@ -60,8 +63,13 @@ export default function UniversityDetailsPage() {
       <div className="space-y-6">
         <PageHeader
           title="University Details"
-          subtitle="No university profile found."
+          subtitle={error ?? "No university profile found."}
         />
+        {error && (
+          <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+            {error}
+          </p>
+        )}
       </div>
     );
   }

@@ -40,6 +40,7 @@ export default function UniversityDashboardHomePage() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const uniId = (user as Record<string, unknown>)?.university
     ? ((user as Record<string, unknown>).university as { id: string }).id
@@ -50,15 +51,17 @@ export default function UniversityDashboardHomePage() {
 
   useEffect(() => {
     if (!uniId) return;
+    let failures = 0;
     Promise.all([
-      apiFetch<Application[]>("/api/applications").catch(() => []),
-      apiFetch<Course[]>(`/api/universities/${uniId}/courses`).catch(() => []),
-      apiFetch<Review[]>(`/api/reviews?universityId=${uniId}`).catch(() => []),
+      apiFetch<Application[]>("/api/applications").catch(() => { failures++; return []; }),
+      apiFetch<Course[]>(`/api/universities/${uniId}/courses`).catch(() => { failures++; return []; }),
+      apiFetch<Review[]>(`/api/reviews?universityId=${uniId}`).catch(() => { failures++; return []; }),
     ])
       .then(([apps, crs, revs]) => {
         setApplications(apps);
         setCourses(crs);
         setReviews(revs);
+        if (failures > 0) setError("Some data couldn\u2019t be loaded. Results may be incomplete.");
       })
       .finally(() => setLoading(false));
   }, [uniId]);
@@ -90,6 +93,12 @@ export default function UniversityDashboardHomePage() {
         title={`Welcome back, ${uniName}`}
         subtitle="Track admissions, courses, and reputation signals."
       />
+
+      {error && (
+        <div className="rounded-lg border border-amber-200/60 bg-amber-50/50 px-3 py-2 text-sm text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400">
+          {error}
+        </div>
+      )}
 
       <motion.div
         variants={staggerContainer}

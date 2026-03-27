@@ -25,12 +25,17 @@ export default function UniversityApplicationsPage() {
   const { user } = useAuth();
   const [applications, setApplications] = useState<Application[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user) return;
     apiFetch<Application[]>("/api/applications")
       .then(setApplications)
-      .catch(() => {})
+      .catch((e: unknown) =>
+        setError(
+          e instanceof Error ? e.message : "Failed to load applications",
+        ),
+      )
       .finally(() => setLoading(false));
   }, [user]);
 
@@ -40,6 +45,11 @@ export default function UniversityApplicationsPage() {
         title="Applications"
         subtitle="Review applicant submissions and update decisions."
       />
+      {error && (
+        <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          {error}
+        </p>
+      )}
       {!loading && applications.length === 0 ? (
         <EmptyState
           icon={ClipboardList}

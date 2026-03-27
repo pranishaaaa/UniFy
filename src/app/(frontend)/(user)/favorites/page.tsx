@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   BookmarkPlus,
@@ -20,10 +21,13 @@ import { StatCard } from "@/components/shared/stat-card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { UniversityCard } from "@/components/cards/university-card";
+import { useAuth } from "@/providers/auth-provider";
 import { apiFetch } from "@/lib/api";
 import { fadeInUp, staggerContainer } from "@/lib/motion";
 
 export default function FavoritesPage() {
+  const { user, loading: authLoading } = useAuth();
+  const router = useRouter();
   const queryClient = useQueryClient();
   const [selectedForCompare, setSelectedForCompare] = useState<string[]>([]);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -121,6 +125,11 @@ export default function FavoritesPage() {
     (favoritesQuery.error as Error | null) ??
     (coursesQuery.error as Error | null);
   const error = actionError ?? queryError?.message ?? null;
+
+  if (!authLoading && !user) {
+    router.replace("/login");
+    return null;
+  }
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">

@@ -60,6 +60,7 @@ export default function UniversityCoursesPage({
   }, [allCourses, degreeFilter, search]);
 
   const isLoading = universityQuery.isLoading || coursesQuery.isLoading;
+  const queryError = (universityQuery.error ?? coursesQuery.error) as Error | null;
 
   if (isLoading) {
     return (
@@ -111,6 +112,12 @@ export default function UniversityCoursesPage({
           }
         />
       </motion.div>
+
+      {queryError && (
+        <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          {queryError.message}
+        </p>
+      )}
 
       {/* Filters */}
       <motion.div

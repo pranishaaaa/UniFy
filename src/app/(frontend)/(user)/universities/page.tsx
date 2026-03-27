@@ -539,7 +539,7 @@ export default function UniversitiesBrowsePage() {
     source: "recommended" | "default" = "default",
     index: number = 0,
   ) => (
-    <motion.div key={university.id} variants={fadeInUp}>
+    <motion.div key={university.id} variants={fadeInUp} tabIndex={index}>
       <UniversityCard
         university={{
           ...university,

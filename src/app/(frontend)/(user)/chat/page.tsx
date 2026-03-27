@@ -2,11 +2,13 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { motion } from "motion/react";
 import { MessageSquareText, MessageCircleMore } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
 import { Card, CardContent } from "@/components/ui/card";
+import { useAuth } from "@/providers/auth-provider";
 import { apiFetch } from "@/lib/api";
 
 type ChatListItem = {
@@ -38,6 +40,8 @@ function extractPreview(encryptedMessage: string): string {
 }
 
 export default function UserChatListPage() {
+  const { user, loading: authLoading } = useAuth();
+  const router = useRouter();
   const queryClient = useQueryClient();
   const [streamState, setStreamState] = useState<StreamState>("connecting");
   const reconnectTimerRef = useRef<number | null>(null);
@@ -114,7 +118,10 @@ export default function UserChatListPage() {
       closeStream();
     };
   }, [closeStream, openStream]);
-
+  if (!authLoading && !user) {
+    router.replace("/login");
+    return null;
+  }
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
       <motion.section

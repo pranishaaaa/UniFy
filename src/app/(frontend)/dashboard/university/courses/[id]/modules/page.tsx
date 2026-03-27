@@ -22,11 +22,14 @@ export default function UniversityCourseModulesPage() {
   const { id } = useParams<{ id: string }>();
   const [modules, setModules] = useState<Module[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     apiFetch<Module[]>(`/api/courses/${id}/modules`)
       .then(setModules)
-      .catch(() => {})
+      .catch((e: unknown) =>
+        setError(e instanceof Error ? e.message : "Failed to load modules"),
+      )
       .finally(() => setLoading(false));
   }, [id]);
 
@@ -36,6 +39,11 @@ export default function UniversityCourseModulesPage() {
         title="Modules"
         subtitle="Manage module list and sequencing."
       />
+      {error && (
+        <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          {error}
+        </p>
+      )}
       {!loading && modules.length === 0 ? (
         <EmptyState
           icon={Layers}

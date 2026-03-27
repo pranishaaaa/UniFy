@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
+import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import {
   ArrowRight,
@@ -18,6 +19,7 @@ import { UniversityCard } from "@/components/cards/university-card";
 import { StatCard } from "@/components/shared/stat-card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useAuth } from "@/providers/auth-provider";
 import { apiFetch } from "@/lib/api";
 import { fadeInUp, staggerContainer } from "@/lib/motion";
 
@@ -134,6 +136,9 @@ function extractRecommendationData(
 }
 
 export default function StudentDashboardPage() {
+  const { user, loading: authLoading } = useAuth();
+  const router = useRouter();
+
   const universitiesQuery = useQuery({
     queryKey: ["universities"],
     queryFn: () => apiFetch<ReadUniversityDto[]>("/api/universities"),
@@ -243,6 +248,11 @@ export default function StudentDashboardPage() {
     if (universities.length === 0) return 0;
     return Math.round(totalPrograms / universities.length);
   }, [totalPrograms, universities.length]);
+
+  if (!authLoading && !user) {
+    router.replace("/login");
+    return null;
+  }
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">

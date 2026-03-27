@@ -23,6 +23,7 @@ export default function UniversityReviewsPage() {
   const { user } = useAuth();
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   const uniId = (user as Record<string, unknown>)?.university
     ? ((user as Record<string, unknown>).university as { id: string }).id
@@ -35,7 +36,9 @@ export default function UniversityReviewsPage() {
     }
     apiFetch<Review[]>(`/api/reviews?universityId=${uniId}`)
       .then(setReviews)
-      .catch(() => {})
+      .catch((e: unknown) =>
+        setError(e instanceof Error ? e.message : "Failed to load reviews"),
+      )
       .finally(() => setLoading(false));
   }, [uniId]);
 
@@ -63,6 +66,12 @@ export default function UniversityReviewsPage() {
         title="University Reviews"
         subtitle={`${reviews.length} review${reviews.length !== 1 ? "s" : ""} · Average ${avgRating}/5`}
       />
+
+      {error && (
+        <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          {error}
+        </p>
+      )}
 
       {reviews.length === 0 ? (
         <EmptyState
