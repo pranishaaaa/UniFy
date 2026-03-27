@@ -4,6 +4,44 @@ import { listNotificationsQuerySchema } from "@/lib/validators/notification.vali
 import { NotificationRepository } from "@/repositories/notification.repository";
 import { NextRequest, NextResponse } from "next/server";
 
+function normalizeNotificationActionUrl(
+  actionUrl: string | null,
+): string | null {
+  if (!actionUrl) return null;
+
+  const mapPathToFrontend = (path: string): string => {
+    if (path.startsWith("/api/chat/")) {
+      return path.replace("/api/chat/", "/chat/");
+    }
+
+    if (/^\/api\/universities\/[^/]+\/reviews\/?$/.test(path)) {
+      return "/dashboard/university/reviews";
+    }
+
+    return path;
+  };
+
+  if (actionUrl.startsWith("/")) {
+    return mapPathToFrontend(actionUrl);
+  }
+
+  try {
+    const parsed = new URL(actionUrl);
+    return mapPathToFrontend(parsed.pathname);
+  } catch {
+    return actionUrl;
+  }
+}
+
+function normalizeNotification<T extends { actionUrl: string | null }>(
+  notification: T,
+): T {
+  return {
+    ...notification,
+    actionUrl: normalizeNotificationActionUrl(notification.actionUrl),
+  };
+}
+
 function toSseEvent(event: string, data: unknown): string {
   return `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
 }
@@ -28,13 +66,16 @@ export const GET = withRoles(
             after: parsedQuery.after,
           },
         );
+        const normalizedNotifications = notifications.map(
+          normalizeNotification,
+        );
 
         const unreadCount = await NotificationRepository.getUnreadCount(
           auth.userId,
         );
 
         return NextResponse.json(
-          { notifications, unreadCount },
+          { notifications: normalizedNotifications, unreadCount },
           { status: 200 },
         );
       }
@@ -62,13 +103,16 @@ export const GET = withRoles(
                 });
 
               if (nextNotifications.length > 0) {
+                const normalizedNotifications = nextNotifications.map(
+                  normalizeNotification,
+                );
                 lastSeen =
                   nextNotifications[
                     nextNotifications.length - 1
                   ].createdAt.toISOString();
                 controller.enqueue(
                   encoder.encode(
-                    toSseEvent("notifications", nextNotifications),
+                    toSseEvent("notifications", normalizedNotifications),
                   ),
                 );
               } else {

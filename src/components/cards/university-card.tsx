@@ -3,9 +3,11 @@
 import Link from "next/link";
 import Image from "next/image";
 import { Heart, MapPin, Trophy } from "lucide-react";
+import { motion } from "motion/react";
 import type { ReadUniversityDto } from "@/lib/validators/university.validator";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { cardHover } from "@/lib/motion";
 
 type University = ReadUniversityDto & {
   qsRank?: number | null;
@@ -32,97 +34,108 @@ export function UniversityCard({ university }: { university: University }) {
       : null;
 
   return (
-    <Card className="group overflow-hidden rounded-2xl border border-border/80 bg-card/95 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-black/10 dark:hover:shadow-black/30">
-      <div className="relative h-44 overflow-hidden bg-secondary-200">
-        <Image
-          src={image}
-          alt={university.name}
-          fill
-          className="object-cover transition-transform duration-300 group-hover:scale-105"
-        />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-linear-to-t from-black/65 to-transparent" />
-        <div className="pointer-events-none absolute right-0 top-0 h-20 w-20 rounded-bl-3xl bg-white/10 backdrop-blur-sm" />
-        {typeof university.qsRank === "number" ? (
-          <span className="absolute left-3 top-3 rounded-full border border-white/50 bg-black/50 px-2 py-1 text-xs font-medium text-white backdrop-blur">
-            QS #{university.qsRank}
-          </span>
-        ) : null}
-        <Button
-          size="icon-sm"
-          variant="secondary"
-          className="absolute right-3 top-3 bg-white/90 text-foreground hover:bg-white"
-          onClick={() => university.onToggleFavorite?.(university.id)}
-          aria-label="Toggle favorite"
-          disabled={!canToggleFavorite}
-        >
-          <Heart
-            className={
-              university.isFavorite ? "fill-current text-rose-600" : ""
-            }
+    <motion.div
+      variants={cardHover}
+      initial="rest"
+      whileHover="hover"
+      whileTap={{ scale: 0.99 }}
+    >
+      <Card className="group overflow-hidden rounded-2xl border border-border/60 bg-card/90 shadow-sm backdrop-blur-sm transition-colors">
+        {/* Hero image */}
+        <div className="relative h-48 overflow-hidden bg-secondary-200">
+          <Image
+            src={image}
+            alt={university.name}
+            fill
+            className="object-cover transition-transform duration-500 group-hover:scale-110"
           />
-        </Button>
-      </div>
-      <CardContent className="space-y-3 p-5">
-        <div className="flex items-start justify-between gap-3">
-          <h3 className="line-clamp-1 text-lg font-semibold text-foreground">
-            {university.name}
-          </h3>
-        </div>
+          {/* Gradient overlay */}
+          <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/70 via-black/20 to-transparent" />
+          {/* Decorative corner */}
+          <div className="pointer-events-none absolute -right-4 -top-4 size-24 rounded-full bg-white/10 blur-xl" />
 
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <MapPin className="size-4" />
-          <span className="line-clamp-1">
-            {university.location || "Location not available"}
-          </span>
-        </div>
+          {typeof university.qsRank === "number" ? (
+            <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full border border-white/30 bg-black/40 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-md">
+              <Trophy className="size-3" />
+              QS #{university.qsRank}
+            </span>
+          ) : null}
 
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Trophy className="size-4" />
-          <span>{university.coursesCount ?? 0} programs available</span>
-        </div>
+          <motion.button
+            whileTap={{ scale: 0.85 }}
+            className="absolute right-3 top-3 flex size-9 items-center justify-center rounded-full bg-white/90 shadow-lg backdrop-blur-sm transition-colors hover:bg-white disabled:opacity-40"
+            onClick={() => university.onToggleFavorite?.(university.id)}
+            aria-label="Toggle favorite"
+            disabled={!canToggleFavorite}
+          >
+            <Heart
+              className={`size-4 transition-colors ${university.isFavorite ? "fill-rose-500 text-rose-500" : "text-foreground/70"}`}
+            />
+          </motion.button>
 
-        {university.description ? (
-          <p className="line-clamp-2 text-sm text-muted-foreground">
-            {university.description}
-          </p>
-        ) : null}
-
-        {typeof university.recommendationScore === "number" ||
-        university.recommendationReason ? (
-          <div className="flex flex-wrap gap-2">
-            {recommendationPercent !== null ? (
-              <span className="rounded-full bg-accent/15 px-2 py-1 text-xs font-medium text-accent">
-                Match {recommendationPercent}%
+          {/* Bottom info overlay */}
+          <div className="absolute inset-x-0 bottom-0 p-4">
+            <h3 className="line-clamp-1 text-lg font-bold text-white drop-shadow-md">
+              {university.name}
+            </h3>
+            <div className="mt-1 flex items-center gap-1.5 text-xs text-white/80">
+              <MapPin className="size-3.5" />
+              <span className="line-clamp-1">
+                {university.location || "Location not available"}
               </span>
-            ) : null}
-            {university.recommendationReason ? (
-              <span className="line-clamp-1 rounded-full bg-primary/10 px-2 py-1 text-xs font-medium text-primary">
-                {university.recommendationReason}
-              </span>
-            ) : null}
+            </div>
           </div>
-        ) : null}
+        </div>
 
-        {canToggleCompare ? (
-          <div className="grid grid-cols-2 gap-2">
-            <Button asChild variant="outline">
-              <Link href={`/universities/${university.id}`}>Details</Link>
-            </Button>
-            <Button
-              variant={
-                university.isSelectedForCompare ? "default" : "secondary"
-              }
-              onClick={() => university.onToggleCompare?.(university.id)}
-            >
-              {university.isSelectedForCompare ? "Selected" : "Compare"}
-            </Button>
+        <CardContent className="space-y-3 p-5">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Trophy className="size-4 text-primary/60" />
+            <span>{university.coursesCount ?? 0} programs available</span>
           </div>
-        ) : (
-          <Button asChild className="w-full">
-            <Link href={`/universities/${university.id}`}>View Details</Link>
-          </Button>
-        )}
-      </CardContent>
-    </Card>
+
+          {university.description ? (
+            <p className="line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+              {university.description}
+            </p>
+          ) : null}
+
+          {typeof university.recommendationScore === "number" ||
+          university.recommendationReason ? (
+            <div className="flex flex-wrap gap-2">
+              {recommendationPercent !== null ? (
+                <span className="rounded-full bg-accent/15 px-2.5 py-1 text-xs font-semibold text-accent">
+                  {recommendationPercent}% Match
+                </span>
+              ) : null}
+              {university.recommendationReason ? (
+                <span className="line-clamp-1 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
+                  {university.recommendationReason}
+                </span>
+              ) : null}
+            </div>
+          ) : null}
+
+          {canToggleCompare ? (
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              <Button asChild variant="outline" className="border-border/60">
+                <Link href={`/universities/${university.id}`}>Details</Link>
+              </Button>
+              <Button
+                variant={
+                  university.isSelectedForCompare ? "default" : "secondary"
+                }
+                onClick={() => university.onToggleCompare?.(university.id)}
+              >
+                {university.isSelectedForCompare ? "Selected" : "Compare"}
+              </Button>
+            </div>
+          ) : (
+            <Button asChild className="w-full">
+              <Link href={`/universities/${university.id}`}>View Details</Link>
+            </Button>
+          )}
+        </CardContent>
+      </Card>
+    </motion.div>
   );
 }

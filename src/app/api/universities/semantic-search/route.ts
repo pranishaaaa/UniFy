@@ -30,6 +30,8 @@ export async function GET(request: NextRequest) {
       },
     });
 
+    console.log(result);
+
     return NextResponse.json(result, { status: 200 });
   } catch (error) {
     if (error instanceof z.ZodError) {

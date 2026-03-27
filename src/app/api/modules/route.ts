@@ -6,9 +6,13 @@ import { withRoles } from "@/lib/auth/with-roles";
 import { Role } from "@/generated/prisma/enums";
 import { CourseRepository } from "@/repositories/course.repository";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   try {
-    const modules = await ModuleRepository.get();
+    const { searchParams } = new URL(request.url);
+    const courseId = searchParams.get("courseId");
+    const modules = courseId
+      ? await ModuleRepository.getByCourseId(courseId)
+      : await ModuleRepository.get();
     return NextResponse.json(modules);
   } catch (error) {
     console.error("Error fetching modules:", error);

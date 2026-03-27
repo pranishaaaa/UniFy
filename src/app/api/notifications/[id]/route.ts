@@ -5,6 +5,35 @@ import { NotificationRepository } from "@/repositories/notification.repository";
 import { NextRequest, NextResponse } from "next/server";
 import { z, ZodError } from "zod";
 
+function normalizeNotificationActionUrl(
+  actionUrl: string | null,
+): string | null {
+  if (!actionUrl) return null;
+
+  const mapPathToFrontend = (path: string): string => {
+    if (path.startsWith("/api/chat/")) {
+      return path.replace("/api/chat/", "/chat/");
+    }
+
+    if (/^\/api\/universities\/[^/]+\/reviews\/?$/.test(path)) {
+      return "/dashboard/university/reviews";
+    }
+
+    return path;
+  };
+
+  if (actionUrl.startsWith("/")) {
+    return mapPathToFrontend(actionUrl);
+  }
+
+  try {
+    const parsed = new URL(actionUrl);
+    return mapPathToFrontend(parsed.pathname);
+  } catch {
+    return actionUrl;
+  }
+}
+
 export const GET = withRoles(
   [Role.Student, Role.University, Role.Admin],
   async (_request: NextRequest, context, auth) => {
@@ -30,7 +59,13 @@ export const GET = withRoles(
         return NextResponse.json({ message: "Forbidden" }, { status: 403 });
       }
 
-      return NextResponse.json(notification, { status: 200 });
+      return NextResponse.json(
+        {
+          ...notification,
+          actionUrl: normalizeNotificationActionUrl(notification.actionUrl),
+        },
+        { status: 200 },
+      );
     } catch (error) {
       console.error(error);
       return NextResponse.json(

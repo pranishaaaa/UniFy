@@ -7,6 +7,7 @@ import {
   ChartColumnBig,
   Files,
   GraduationCap,
+  MessageCircle,
   MessageSquareQuote,
 } from "lucide-react";
 import { DashboardShell } from "@/components/nav/dashboard-shell";
@@ -29,6 +30,7 @@ const links = [
     label: "Reviews",
     icon: MessageSquareQuote,
   },
+  { href: "/chat", label: "Chats", icon: MessageCircle },
   { href: "/dashboard/university/details", label: "Details", icon: Building2 },
 ];
 

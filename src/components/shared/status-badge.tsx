@@ -9,11 +9,16 @@ type StatusValue =
   | string;
 
 const statusStyles: Record<string, string> = {
-  pending: "bg-amber-100 text-amber-700 border-amber-200",
-  accepted: "bg-emerald-100 text-emerald-700 border-emerald-200",
-  rejected: "bg-rose-100 text-rose-700 border-rose-200",
-  active: "bg-emerald-100 text-emerald-700 border-emerald-200",
-  inactive: "bg-slate-200 text-slate-700 border-slate-300",
+  pending:
+    "bg-warning/10 text-warning border-warning/25 shadow-[0_0_8px_-2px] shadow-warning/15",
+  accepted:
+    "bg-success/10 text-success border-success/25 shadow-[0_0_8px_-2px] shadow-success/15",
+  rejected:
+    "bg-error/10 text-error border-error/25 shadow-[0_0_8px_-2px] shadow-error/15",
+  active:
+    "bg-success/10 text-success border-success/25 shadow-[0_0_8px_-2px] shadow-success/15",
+  inactive:
+    "bg-secondary-200/60 text-secondary-600 border-secondary-300/50 dark:bg-secondary-700/40 dark:text-secondary-300 dark:border-secondary-600/40",
 };
 
 export function StatusBadge({ status }: { status: StatusValue }) {
@@ -21,10 +26,24 @@ export function StatusBadge({ status }: { status: StatusValue }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-semibold",
-        statusStyles[normalized] || "bg-slate-100 text-slate-700 border-slate-200",
+        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors duration-200",
+        statusStyles[normalized] ??
+          "bg-secondary-100 text-secondary-700 border-secondary-200 dark:bg-secondary-800 dark:text-secondary-300 dark:border-secondary-700",
       )}
     >
+      <span
+        className={cn(
+          "inline-block size-1.5 rounded-full",
+          normalized === "pending" && "bg-warning animate-pulse-soft",
+          normalized === "accepted" && "bg-success",
+          normalized === "rejected" && "bg-error",
+          normalized === "active" && "bg-success",
+          normalized === "inactive" && "bg-secondary-400",
+          !["pending", "accepted", "rejected", "active", "inactive"].includes(
+            normalized,
+          ) && "bg-secondary-400",
+        )}
+      />
       {status}
     </span>
   );

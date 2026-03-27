@@ -16,9 +16,13 @@ type ApplicationWithUniversityOwner = Prisma.ApplicationGetPayload<{
   include: {
     course: {
       select: {
+        title: true;
+        degreeType: true;
         university: {
           select: {
             userId: true;
+            id: true;
+            name: true;
           };
         };
       };
@@ -33,16 +37,24 @@ async function getAllActive(): Promise<Application[]> {
   return applications;
 }
 
-async function getByStudentId(studentId: string): Promise<Application[]> {
+async function getByStudentId(studentId: string) {
   const applications = await prisma.application.findMany({
     where: { studentId, deletedAt: null },
+    include: {
+      course: {
+        select: {
+          title: true,
+          degreeType: true,
+          university: { select: { id: true, name: true } },
+        },
+      },
+    },
+    orderBy: { createdAt: "desc" },
   });
   return applications;
 }
 
-async function getByUniversityUserId(
-  universityUserId: string,
-): Promise<Application[]> {
+async function getByUniversityUserId(universityUserId: string) {
   const applications = await prisma.application.findMany({
     where: {
       deletedAt: null,
@@ -52,6 +64,16 @@ async function getByUniversityUserId(
         },
       },
     },
+    include: {
+      course: {
+        select: {
+          title: true,
+          degreeType: true,
+          university: { select: { id: true, name: true } },
+        },
+      },
+    },
+    orderBy: { createdAt: "desc" },
   });
   return applications;
 }
@@ -63,9 +85,18 @@ async function getByCourseId(courseId: string): Promise<Application[]> {
   return applications;
 }
 
-async function getById(id: string): Promise<Application | null> {
+async function getById(id: string) {
   const application = await prisma.application.findFirst({
     where: { id, deletedAt: null },
+    include: {
+      course: {
+        select: {
+          title: true,
+          degreeType: true,
+          university: { select: { id: true, name: true } },
+        },
+      },
+    },
   });
   return application;
 }
@@ -78,9 +109,13 @@ async function getByIdWithUniversityOwner(
     include: {
       course: {
         select: {
+          title: true,
+          degreeType: true,
           university: {
             select: {
               userId: true,
+              id: true,
+              name: true,
             },
           },
         },

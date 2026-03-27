@@ -1,0 +1,1002 @@
+[
+  {
+    "id": "4401a8f2-d5f4-4171-b3ac-c37d856eabe1",
+    "studentId": "5b5d980a-39f0-4fe2-ac5e-58a92b326c1c",
+    "preferredCountry": "United States",
+    "preferredField": "Electrical Engineering",
+    "preferredDegreeType": "PhD",
+    "preferredDuration": 24,
+    "budgetMin": 9139,
+    "budgetMax": 63598
+  },
+  {
+    "id": "2ae53617-410a-4f35-a3db-245f14ca5d62",
+    "studentId": "023dccc1-3e51-4de2-bbf0-881713bbd1e7",
+    "preferredCountry": "United Kingdom",
+    "preferredField": "Business Administration",
+    "preferredDegreeType": "Bachelor",
+    "preferredDuration": 48,
+    "budgetMin": 12717,
+    "budgetMax": 57065
+  },
+  {
+    "id": "1d39411b-1843-490b-a55a-011ad823055e",
+    "studentId": "15fcecb9-88e6-4208-9323-899e732faf40",
+    "preferredCountry": "Australia",
+    "preferredField": "Electrical Engineering",
+    "preferredDegreeType": "PhD",
+    "preferredDuration": 12,
+    "budgetMin": 8082,
+    "budgetMax": 13952
+  },
+  {
+    "id": "b973ee5a-aa09-4f65-a4d0-8a73fdab198f",
+    "studentId": "849c525c-dcb8-4e80-8710-adaaa76b1c38",
+    "preferredCountry": "Germany",
+    "preferredField": "Psychology",
+    "preferredDegreeType": "Bachelor",
+    "preferredDuration": 48,
+    "budgetMin": 1869,
+    "budgetMax": 15031
+  },
+  {
+    "id": "6c1cc2ca-eb2e-408b-9766-9f1c044fcde7",
+    "studentId": "926ec6dd-4515-4464-a20f-4abcd7d00dc0",
+    "preferredCountry": "Australia",
+    "preferredField": "Mechanical Engineering",
+    "preferredDegreeType": "Bachelor",
+    "preferredDuration": 12,
+    "budgetMin": 44618,
+    "budgetMax": 53733
+  },
+  {
+    "id": "597632e9-c695-4ae7-9f6d-87a9278db682",
+    "studentId": "f877e832-ff29-432c-b9fd-b229ed5b7f62",
+    "preferredCountry": "Australia",
+    "preferredField": "Electrical Engineering",
+    "preferredDegreeType": "PhD",
+    "preferredDuration": 18,
+    "budgetMin": 28298,
+    "budgetMax": 46508
+  },
+  {
+    "id": "48d447b8-caad-4c64-a0b5-53628053dca7",
+    "studentId": "d331df92-773b-4633-bc46-012ab1c2efae",
+    "preferredCountry": "United States",
+    "preferredField": "Law",
+    "preferredDegreeType": "Master",
+    "preferredDuration": 12,
+    "budgetMin": 13578,
+    "budgetMax": 39898
+  },
+  {
+    "id": "3ab7ffe4-e353-44fe-b046-28761e1c0d2e",
+    "studentId": "ce3ba4f6-45af-45df-8ea3-0951b910447a",
+    "preferredCountry": "Germany",
+    "preferredField": "Cybersecurity",
+    "preferredDegreeType": "Master",
+    "preferredDuration": 36,
+    "budgetMin": 9667,
+    "budgetMax": 11090
+  },
+  {
+    "id": "c9e0854a-dd00-472f-bda3-ed9a7c81665e",
+    "studentId": "246bca4c-2013-4afd-9e81-dd19a268eb72",
+    "preferredCountry": "Australia",
+    "preferredField": "Environmental Science",
+    "preferredDegreeType": "Bachelor",
+    "preferredDuration": 24,
+    "budgetMin": 11164,
+    "budgetMax": 48178
+  },
+  {
+    "id": "2b375ba3-3b05-446e-87a4-9a8e9c22bbb0",
+    "studentId": "4743b88f-f10a-4475-9763-627f8815f517",
+    "preferredCountry": "Germany",
+    "preferredField": "Computer Science",
+    "preferredDegreeType": "Master",
+    "preferredDuration": 12,
+    "budgetMin": 7300,
+    "budgetMax": 30387
+  },
+  {
+    "id": "4bc698ee-95ca-41c0-a97a-562792b65796",
+    "studentId": "885c1350-849a-457f-b361-fac94e374657",
+    "preferredCountry": "United Kingdom",
+    "preferredField": "Business Administration",
+    "preferredDegreeType": "PhD",
+    "preferredDuration": 18,
+    "budgetMin": 24965,
+    "budgetMax": 30194
+  },
+  {
+    "id": "b9246429-da8e-4944-8a91-69a6b815fb4a",
+    "studentId": "b09ed349-3844-4399-964e-3b17c749010f",
+    "preferredCountry": "Canada",
+    "preferredField": "Mechanical Engineering",
+    "preferredDegreeType": "Master",
+    "preferredDuration": 24,
+    "budgetMin": 34714,
+    "budgetMax": 55544
+  },
+  {
+    "id": "c2de6539-f5ce-4977-b8b1-0e5e7256be2f",
+    "studentId": "dffb6f45-18b8-47e3-9490-8e3a74e39dba",
+    "preferredCountry": "Canada",
+    "preferredField": "Environmental Science",
+    "preferredDegreeType": "Master",
+    "preferredDuration": 12,
+    "budgetMin": 18730,
+    "budgetMax": 36226
+  },
+  {
+    "id": "e762d211-6815-45fb-879a-9567de5c5129",
+    "studentId": "d13f22c6-9ff1-4891-84ef-cdf3859874cf",
+    "preferredCountry": "United Kingdom",
+    "preferredField": "Mechanical Engineering",
+    "preferredDegreeType": "PhD",
+    "preferredDuration": 18,
+    "budgetMin": 41005,
+    "budgetMax": 64897
+  },
+  {
+    "id": "be453268-35af-4fdf-a1f1-8c55e490f890",
+    "studentId": "eff01887-65e8-4201-9d30-59483b7eeaf6",
+    "preferredCountry": "Australia",
+    "preferredField": "Law",
+    "preferredDegreeType": "Master",
+    "preferredDuration": 18,
+    "budgetMin": 23691,
+    "budgetMax": 60191
+  },
+  {
+    "id": "7d86f48e-3b98-495e-8ca0-f3619723ea45",
+    "studentId": "406f66fa-82b2-41a0-aedb-430ed2de8dc5",
+    "preferredCountry": "United Kingdom",
+    "preferredField": "Psychology",
+    "preferredDegreeType": "Bachelor",
+    "preferredDuration": 24,
+    "budgetMin": 8103,
+    "budgetMax": 64759
+  },
+  {
+    "id": "e6189b98-e0f5-4a96-9f59-856b9b8722df",
+    "studentId": "138fb382-266f-40be-87f4-a1bffa96e093",
+    "preferredCountry": "United States",
+    "preferredField": "Electrical Engineering",
+    "preferredDegreeType": "Master",
+    "preferredDuration": 24,
+    "budgetMin": 21326,
+    "budgetMax": 58496
+  },
+  {
+    "id": "317ef4c7-b18a-48df-be80-84a9bb8b474d",
+    "studentId": "b2e6a6c6-0867-446e-938b-22191c24aa5c",
+    "preferredCountry": "Australia",
+    "preferredField": "Medicine",
+    "preferredDegreeType": "PhD",
+    "preferredDuration": 18,
+    "budgetMin": 31928,
+    "budgetMax": 61999
+  },
+  {
+    "id": "82372757-c602-4a0e-9fe8-e6f507c8663a",
+    "studentId": "6b96bb25-90be-4f98-965e-8afff620f596",
+    "preferredCountry": "United Kingdom",
+    "preferredField": "Environmental Science",
+    "preferredDegreeType": "Bachelor",
+    "preferredDuration": 24,
+    "budgetMin": 42789,
+    "budgetMax": 60450
+  },
+  {
+    "id": "3c10cda7-b490-4c49-81dc-31f59e05d159",
+    "studentId": "831bf7b8-fb43-4e03-8263-00873b3ebbd6",
+    "preferredCountry": "Germany",
+    "preferredField": "Mechanical Engineering",
+    "preferredDegreeType": "Master",
+    "preferredDuration": 18,
+    "budgetMin": 14087,
+    "budgetMax": 25948
+  },
+  {
+    "id": "b6aef0fc-f500-4666-9393-801b40755ddd",
+    "studentId": "004dc757-2430-4fce-938b-fd2e912b4f94",
+    "preferredCountry": "Australia",
+    "preferredField": "Business Administration",
+    "preferredDegreeType": "PhD",
+    "preferredDuration": 12,
+    "budgetMin": 11957,
+    "budgetMax": 61530
+  },
+  {
+    "id": "d98d6822-aac7-45fc-b66f-0c9a2bb62531",
+    "studentId": "a096f41d-1e39-4df6-af4d-e0afda40ac06",
+    "preferredCountry": "France",
+    "preferredField": "Business Administration",
+    "preferredDegreeType": "Bachelor",
+    "preferredDuration": 48,
+    "budgetMin": 6242,
+    "budgetMax": 33908
+  },
+  {
+    "id": "a8ca6602-705f-4fc3-a621-f05b710ef4e4",
+    "studentId": "5f77ac0a-3138-44de-90b5-795ed11e198e",
+    "preferredCountry": "Australia",
+    "preferredField": "Medicine",
+    "preferredDegreeType": "Master",
+    "preferredDuration": 48,
+    "budgetMin": 45052,
+    "budgetMax": 60389
+  },
+  {
+    "id": "3d3ace4e-ab55-4009-8970-e749236bb70b",
+    "studentId": "a85fc6c3-a864-4535-a629-9dbe53c443d2",
+    "preferredCountry": "India",
+    "preferredField": "Cybersecurity",
+    "preferredDegreeType": "PhD",
+    "preferredDuration": 12,
+    "budgetMin": 1000,
+    "budgetMax": 23291
+  },
+  {
+    "id": "aa98249a-f603-4b93-b22d-f891c9b58761",
+    "studentId": "5dd3260b-ed95-40c8-9ba3-3285608360dc",
+    "preferredCountry": "India",
+    "preferredField": "Medicine",
+    "preferredDegreeType": "Master",
+    "preferredDuration": 12,
+    "budgetMin": 11001,
+    "budgetMax": 22147
+  },
+  {
+    "id": "402f8226-0f06-4f01-9bf6-8b3657652589",
+    "studentId": "870974aa-ff00-4a94-bbb8-927d8da35929",
+    "preferredCountry": "United Kingdom",
+    "preferredField": "Cybersecurity",
+    "preferredDegreeType": "Master",
+    "preferredDuration": 24,
+    "budgetMin": 35735,
+    "budgetMax": 35841
+  },
+  {
+    "id": "5cb706bd-d4f1-4f90-9b5e-0822b44f1bba",
+    "studentId": "09020220-9a5f-4028-b8f4-01bade2f0376",
+    "preferredCountry": "Germany",
+    "preferredField": "Cybersecurity",
+    "preferredDegreeType": "Bachelor",
+    "preferredDuration": 24,
+    "budgetMin": 4486,
+    "budgetMax": 33011
+  },
+  {
+    "id": "82348fa1-575c-409d-807f-336b0c65992e",
+    "studentId": "f3d6c586-e61b-4b2e-a84c-76a0b6323c36",
+    "preferredCountry": "United Kingdom",
+    "preferredField": "Cybersecurity",
+    "preferredDegreeType": "PhD",
+    "preferredDuration": 18,
+    "budgetMin": 16016,
+    "budgetMax": 40520
+  },
+  {
+    "id": "991652fc-7830-48c8-92a3-55344db1523e",
+    "studentId": "f7646473-2b2e-4c3b-95db-fe1b37476777",
+    "preferredCountry": "United States",
+    "preferredField": "Computer Science",
+    "preferredDegreeType": "PhD",
+    "preferredDuration": 36,
+    "budgetMin": 46752,
+    "budgetMax": 57373
+  },
+  {
+    "id": "b7cc6f9d-b27e-4e66-b651-54587d4789b5",
+    "studentId": "af87e244-baed-4701-ad4a-e9423eddf339",
+    "preferredCountry": "Canada",
+    "preferredField": "Electrical Engineering",
+    "preferredDegreeType": "Bachelor",
+    "preferredDuration": 12,
+    "budgetMin": 25153,
+    "budgetMax": 40845
+  },
+  {
+    "id": "5ada67b3-4582-4478-a8ee-f2fe36baa74a",
+    "studentId": "e8e409e7-7b8f-4af0-87d6-0b83b231f912",
+    "preferredCountry": "United States",
+    "preferredField": "Business Administration",
+    "preferredDegreeType": "PhD",
+    "preferredDuration": 36,
+    "budgetMin": 13113,
+    "budgetMax": 62966
+  },
+  {
+    "id": "fcd196d8-3b73-480a-a6e0-8864c8ead142",
+    "studentId": "798e1e5f-dc9a-4187-ab11-35dbd198a804",
+    "preferredCountry": "India",
+    "preferredField": "Cybersecurity",
+    "preferredDegreeType": "PhD",
+    "preferredDuration": 36,
+    "budgetMin": 2560,
+    "budgetMax": 6767
+  },
+  {
+    "id": "7ad76354-e599-47d3-ac58-dcf6a8171871",
+    "studentId": "cefb29cb-2060-45ee-bb0d-1a4301bf6903",
+    "preferredCountry": "Canada",
+    "preferredField": "Electrical Engineering",
+    "preferredDegreeType": "Bachelor",
+    "preferredDuration": 36,
+    "budgetMin": 39581,
+    "budgetMax": 59457
+  },
+  {
+    "id": "c7c73167-7863-4e9d-811f-7c52b8cc4369",
+    "studentId": "33c62d52-26f4-469c-9b9d-0766c1a0c5f6",
+    "preferredCountry": "India",
+    "preferredField": "Psychology",
+    "preferredDegreeType": "PhD",
+    "preferredDuration": 24,
+    "budgetMin": 12459,
+    "budgetMax": 19050
+  },
+  {
+    "id": "7e3be1be-fb54-414b-8bf3-d4664c638770",
+    "studentId": "464a5535-95f0-4763-a08a-b8cd73af0dab",
+    "preferredCountry": "France",
+    "preferredField": "Data Science",
+    "preferredDegreeType": "PhD",
+    "preferredDuration": 48,
+    "budgetMin": 13236,
+    "budgetMax": 27591
+  },
+  {
+    "id": "2a363380-b929-448c-8431-adbad432749f",
+    "studentId": "01b228aa-3452-401b-a943-da06c992483a",
+    "preferredCountry": "United Kingdom",
+    "preferredField": "Computer Science",
+    "preferredDegreeType": "Bachelor",
+    "preferredDuration": 24,
+    "budgetMin": 20725,
+    "budgetMax": 24921
+  },
+  {
+    "id": "403c0ade-302d-403e-aa60-83d427910efb",
+    "studentId": "1eda10a9-bd80-419e-b7a3-69c117f0f191",
+    "preferredCountry": "Germany",
+    "preferredField": "Computer Science",
+    "preferredDegreeType": "PhD",
+    "preferredDuration": 18,
+    "budgetMin": 8540,
+    "budgetMax": 27822
+  },
+  {
+    "id": "1b82e33e-b287-4ca8-89ef-ef6f43133cf6",
+    "studentId": "1c1d80d3-774d-49aa-bfe1-38a5a123342c",
+    "preferredCountry": "France",
+    "preferredField": "Business Administration",
+    "preferredDegreeType": "Bachelor",
+    "preferredDuration": 18,
+    "budgetMin": 21679,
+    "budgetMax": 23608
+  },
+  {
+    "id": "19c1eae0-492a-4b3f-8060-107ad297c4a1",
+    "studentId": "bbeff584-feee-4c12-98ae-07b22e411e38",
+    "preferredCountry": "India",
+    "preferredField": "Electrical Engineering",
+    "preferredDegreeType": "Bachelor",
+    "preferredDuration": 48,
+    "budgetMin": 5913,
+    "budgetMax": 8234
+  },
+  {
+    "id": "8ca1b33a-c6af-430f-b419-be28a08f5ef1",
+    "studentId": "12087ad1-c241-435e-9b37-a291bab9ea9c",
+    "preferredCountry": "France",
+    "preferredField": "Mechanical Engineering",
+    "preferredDegreeType": "Master",
+    "preferredDuration": 48,
+    "budgetMin": 16906,
+    "budgetMax": 23926
+  },
+  {
+    "id": "fc116e00-d063-4166-9166-f893a6132210",
+    "studentId": "63dd8f6d-1320-498c-ace4-60ab32ba0fd6",
+    "preferredCountry": "Germany",
+    "preferredField": "Data Science",
+    "preferredDegreeType": "PhD",
+    "preferredDuration": 18,
+    "budgetMin": 19881,
+    "budgetMax": 27625
+  },
+  {
+    "id": "40079fe5-0626-4641-9d1f-c27dd6716bad",
+    "studentId": "a344b000-05f1-45b5-b3bd-806f01924a9c",
+    "preferredCountry": "United Kingdom",
+    "preferredField": "Law",
+    "preferredDegreeType": "Master",
+    "preferredDuration": 36,
+    "budgetMin": 12181,
+    "budgetMax": 18533
+  },
+  {
+    "id": "169006b2-30c0-44a5-8cc4-fcc2efc2b763",
+    "studentId": "cb38208a-bda0-41c0-9f89-6ddc065159b2",
+    "preferredCountry": "Australia",
+    "preferredField": "Business Administration",
+    "preferredDegreeType": "Master",
+    "preferredDuration": 12,
+    "budgetMin": 36606,
+    "budgetMax": 64912
+  },
+  {
+    "id": "939e2856-f1f1-4c94-a9e4-a07c95678d2c",
+    "studentId": "0903e434-a154-412a-a6ff-5d47ba9c93a7",
+    "preferredCountry": "Australia",
+    "preferredField": "Electrical Engineering",
+    "preferredDegreeType": "Bachelor",
+    "preferredDuration": 18,
+    "budgetMin": 28236,
+    "budgetMax": 35397
+  },
+  {
+    "id": "466e8afc-16fa-4b0b-9753-97461b6a9538",
+    "studentId": "3cc7deab-7037-469c-9390-e1c6ae1ed692",
+    "preferredCountry": "Germany",
+    "preferredField": "Mechanical Engineering",
+    "preferredDegreeType": "Bachelor",
+    "preferredDuration": 36,
+    "budgetMin": 15700,
+    "budgetMax": 20293
+  },
+  {
+    "id": "daf7afee-c157-4e7a-a0a2-ba375ae7cffd",
+    "studentId": "b9af4ee5-aa95-46c1-a5d5-9141993191b2",
+    "preferredCountry": "Australia",
+    "preferredField": "Cybersecurity",
+    "preferredDegreeType": "Master",
+    "preferredDuration": 36,
+    "budgetMin": 22371,
+    "budgetMax": 27311
+  },
+  {
+    "id": "dab34108-2c46-4fc1-8346-a8bb9f0297c8",
+    "studentId": "47007962-21d4-43aa-87ae-d8e574a1a575",
+    "preferredCountry": "United States",
+    "preferredField": "Business Administration",
+    "preferredDegreeType": "Bachelor",
+    "preferredDuration": 12,
+    "budgetMin": 50238,
+    "budgetMax": 67951
+  },
+  {
+    "id": "21a1ad94-44c5-42df-9a3f-c7e65fc41c7a",
+    "studentId": "08de21f3-949d-4835-ac9b-8e003281ee76",
+    "preferredCountry": "United Kingdom",
+    "preferredField": "Electrical Engineering",
+    "preferredDegreeType": "Bachelor",
+    "preferredDuration": 36,
+    "budgetMin": 32634,
+    "budgetMax": 48547
+  },
+  {
+    "id": "a5e11b3b-f80f-4cef-9066-5ac9bf50e30d",
+    "studentId": "21b1b163-d225-40d2-aef4-056b3cd6ee56",
+    "preferredCountry": "United States",
+    "preferredField": "Psychology",
+    "preferredDegreeType": "Master",
+    "preferredDuration": 12,
+    "budgetMin": 18289,
+    "budgetMax": 43125
+  },
+  {
+    "id": "368a7b55-2f76-4561-b1c4-6b5d15ddace5",
+    "studentId": "9c4f0221-c505-4145-9b13-192026bf0aea",
+    "preferredCountry": "India",
+    "preferredField": "Psychology",
+    "preferredDegreeType": "Master",
+    "preferredDuration": 24,
+    "budgetMin": 13363,
+    "budgetMax": 28272
+  },
+  {
+    "id": "e8f468c5-b57d-4216-80b3-db7300975b26",
+    "studentId": "c8860b8a-c52c-4728-a1d9-d4ed16415842",
+    "preferredCountry": "France",
+    "preferredField": "Electrical Engineering",
+    "preferredDegreeType": "PhD",
+    "preferredDuration": 18,
+    "budgetMin": 19211,
+    "budgetMax": 35158
+  },
+  {
+    "id": "79e4a744-2d54-4ea2-a493-099e347c0f6a",
+    "studentId": "685fb991-ceae-4d7a-852b-4ad1ededf797",
+    "preferredCountry": "United Kingdom",
+    "preferredField": "Computer Science",
+    "preferredDegreeType": "Master",
+    "preferredDuration": 48,
+    "budgetMin": 9832,
+    "budgetMax": 49957
+  },
+  {
+    "id": "fcbb9a16-978c-45aa-b2ce-e1d38e79660f",
+    "studentId": "b7760818-8a62-47b7-9a16-5667c3976b29",
+    "preferredCountry": "Canada",
+    "preferredField": "Data Science",
+    "preferredDegreeType": "PhD",
+    "preferredDuration": 48,
+    "budgetMin": 8746,
+    "budgetMax": 13286
+  },
+  {
+    "id": "1d27a460-a711-4936-8892-9809cf0a293d",
+    "studentId": "70f73508-b1ff-44fa-ad47-dae3b5b62157",
+    "preferredCountry": "India",
+    "preferredField": "Cybersecurity",
+    "preferredDegreeType": "PhD",
+    "preferredDuration": 12,
+    "budgetMin": 9201,
+    "budgetMax": 14359
+  },
+  {
+    "id": "29658340-14ba-43ef-8728-0f55305f25b1",
+    "studentId": "469d5077-3e20-478f-b4ad-d1b2df2bc764",
+    "preferredCountry": "India",
+    "preferredField": "Business Administration",
+    "preferredDegreeType": "Bachelor",
+    "preferredDuration": 48,
+    "budgetMin": 3544,
+    "budgetMax": 5789
+  },
+  {
+    "id": "199823d7-a4f0-4b71-8f10-3e56cd8bb82f",
+    "studentId": "dba856d2-15ea-4324-9c92-580c5e49c844",
+    "preferredCountry": "India",
+    "preferredField": "Environmental Science",
+    "preferredDegreeType": "PhD",
+    "preferredDuration": 12,
+    "budgetMin": 4353,
+    "budgetMax": 17583
+  },
+  {
+    "id": "6e9dcacd-8455-4f4a-be65-45f6462c8946",
+    "studentId": "2cc1e0e9-e286-447c-b3ec-255ac290683c",
+    "preferredCountry": "Germany",
+    "preferredField": "Psychology",
+    "preferredDegreeType": "Bachelor",
+    "preferredDuration": 12,
+    "budgetMin": 2302,
+    "budgetMax": 22597
+  },
+  {
+    "id": "01ccdeed-4735-4b1a-8d99-04c621b3c0b4",
+    "studentId": "643019da-f4b2-4964-94df-bdc8d106f2bf",
+    "preferredCountry": "Germany",
+    "preferredField": "Medicine",
+    "preferredDegreeType": "PhD",
+    "preferredDuration": 24,
+    "budgetMin": 19521,
+    "budgetMax": 28086
+  },
+  {
+    "id": "45348d65-61eb-408f-a126-8de43b6cbf19",
+    "studentId": "b88c8bc4-0ee0-43b6-adf8-f3b64531a6d4",
+    "preferredCountry": "France",
+    "preferredField": "Medicine",
+    "preferredDegreeType": "Bachelor",
+    "preferredDuration": 18,
+    "budgetMin": 24468,
+    "budgetMax": 29615
+  },
+  {
+    "id": "ab61ba9b-cf2b-4e04-9652-f2c61205d66b",
+    "studentId": "a131a952-17af-4c5e-a34d-8d99adb13025",
+    "preferredCountry": "United Kingdom",
+    "preferredField": "Law",
+    "preferredDegreeType": "Master",
+    "preferredDuration": 36,
+    "budgetMin": 48303,
+    "budgetMax": 58133
+  },
+  {
+    "id": "317c7911-3753-4e36-8cb0-ef254a974010",
+    "studentId": "e223f600-a339-4d7a-b756-7948f2d453f8",
+    "preferredCountry": "United States",
+    "preferredField": "Business Administration",
+    "preferredDegreeType": "Bachelor",
+    "preferredDuration": 12,
+    "budgetMin": 37534,
+    "budgetMax": 74430
+  },
+  {
+    "id": "92d8890b-7cc5-478b-8579-3c0a9c06238e",
+    "studentId": "044d9461-f4af-48f7-9722-45a680d3a924",
+    "preferredCountry": "United Kingdom",
+    "preferredField": "Law",
+    "preferredDegreeType": "PhD",
+    "preferredDuration": 18,
+    "budgetMin": 39153,
+    "budgetMax": 47843
+  },
+  {
+    "id": "52b28b89-54bc-4372-8ca2-42cafb606f19",
+    "studentId": "70d61d8d-01cd-4b26-b263-8c626e917e65",
+    "preferredCountry": "United Kingdom",
+    "preferredField": "Data Science",
+    "preferredDegreeType": "Bachelor",
+    "preferredDuration": 18,
+    "budgetMin": 30217,
+    "budgetMax": 48893
+  },
+  {
+    "id": "f99005ef-61f9-4b53-b5f0-1ec0eaf19b21",
+    "studentId": "d4094269-698d-4a3a-bcc9-1b6dcbb75268",
+    "preferredCountry": "France",
+    "preferredField": "Computer Science",
+    "preferredDegreeType": "PhD",
+    "preferredDuration": 48,
+    "budgetMin": 10912,
+    "budgetMax": 30955
+  },
+  {
+    "id": "38df9575-93bf-4b15-afe1-906e58a0d83f",
+    "studentId": "8408318c-f6a4-4ee6-a43c-dd7db751fcfc",
+    "preferredCountry": "India",
+    "preferredField": "Mechanical Engineering",
+    "preferredDegreeType": "PhD",
+    "preferredDuration": 12,
+    "budgetMin": 9586,
+    "budgetMax": 19396
+  },
+  {
+    "id": "5f17422d-b411-4333-8092-5dd27afe4ee3",
+    "studentId": "f64e8ec4-c397-4052-a4c4-4c531856bb6f",
+    "preferredCountry": "United States",
+    "preferredField": "Mechanical Engineering",
+    "preferredDegreeType": "Master",
+    "preferredDuration": 48,
+    "budgetMin": 14514,
+    "budgetMax": 63655
+  },
+  {
+    "id": "09b3957b-09cc-4844-bee4-abb69374e198",
+    "studentId": "7c084dd5-9a98-49a3-8d98-97d707eeb74f",
+    "preferredCountry": "Canada",
+    "preferredField": "Electrical Engineering",
+    "preferredDegreeType": "Master",
+    "preferredDuration": 24,
+    "budgetMin": 44638,
+    "budgetMax": 48088
+  },
+  {
+    "id": "5ecc6f9c-f549-4f7e-aec2-ca2cd5053cd4",
+    "studentId": "81bb2702-be3f-4f99-9068-00654c92f817",
+    "preferredCountry": "France",
+    "preferredField": "Medicine",
+    "preferredDegreeType": "PhD",
+    "preferredDuration": 36,
+    "budgetMin": 9650,
+    "budgetMax": 26211
+  },
+  {
+    "id": "562e237b-8880-425a-9811-b8b595b0c753",
+    "studentId": "41619395-8cc0-4fb4-8f95-a4fdbec61d24",
+    "preferredCountry": "United States",
+    "preferredField": "Computer Science",
+    "preferredDegreeType": "Bachelor",
+    "preferredDuration": 24,
+    "budgetMin": 49068,
+    "budgetMax": 62947
+  },
+  {
+    "id": "6a9cf63a-8c0f-4083-98d9-2afc480ef719",
+    "studentId": "c8a3e0a7-1022-4f98-83d4-5cb769f6cc7d",
+    "preferredCountry": "Canada",
+    "preferredField": "Mechanical Engineering",
+    "preferredDegreeType": "Bachelor",
+    "preferredDuration": 24,
+    "budgetMin": 13573,
+    "budgetMax": 55326
+  },
+  {
+    "id": "ff688813-e847-46fe-b7c9-204797e1c78d",
+    "studentId": "d95d3da9-26a1-4ba7-91a8-bcb229a4c28f",
+    "preferredCountry": "Australia",
+    "preferredField": "Computer Science",
+    "preferredDegreeType": "PhD",
+    "preferredDuration": 48,
+    "budgetMin": 42154,
+    "budgetMax": 56168
+  },
+  {
+    "id": "bfac4eda-6348-4180-ab13-3e8e8137bbf8",
+    "studentId": "944aec89-5faf-49a4-a018-26144865afc2",
+    "preferredCountry": "United States",
+    "preferredField": "Computer Science",
+    "preferredDegreeType": "Bachelor",
+    "preferredDuration": 48,
+    "budgetMin": 52786,
+    "budgetMax": 57670
+  },
+  {
+    "id": "9011d5e2-c960-4ab9-a681-23c3bef4226e",
+    "studentId": "c0aab85f-3b75-4191-8147-2862b1f043a2",
+    "preferredCountry": "Germany",
+    "preferredField": "Mechanical Engineering",
+    "preferredDegreeType": "Master",
+    "preferredDuration": 36,
+    "budgetMin": 19105,
+    "budgetMax": 21531
+  },
+  {
+    "id": "6258d076-b17a-4ce4-b345-9753d3e383bc",
+    "studentId": "0bb0793d-d567-4a07-a57c-0d0b1f93536d",
+    "preferredCountry": "Canada",
+    "preferredField": "Law",
+    "preferredDegreeType": "Bachelor",
+    "preferredDuration": 12,
+    "budgetMin": 28897,
+    "budgetMax": 58354
+  },
+  {
+    "id": "835f6253-0067-49eb-8e09-713904014b58",
+    "studentId": "ca3a2cd1-eb77-444b-83d6-ac780579ad2a",
+    "preferredCountry": "France",
+    "preferredField": "Law",
+    "preferredDegreeType": "Bachelor",
+    "preferredDuration": 12,
+    "budgetMin": 9176,
+    "budgetMax": 31030
+  },
+  {
+    "id": "10cc72ac-bceb-40a5-a3fb-9cf7555a92e7",
+    "studentId": "43389ef2-c563-447f-8ec9-6b0f9ea2590f",
+    "preferredCountry": "India",
+    "preferredField": "Electrical Engineering",
+    "preferredDegreeType": "PhD",
+    "preferredDuration": 18,
+    "budgetMin": 7158,
+    "budgetMax": 27495
+  },
+  {
+    "id": "ecae9c38-53a9-4f08-9324-fe68921356b1",
+    "studentId": "550bb2b8-26e0-4b5f-ab07-9426d08bf30a",
+    "preferredCountry": "India",
+    "preferredField": "Computer Science",
+    "preferredDegreeType": "Bachelor",
+    "preferredDuration": 36,
+    "budgetMin": 13783,
+    "budgetMax": 16683
+  },
+  {
+    "id": "f82dc3e8-c51e-44d2-8cdb-9040d0efc709",
+    "studentId": "fac19b9c-55b7-4185-98aa-6d30f9497354",
+    "preferredCountry": "France",
+    "preferredField": "Electrical Engineering",
+    "preferredDegreeType": "Bachelor",
+    "preferredDuration": 36,
+    "budgetMin": 11885,
+    "budgetMax": 37522
+  },
+  {
+    "id": "add82b24-b798-4078-8626-ec3f0a90c083",
+    "studentId": "dab2aaa8-39f1-45da-a536-dec03faa941c",
+    "preferredCountry": "United Kingdom",
+    "preferredField": "Data Science",
+    "preferredDegreeType": "Master",
+    "preferredDuration": 12,
+    "budgetMin": 13084,
+    "budgetMax": 38154
+  },
+  {
+    "id": "44e00632-f728-4ea1-9921-bb30c7df2b73",
+    "studentId": "69259b7f-1c38-4307-a4fa-ac4a4e9b5919",
+    "preferredCountry": "United Kingdom",
+    "preferredField": "Electrical Engineering",
+    "preferredDegreeType": "Bachelor",
+    "preferredDuration": 24,
+    "budgetMin": 36166,
+    "budgetMax": 47623
+  },
+  {
+    "id": "10540314-2c5d-4011-8215-04fbd6008560",
+    "studentId": "bab34ed7-a484-4918-b818-f7ad87d9a91c",
+    "preferredCountry": "United States",
+    "preferredField": "Law",
+    "preferredDegreeType": "Bachelor",
+    "preferredDuration": 36,
+    "budgetMin": 50755,
+    "budgetMax": 57083
+  },
+  {
+    "id": "7869cbe0-b2c1-4329-a277-4a242ca2715f",
+    "studentId": "05a56c8f-6518-4c9f-95da-99f049d59998",
+    "preferredCountry": "India",
+    "preferredField": "Law",
+    "preferredDegreeType": "Master",
+    "preferredDuration": 24,
+    "budgetMin": 1637,
+    "budgetMax": 26977
+  },
+  {
+    "id": "4fead0dc-700c-479f-96ff-245f9586ff50",
+    "studentId": "7a82e9ae-9b17-4984-84bf-ba452989df0c",
+    "preferredCountry": "Germany",
+    "preferredField": "Computer Science",
+    "preferredDegreeType": "PhD",
+    "preferredDuration": 24,
+    "budgetMin": 14096,
+    "budgetMax": 31666
+  },
+  {
+    "id": "304e3f91-e40c-4f46-bead-75fa03a94599",
+    "studentId": "724f2d56-20a5-493e-b17c-fab4df24318c",
+    "preferredCountry": "Canada",
+    "preferredField": "Computer Science",
+    "preferredDegreeType": "Bachelor",
+    "preferredDuration": 24,
+    "budgetMin": 16702,
+    "budgetMax": 54751
+  },
+  {
+    "id": "423d139e-50fc-4e8a-894e-e79ddd0cd804",
+    "studentId": "25cd001a-4830-4ae6-b7bf-19970619ce1c",
+    "preferredCountry": "Germany",
+    "preferredField": "Psychology",
+    "preferredDegreeType": "Bachelor",
+    "preferredDuration": 24,
+    "budgetMin": 15239,
+    "budgetMax": 26566
+  },
+  {
+    "id": "6ad841e4-1f4a-42c0-bf7e-b0fd470c0875",
+    "studentId": "868fda3e-bc4a-4af4-a927-b754ca115de3",
+    "preferredCountry": "Germany",
+    "preferredField": "Electrical Engineering",
+    "preferredDegreeType": "PhD",
+    "preferredDuration": 48,
+    "budgetMin": 4789,
+    "budgetMax": 17411
+  },
+  {
+    "id": "696d3929-12a6-44e3-a099-c2773574082f",
+    "studentId": "8b7d6fb2-6365-4e64-beee-f2c99cd61c51",
+    "preferredCountry": "United States",
+    "preferredField": "Cybersecurity",
+    "preferredDegreeType": "Master",
+    "preferredDuration": 12,
+    "budgetMin": 53950,
+    "budgetMax": 68238
+  },
+  {
+    "id": "136ae372-551d-4ea0-88c5-421e65ae9d99",
+    "studentId": "be1483aa-9e8c-4656-b99b-77098d1f4961",
+    "preferredCountry": "France",
+    "preferredField": "Law",
+    "preferredDegreeType": "PhD",
+    "preferredDuration": 18,
+    "budgetMin": 24574,
+    "budgetMax": 39979
+  },
+  {
+    "id": "ee94c91d-f5ab-4068-a975-8441ce3d60c0",
+    "studentId": "8285fc57-11fa-4959-b868-9389d52787b9",
+    "preferredCountry": "United States",
+    "preferredField": "Law",
+    "preferredDegreeType": "Master",
+    "preferredDuration": 48,
+    "budgetMin": 51031,
+    "budgetMax": 61850
+  },
+  {
+    "id": "a4a2fc3b-2bd5-43e7-bbd4-bc90eb1bb1e6",
+    "studentId": "d80d4de5-1800-4b9b-9d02-4fa10bc3f564",
+    "preferredCountry": "India",
+    "preferredField": "Cybersecurity",
+    "preferredDegreeType": "PhD",
+    "preferredDuration": 24,
+    "budgetMin": 2541,
+    "budgetMax": 26125
+  },
+  {
+    "id": "35478aba-77b2-413d-9bf4-0f004ffe35f3",
+    "studentId": "e1271750-3bb6-4c6d-8b43-22249d361eca",
+    "preferredCountry": "France",
+    "preferredField": "Medicine",
+    "preferredDegreeType": "Master",
+    "preferredDuration": 36,
+    "budgetMin": 14382,
+    "budgetMax": 25070
+  },
+  {
+    "id": "f621b6c0-99fb-4b9c-aaf2-ad8776f3d3ba",
+    "studentId": "b1f6a374-824b-4bf7-ba5e-10c8e30df74a",
+    "preferredCountry": "United Kingdom",
+    "preferredField": "Mechanical Engineering",
+    "preferredDegreeType": "PhD",
+    "preferredDuration": 36,
+    "budgetMin": 18572,
+    "budgetMax": 46126
+  },
+  {
+    "id": "9c645be4-e4b4-4b7c-b025-e703e7a84a93",
+    "studentId": "347bd71f-dc91-42cf-80ba-a2f8e6c0e684",
+    "preferredCountry": "Germany",
+    "preferredField": "Computer Science",
+    "preferredDegreeType": "PhD",
+    "preferredDuration": 48,
+    "budgetMin": 10861,
+    "budgetMax": 24167
+  },
+  {
+    "id": "46d45369-8d00-4822-ba8a-ee69fcf4f96b",
+    "studentId": "509bf305-ceca-4532-8ef9-8581b555adec",
+    "preferredCountry": "Canada",
+    "preferredField": "Environmental Science",
+    "preferredDegreeType": "Master",
+    "preferredDuration": 48,
+    "budgetMin": 18774,
+    "budgetMax": 46947
+  },
+  {
+    "id": "eec58d59-fa17-4be4-9282-63b4f610ff07",
+    "studentId": "6b3f66d8-f8ec-4337-8074-38e30216ca27",
+    "preferredCountry": "Canada",
+    "preferredField": "Electrical Engineering",
+    "preferredDegreeType": "PhD",
+    "preferredDuration": 36,
+    "budgetMin": 35473,
+    "budgetMax": 49949
+  },
+  {
+    "id": "80458b6e-273e-492e-bf9f-9dfc2dbd89bc",
+    "studentId": "0a1bc595-efe7-47a4-8087-e85f4aaaabf4",
+    "preferredCountry": "Australia",
+    "preferredField": "Medicine",
+    "preferredDegreeType": "PhD",
+    "preferredDuration": 12,
+    "budgetMin": 17120,
+    "budgetMax": 60298
+  },
+  {
+    "id": "9d6d582f-e581-47df-857b-5ff40df0bfca",
+    "studentId": "2e1a1018-8513-44f4-af01-348bb7b1daaf",
+    "preferredCountry": "France",
+    "preferredField": "Electrical Engineering",
+    "preferredDegreeType": "PhD",
+    "preferredDuration": 12,
+    "budgetMin": 21740,
+    "budgetMax": 32723
+  },
+  {
+    "id": "e224a6a0-3e9f-4415-8cdb-e9721c772530",
+    "studentId": "1cd75823-0d75-4d3d-afdf-4809595a9550",
+    "preferredCountry": "Canada",
+    "preferredField": "Computer Science",
+    "preferredDegreeType": "PhD",
+    "preferredDuration": 18,
+    "budgetMin": 19722,
+    "budgetMax": 32772
+  },
+  {
+    "id": "9b558862-9541-42b3-9537-d24cd60600aa",
+    "studentId": "68c84bce-3813-4da2-ba7e-caa13561d31e",
+    "preferredCountry": "United Kingdom",
+    "preferredField": "Data Science",
+    "preferredDegreeType": "Bachelor",
+    "preferredDuration": 12,
+    "budgetMin": 37138,
+    "budgetMax": 57168
+  },
+  {
+    "id": "444091fe-6dec-4648-b465-3bd3e37a2153",
+    "studentId": "4b6c0233-c0ae-4249-a1d3-11b92709096c",
+    "preferredCountry": "France",
+    "preferredField": "Data Science",
+    "preferredDegreeType": "Master",
+    "preferredDuration": 36,
+    "budgetMin": 19863,
+    "budgetMax": 26234
+  }
+]
