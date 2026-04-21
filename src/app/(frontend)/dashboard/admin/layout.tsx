@@ -46,7 +46,7 @@ export default function AdminDashboardLayout({
       profileItems={[
         { label: "Account Settings", href: "/dashboard/admin/settings" },
         {
-          label: "Logout",
+          label: "Logout", 
           destructive: true,
           onClick: async () => {
             await logout();
