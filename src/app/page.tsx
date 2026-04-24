@@ -20,7 +20,6 @@ import {
   Shield,
   Sparkles,
   Star,
-  TrendingUp,
   Zap,
 } from "lucide-react";
 import type { ReadUniversityDto } from "@/lib/validators/university.validator";
@@ -30,10 +29,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { apiFetch } from "@/lib/api";
-
-/* ------------------------------------------------------------------ */
-/*  Static data                                                       */
-/* ------------------------------------------------------------------ */
 
 const features = [
   {
@@ -95,9 +90,6 @@ const testimonials = [
 
 const quickTags = ["Computer Science", "Medicine", "Business", "Engineering"];
 
-/* ------------------------------------------------------------------ */
-/*  Spotlight carousel (Library-Management-style)                     */
-/* ------------------------------------------------------------------ */
 
 function Spotlight({
   universities,
@@ -316,22 +308,6 @@ export default function Home() {
                 elegant experience — so you can design your academic path with clarity.
               </p>
 
-              {/* Quick stats */}
-              <div className="mb-8 flex flex-wrap gap-6">
-                <div className="flex items-center gap-2">
-                  <span className="size-2 animate-pulse rounded-full bg-green-500" />
-                  <span className="text-sm text-muted-foreground">
-                    1.2M students found their match
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="size-2 animate-pulse rounded-full bg-primary" />
-                  <span className="text-sm text-muted-foreground">
-                    $2B+ in scholarships found
-                  </span>
-                </div>
-              </div>
-
               {/* Search card */}
               <form
                 onSubmit={handleSearch}
@@ -429,25 +405,6 @@ export default function Home() {
                 </motion.div>
               </div>
 
-              {/* Floating card */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.55, duration: 0.5 }}
-                className="absolute -bottom-4 -left-4 rounded-xl border border-border/60 bg-card p-4 shadow-2xl"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="grid size-11 place-items-center rounded-full bg-gradient-to-br from-green-400 to-emerald-500">
-                    <TrendingUp className="size-5 text-white" />
-                  </div>
-                  <div>
-                    <p className="text-2xl font-bold">98%</p>
-                    <p className="text-xs text-muted-foreground">
-                      Admission success rate
-                    </p>
-                  </div>
-                </div>
-              </motion.div>
             </motion.div>
           </div>
         </section>
@@ -720,32 +677,6 @@ export default function Home() {
           </div>
 
           {/* Social proof */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            className="mt-12 text-center"
-          >
-            <div className="flex flex-col items-center justify-center gap-6 text-muted-foreground md:flex-row">
-              <div className="flex items-center gap-2">
-                <div className="flex -space-x-2">
-                  {["S", "J", "P", "A", "M"].map((l, i) => (
-                    <div
-                      key={i}
-                      className="flex size-9 items-center justify-center rounded-full border-2 border-background bg-muted text-xs font-bold"
-                    >
-                      {l}
-                    </div>
-                  ))}
-                </div>
-                <span className="font-medium">1.2M+ students</span>
-              </div>
-              <div className="hidden h-6 w-px bg-border md:block" />
-              <span className="font-medium">
-                Trusted by students in 150+ countries
-              </span>
-            </div>
-          </motion.div>
         </section>
 
         {/* ── CTA ─────────────────────────────────────────────── */}
@@ -771,10 +702,6 @@ export default function Home() {
               <h2 className="mb-5 text-4xl font-bold tracking-tight sm:text-5xl">
                 Ready to find your school?
               </h2>
-              <p className="mx-auto mb-10 max-w-xl text-lg opacity-85">
-                Join 1.2M+ students who&apos;ve already found where they belong.
-              </p>
-
               <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
                 <Button
                   asChild
