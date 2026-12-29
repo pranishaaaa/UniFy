@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { Building2 } from "lucide-react";
 import { motion } from "motion/react";
 import { DataTable } from "@/components/shared/data-table";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -36,7 +37,7 @@ export default function AdminUniversitiesPage() {
       <div className="space-y-6">
         <Skeleton className="h-9 w-56" />
         <Skeleton className="h-5 w-72" />
-        <Skeleton className="h-96 rounded-2xl" />
+        <Skeleton className="h-96 rounded-xl" />
       </div>
     );
   }
@@ -60,6 +61,7 @@ export default function AdminUniversitiesPage() {
 
       {universities.length === 0 ? (
         <EmptyState
+          icon={Building2}
           title="No universities"
           description="No universities have been registered yet."
         />

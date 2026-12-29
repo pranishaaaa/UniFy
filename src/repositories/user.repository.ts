@@ -62,7 +62,7 @@ async function register(registerUserDto: RegisterUserDto): Promise<User> {
         userId: createdUser.id,
         name: registerUserDto.universityName,
         description: registerUserDto.universityDescription ?? "",
-        location: "",
+        location: registerUserDto.universityLocation ?? "",
         photos: [],
       },
     });

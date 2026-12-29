@@ -26,14 +26,14 @@ function SkeletonRow({ cols }: { cols: number }) {
     <TableRow>
       {Array.from({ length: cols }).map((_, i) => (
         <TableCell key={i}>
-          <div className="h-4 w-3/4 animate-shimmer rounded-md bg-linear-to-r from-muted via-muted/60 to-muted" />
+          <div className="h-4 w-3/4 animate-pulse rounded bg-muted" />
         </TableCell>
       ))}
     </TableRow>
   );
 }
 
-export function DataTable<T extends Record<string, unknown>>({
+export function DataTable<T extends object>({
   columns,
   data,
   searchable = true,
@@ -70,31 +70,26 @@ export function DataTable<T extends Record<string, unknown>>({
       className="space-y-4"
     >
       {searchable ? (
-        <div className="relative">
+        <div className="relative max-w-sm">
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            placeholder="Search table data..."
+            placeholder="Search this table"
             value={query}
             onChange={(e) => {
               setPage(1);
               setQuery(e.target.value);
             }}
-            className="pl-10 bg-card/60 backdrop-blur-sm border-border/60 focus-visible:ring-primary/30"
+            className="pl-10"
           />
         </div>
       ) : null}
 
-      <div className="overflow-hidden rounded-2xl border border-border/60 bg-card/80 shadow-sm backdrop-blur-sm">
+      <div className="overflow-hidden rounded-xl border bg-card">
         <Table>
           <TableHeader>
-            <TableRow className="border-border/60 bg-muted/30 hover:bg-muted/30">
+            <TableRow className="bg-secondary-50 hover:bg-secondary-50 dark:bg-muted/40 dark:hover:bg-muted/40">
               {columns.map((col) => (
-                <TableHead
-                  key={String(col.key)}
-                  className="text-xs font-semibold uppercase tracking-wider text-muted-foreground"
-                >
-                  {col.header}
-                </TableHead>
+                <TableHead key={String(col.key)}>{col.header}</TableHead>
               ))}
             </TableRow>
           </TableHeader>
@@ -118,11 +113,11 @@ export function DataTable<T extends Record<string, unknown>>({
                   paginated.map((row, idx) => (
                     <motion.tr
                       key={idx}
-                      initial={{ opacity: 0, y: 4 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -4 }}
-                      transition={{ duration: 0.2, delay: idx * 0.03 }}
-                      className="border-b border-border/40 transition-colors hover:bg-primary/3"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      transition={{ duration: 0.15 }}
+                      className="border-b transition-colors last:border-0 hover:bg-muted/50"
                     >
                       {columns.map((col) => (
                         <TableCell key={String(col.key)}>
@@ -142,8 +137,8 @@ export function DataTable<T extends Record<string, unknown>>({
 
       <div className="flex items-center justify-between text-sm text-muted-foreground">
         <span>
-          {filtered.length} result{filtered.length !== 1 ? "s" : ""} &middot;
-          Page {safePage} of {totalPages}
+          {filtered.length.toLocaleString()} result
+          {filtered.length !== 1 ? "s" : ""}, page {safePage} of {totalPages}
         </span>
         <div className="flex items-center gap-2">
           <Button
@@ -151,7 +146,6 @@ export function DataTable<T extends Record<string, unknown>>({
             size="sm"
             disabled={safePage <= 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="border-border/60"
           >
             Previous
           </Button>
@@ -160,7 +154,6 @@ export function DataTable<T extends Record<string, unknown>>({
             size="sm"
             disabled={safePage >= totalPages}
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            className="border-border/60"
           >
             Next
           </Button>

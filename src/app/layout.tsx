@@ -1,24 +1,24 @@
 import type { Metadata } from "next";
-import { Inter, Sora } from "next/font/google";
+import { Schibsted_Grotesk } from "next/font/google";
 import "@/styles/globals.css";
 import { ThemeProvider } from "@/providers/theme-provider";
 import { AuthProvider } from "@/providers/auth-provider";
 import { QueryProvider } from "@/providers/query-provider";
+import { MotionProvider } from "@/providers/motion-provider";
 
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-});
-
-const sora = Sora({
-  variable: "--font-sora",
+const schibsted = Schibsted_Grotesk({
+  variable: "--font-schibsted",
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  title: "UniFy",
-  description: "The platform where you can find your dream university.",
-  icons: "/image.png",
+  title: {
+    default: "UniFy: find, compare and apply to universities",
+    template: "%s | UniFy",
+  },
+  description:
+    "Search universities by country and program, compare them side by side, and apply from one place.",
+  icons: "/logo.svg",
 };
 
 export default function RootLayout({
@@ -29,7 +29,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head />
-      <body className={`${inter.variable} ${sora.variable} antialiased`}>
+      <body className={`${schibsted.variable} antialiased`}>
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
@@ -37,7 +37,9 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <QueryProvider>
-            <AuthProvider>{children}</AuthProvider>
+            <MotionProvider>
+              <AuthProvider>{children}</AuthProvider>
+            </MotionProvider>
           </QueryProvider>
         </ThemeProvider>
       </body>

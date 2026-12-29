@@ -21,6 +21,7 @@ export const readApplicationSchema = z.object({
   deletedAt: z.string().optional(),
 });
 
+// Sent by applicants, so it must never include status or cooldownUntil.
 export const createApplicationSchema = z.object({
   studentId: z.uuid().optional(),
   courseId: z.uuid(),
@@ -34,8 +35,6 @@ export const createApplicationSchema = z.object({
   applicantGpa: z.string().trim().min(1).max(30).optional(),
   applicantStatement: z.string().trim().min(10).max(4000).optional(),
   applicantDocuments: z.array(z.string().trim().min(1)).optional(),
-  status: z.enum(["Pending", "Accepted", "Rejected", "Expired"]).optional(),
-  cooldownUntil: z.iso.datetime().optional(),
 });
 
 export const updateApplicationSchema = z.object({

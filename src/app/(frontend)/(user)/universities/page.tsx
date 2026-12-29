@@ -1,20 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "motion/react";
 import {
-  BookOpen,
   ChevronLeft,
   ChevronRight,
-  Filter,
-  Flame,
   Globe,
-  GraduationCap,
   Search,
-  Sparkles,
-  TrendingUp,
   X,
   Zap,
 } from "lucide-react";
@@ -211,12 +206,16 @@ async function fetchProfile(): Promise<ReadUserDto | null> {
   }
 }
 
-export default function UniversitiesBrowsePage() {
+function UniversitiesBrowse() {
   const queryClient = useQueryClient();
+  const searchParams = useSearchParams();
+  const initialSearch = searchParams.get("search") ?? "";
 
-  const [searchInput, setSearchInput] = useState("");
-  const [debouncedQuery, setDebouncedQuery] = useState("");
-  const [country, setCountry] = useState("all");
+  const [searchInput, setSearchInput] = useState(initialSearch);
+  const [debouncedQuery, setDebouncedQuery] = useState(initialSearch);
+  const [country, setCountry] = useState(
+    searchParams.get("country")?.toLowerCase() ?? "all",
+  );
   const [searchMode, setSearchMode] = useState<SearchMode>("normal");
   const [selectedForCompare, setSelectedForCompare] = useState<string[]>([]);
   const [page, setPage] = useState(1);
@@ -533,6 +532,8 @@ export default function UniversitiesBrowsePage() {
     });
   };
 
+  const isFiltering = Boolean(debouncedQuery.trim()) || country !== "all";
+
   const compareHref = `/universities/compare?ids=${selectedForCompare.join(",")}`;
 
   const queryError =
@@ -547,9 +548,8 @@ export default function UniversitiesBrowsePage() {
   const renderUniversityCard = (
     university: ReadUniversityDto,
     source: "recommended" | "default" = "default",
-    index: number = 0,
   ) => (
-    <motion.div key={university.id} variants={fadeInUp} tabIndex={index}>
+    <motion.div key={university.id} variants={fadeInUp}>
       <UniversityCard
         university={{
           ...university,
@@ -575,127 +575,19 @@ export default function UniversitiesBrowsePage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-6 sm:px-6 sm:py-8">
-      {/* ─── Hero / Stats ─── */}
-      <motion.section
-        className="relative overflow-hidden rounded-3xl border border-border/50 bg-linear-to-br from-primary/10 via-background to-accent/10 p-6 md:p-10"
-        initial={{ opacity: 0, y: -20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
-      >
-        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-primary/15 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-20 left-1/4 h-60 w-60 rounded-full bg-accent/15 blur-3xl" />
-        <div className="pointer-events-none absolute right-1/3 top-1/2 h-40 w-40 rounded-full bg-primary/10 blur-2xl" />
+      <PageHeader
+        title="Discover universities"
+        subtitle={
+          isLoading
+            ? "Loading the directory…"
+            : `${filtered.length.toLocaleString()} ${filtered.length === 1 ? "university" : "universities"}${isFiltering ? " found" : " to browse"}`
+        }
+      />
 
-        <div className="relative space-y-6">
-          <PageHeader
-            title="Discover Universities"
-            subtitle="Recommendations, hot picks, and a full searchable directory in one place."
-            badge={
-              <Badge
-                variant="secondary"
-                className="gap-1.5 border-primary/20 bg-primary/10 text-primary"
-              >
-                <Globe className="size-3" />
-                {filtered.length} matches
-              </Badge>
-            }
-            actions={
-              selectedForCompare.length >= 2 ? (
-                <Button asChild size="lg" className="gap-2">
-                  <Link href={compareHref}>
-                    Compare ({selectedForCompare.length})
-                  </Link>
-                </Button>
-              ) : null
-            }
-          />
-
-          <motion.div
-            className="grid grid-cols-1 gap-3 sm:grid-cols-3"
-            variants={staggerContainer}
-            initial="hidden"
-            animate="visible"
-          >
-            <motion.div
-              variants={fadeInUp}
-              className="group rounded-2xl border border-border/50 bg-card/70 p-4 backdrop-blur-sm transition-colors hover:bg-card/90"
-            >
-              <div className="flex items-center gap-3">
-                <span className="rounded-xl bg-primary/10 p-2.5 text-primary">
-                  <GraduationCap className="size-4" />
-                </span>
-                <div>
-                  <p className="text-xs font-medium text-muted-foreground">
-                    Universities
-                  </p>
-                  <p className="text-2xl font-bold tracking-tight">
-                    {universities.length}
-                  </p>
-                </div>
-              </div>
-            </motion.div>
-            <motion.div
-              variants={fadeInUp}
-              className="group rounded-2xl border border-border/50 bg-card/70 p-4 backdrop-blur-sm transition-colors hover:bg-card/90"
-            >
-              <div className="flex items-center gap-3">
-                <span className="rounded-xl bg-accent/10 p-2.5 text-accent">
-                  <Sparkles className="size-4" />
-                </span>
-                <div>
-                  <p className="text-xs font-medium text-muted-foreground">
-                    Recommended
-                  </p>
-                  <p className="text-2xl font-bold tracking-tight">
-                    {recommendedUniversities.length}
-                  </p>
-                </div>
-              </div>
-            </motion.div>
-            <motion.div
-              variants={fadeInUp}
-              className="group rounded-2xl border border-border/50 bg-card/70 p-4 backdrop-blur-sm transition-colors hover:bg-card/90"
-            >
-              <div className="flex items-center gap-3">
-                <span className="rounded-xl bg-warning/10 p-2.5 text-warning">
-                  <TrendingUp className="size-4" />
-                </span>
-                <div>
-                  <p className="text-xs font-medium text-muted-foreground">
-                    Compare Queue
-                  </p>
-                  <p className="text-2xl font-bold tracking-tight">
-                    {selectedForCompare.length}
-                    <span className="text-base font-normal text-muted-foreground">
-                      /3
-                    </span>
-                  </p>
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
-        </div>
-      </motion.section>
-
-      {/* ─── Search & Filters ─── */}
-      <motion.section
-        className="space-y-4 rounded-2xl border border-border/60 bg-card/80 p-4 shadow-sm backdrop-blur-sm sm:p-6"
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: 0.1 }}
-      >
-        <div className="flex items-center gap-2">
-          <div className="rounded-lg bg-primary/10 p-1.5">
-            <Filter className="size-4 text-primary" />
-          </div>
-          <h2 className="text-base font-semibold tracking-tight">
-            Search & Filters
-          </h2>
-        </div>
-
-        <div className="grid gap-3 lg:grid-cols-[1fr_180px_auto_auto]">
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+      <section aria-label="Search and filters">
+        <div className="flex flex-col gap-3 lg:flex-row">
+          <div className="relative flex-1">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               value={searchInput}
               onChange={(e) => {
@@ -704,10 +596,10 @@ export default function UniversitiesBrowsePage() {
               }}
               placeholder={
                 searchMode === "semantic"
-                  ? "Describe your ideal university..."
-                  : "University, city, keyword..."
+                  ? "e.g. small, research-led, near the coast"
+                  : "University or location"
               }
-              className="h-10 pl-9"
+              className="pl-10"
             />
           </div>
 
@@ -718,7 +610,7 @@ export default function UniversitiesBrowsePage() {
               setCountry(val);
             }}
           >
-            <SelectTrigger className="h-10">
+            <SelectTrigger className="w-full lg:w-52" aria-label="Country">
               <Globe className="mr-1.5 size-3.5 shrink-0 text-muted-foreground" />
               <SelectValue placeholder="All countries" />
             </SelectTrigger>
@@ -732,7 +624,7 @@ export default function UniversitiesBrowsePage() {
             </SelectContent>
           </Select>
 
-          <div className="flex rounded-lg border border-border/60 bg-muted/50 p-1">
+          <div className="flex h-11 rounded-lg bg-muted p-1">
             <button
               type="button"
               onClick={() => {
@@ -740,14 +632,14 @@ export default function UniversitiesBrowsePage() {
                 setSearchMode("normal");
               }}
               className={cn(
-                "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-all",
+                "flex items-center gap-1.5 flex-1 justify-center rounded-md px-3 text-sm font-medium transition-colors",
                 searchMode === "normal"
-                  ? "bg-background text-foreground shadow-sm"
+                  ? "bg-card text-foreground shadow-xs dark:bg-secondary-700"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
               <Search className="size-3.5" />
-              Normal
+              Keyword
             </button>
             <button
               type="button"
@@ -756,14 +648,14 @@ export default function UniversitiesBrowsePage() {
                 setSearchMode("semantic");
               }}
               className={cn(
-                "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-all",
+                "flex items-center gap-1.5 flex-1 justify-center rounded-md px-3 text-sm font-medium transition-colors",
                 searchMode === "semantic"
-                  ? "bg-background text-foreground shadow-sm"
+                  ? "bg-card text-foreground shadow-xs dark:bg-secondary-700"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
               <Zap className="size-3.5" />
-              Semantic
+              Describe
             </button>
           </div>
 
@@ -773,26 +665,22 @@ export default function UniversitiesBrowsePage() {
                 variant="ghost"
                 size="sm"
                 onClick={handleLoadPreferences}
-                className="h-10 text-xs"
+                className="h-11"
               >
-                Load Saved
+                Load saved
               </Button>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={handleSavePreferences}
-                className="h-10 text-xs"
+                className="h-11"
               >
-                Save Filters
+                Save filters
               </Button>
             </div>
-          ) : (
-            <p className="self-center text-xs text-muted-foreground">
-              Login as a student to save preferences.
-            </p>
-          )}
+          ) : null}
         </div>
-      </motion.section>
+      </section>
 
       {/* ─── Errors ─── */}
       <AnimatePresence>
@@ -812,18 +700,7 @@ export default function UniversitiesBrowsePage() {
       {isLoading ? (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div
-              key={`skel-${i}`}
-              className="space-y-3 rounded-2xl border border-border/50 bg-card/60 p-4"
-            >
-              <Skeleton className="h-40 w-full rounded-xl" />
-              <Skeleton className="h-4 w-3/4" />
-              <Skeleton className="h-3 w-1/2" />
-              <div className="flex gap-2 pt-1">
-                <Skeleton className="h-6 w-16 rounded-full" />
-                <Skeleton className="h-6 w-20 rounded-full" />
-              </div>
-            </div>
+            <Skeleton key={`skel-${i}`} className="h-52 rounded-xl" />
           ))}
         </div>
       ) : null}
@@ -843,148 +720,66 @@ export default function UniversitiesBrowsePage() {
               <span className="size-1.5 animate-bounce rounded-full bg-primary [animation-delay:300ms]" />
             </div>
             <span className="text-sm text-muted-foreground">
-              Running semantic search with intent matching…
+              Looking for universities that match your description…
             </span>
           </motion.div>
         ) : null}
       </AnimatePresence>
 
-      {/* ─── Recommended For You ─── */}
-      {!isLoading ? (
-        <motion.section
-          className="space-y-4 rounded-2xl border border-border/60 bg-linear-to-br from-primary/3 to-transparent p-4 shadow-sm sm:p-6"
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.15 }}
-        >
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <div className="rounded-lg bg-primary/10 p-1.5">
-                <Sparkles className="size-4 text-primary" />
-              </div>
-              <h2 className="text-lg font-semibold tracking-tight">
-                Recommended For You
-              </h2>
-            </div>
-            {!canManagePreferences ? (
-              <Badge
-                variant="outline"
-                className="text-xs font-normal text-muted-foreground"
-              >
-                Student login required
-              </Badge>
-            ) : null}
+      {/* ─── Recommended ─── */}
+      {!isLoading &&
+      canManagePreferences &&
+      (isRecommendationLoading || recommendedUniversities.length > 0) ? (
+        <section aria-labelledby="recommended-heading" className="space-y-5">
+          <h2
+            id="recommended-heading"
+            className="text-xl font-semibold tracking-tight"
+          >
+            Recommended for you
+          </h2>
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {isRecommendationLoading
+              ? Array.from({ length: 3 }).map((_, i) => (
+                  <Skeleton key={`rec-skel-${i}`} className="h-52 rounded-xl" />
+                ))
+              : recommendedUniversities.map((university) =>
+                  renderUniversityCard(university, "recommended"),
+                )}
           </div>
-
-          {isRecommendationLoading ? (
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <div
-                  key={`rec-skel-${i}`}
-                  className="space-y-3 rounded-2xl border border-border/50 bg-card/40 p-4"
-                >
-                  <Skeleton className="h-36 w-full rounded-xl" />
-                  <Skeleton className="h-4 w-2/3" />
-                  <Skeleton className="h-3 w-1/2" />
-                </div>
-              ))}
-            </div>
-          ) : !canManagePreferences || recommendedUniversities.length === 0 ? (
-            <EmptyState
-              icon={Sparkles}
-              title={
-                !canManagePreferences
-                  ? "Personalized Recommendations"
-                  : "No Recommendations Yet"
-              }
-              description={
-                !canManagePreferences
-                  ? "Sign in as a student to get AI-powered university recommendations tailored to your profile."
-                  : "No recommendations match your current filters. Try adjusting your search."
-              }
-            />
-          ) : (
-            <motion.div
-              className="grid gap-4 md:grid-cols-2 xl:grid-cols-3"
-              variants={staggerContainer}
-              initial="hidden"
-              animate="visible"
-            >
-              {recommendedUniversities.map((university, idx) =>
-                renderUniversityCard(university, "recommended", idx),
-              )}
-            </motion.div>
-          )}
-        </motion.section>
+        </section>
       ) : null}
 
-      {/* ─── Hot Picks ─── */}
-      {!isLoading ? (
-        <motion.section
-          className="space-y-4 rounded-2xl border border-border/60 bg-linear-to-br from-warning/3 to-transparent p-4 shadow-sm sm:p-6"
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-        >
-          <div className="flex items-center gap-2.5">
-            <div className="rounded-lg bg-warning/10 p-1.5">
-              <Flame className="size-4 text-warning" />
-            </div>
-            <h2 className="text-lg font-semibold tracking-tight">Hot Picks</h2>
-            <Badge variant="secondary" className="text-xs">
-              Top by courses
-            </Badge>
+      {/* ─── Largest catalogs, only before the visitor narrows the list ─── */}
+      {!isLoading && !isFiltering && hotPicks.length > 0 ? (
+        <section aria-labelledby="picks-heading" className="space-y-5">
+          <h2
+            id="picks-heading"
+            className="text-xl font-semibold tracking-tight"
+          >
+            Most programs to choose from
+          </h2>
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            {hotPicks.map((university) => renderUniversityCard(university))}
           </div>
-
-          {hotPicks.length === 0 ? (
-            <EmptyState
-              icon={Flame}
-              title="No Hot Picks"
-              description="No trending universities match your current filters."
-            />
-          ) : (
-            <motion.div
-              className="grid gap-4 md:grid-cols-2 xl:grid-cols-3"
-              variants={staggerContainer}
-              initial="hidden"
-              animate="visible"
-            >
-              {hotPicks.map((university, idx) =>
-                renderUniversityCard(university, "default", idx),
-              )}
-            </motion.div>
-          )}
-        </motion.section>
+        </section>
       ) : null}
 
       {/* ─── All Universities ─── */}
       {!isLoading ? (
-        <motion.section
+        <section
           id="all-universities"
-          className="space-y-4 rounded-2xl border border-border/60 bg-card/80 p-4 shadow-sm backdrop-blur-sm sm:p-6"
-          initial={{ opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.25 }}
+          aria-labelledby="all-heading"
+          className="scroll-mt-24 space-y-5"
         >
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2.5">
-              <div className="rounded-lg bg-secondary/80 p-1.5">
-                <BookOpen className="size-4 text-foreground" />
-              </div>
-              <h2 className="text-lg font-semibold tracking-tight">
-                All Universities
-              </h2>
-            </div>
-            <span className="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
-              {filtered.length} total &middot; Page {page}/{totalPages}
-            </span>
-          </div>
+          <h2 id="all-heading" className="text-xl font-semibold tracking-tight">
+            {isFiltering ? "Results" : "All universities"}
+          </h2>
 
           {paginatedUniversities.length === 0 ? (
             <EmptyState
               icon={Search}
-              title="No Results"
-              description="No universities match your current search and filter criteria. Try adjusting your query."
+              title="No universities match"
+              description="Try a shorter search, or choose a different country."
             />
           ) : (
             <motion.div
@@ -993,8 +788,8 @@ export default function UniversitiesBrowsePage() {
               initial="hidden"
               animate="visible"
             >
-              {paginatedUniversities.map((university, idx) =>
-                renderUniversityCard(university, "default", idx),
+              {paginatedUniversities.map((university) =>
+                renderUniversityCard(university),
               )}
             </motion.div>
           )}
@@ -1005,6 +800,7 @@ export default function UniversitiesBrowsePage() {
                 variant="ghost"
                 size="icon"
                 className="size-9"
+                aria-label="Previous page"
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={page <= 1}
               >
@@ -1022,6 +818,7 @@ export default function UniversitiesBrowsePage() {
                   <Button
                     key={p}
                     variant={p === page ? "default" : "ghost"}
+                    aria-current={p === page ? "page" : undefined}
                     size="icon"
                     className="size-9 text-sm"
                     onClick={() => setPage(p)}
@@ -1034,6 +831,7 @@ export default function UniversitiesBrowsePage() {
                 variant="ghost"
                 size="icon"
                 className="size-9"
+                aria-label="Next page"
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={page >= totalPages}
               >
@@ -1041,7 +839,7 @@ export default function UniversitiesBrowsePage() {
               </Button>
             </div>
           ) : null}
-        </motion.section>
+        </section>
       ) : null}
 
       {/* ─── Sticky Comparison Bar ─── */}
@@ -1052,11 +850,11 @@ export default function UniversitiesBrowsePage() {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: 80, opacity: 0 }}
             transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            className="fixed inset-x-0 bottom-0 z-50 border-t border-border/60 bg-card/95 shadow-lg backdrop-blur-xl"
+            className="fixed inset-x-0 bottom-0 z-50 border-t bg-card"
           >
             <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-3 sm:px-6">
               <span className="text-sm font-medium text-muted-foreground">
-                Comparing:
+                Comparing
               </span>
               <div className="flex flex-1 flex-wrap gap-2">
                 {selectedForCompare.map((id) => {
@@ -1071,6 +869,7 @@ export default function UniversitiesBrowsePage() {
                       <button
                         type="button"
                         onClick={() => handleToggleCompare(id)}
+                        aria-label={`Remove ${uni.name} from comparison`}
                         className="ml-0.5 rounded-full p-0.5 hover:bg-muted-foreground/20"
                       >
                         <X className="size-3" />
@@ -1095,5 +894,13 @@ export default function UniversitiesBrowsePage() {
         ) : null}
       </AnimatePresence>
     </div>
+  );
+}
+
+export default function UniversitiesBrowsePage() {
+  return (
+    <Suspense>
+      <UniversitiesBrowse />
+    </Suspense>
   );
 }

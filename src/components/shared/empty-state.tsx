@@ -21,17 +21,17 @@ export function EmptyState({
       variants={staggerContainer}
       initial="hidden"
       animate="visible"
-      className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border/60 bg-card/40 px-6 py-16 text-center backdrop-blur-sm"
+      className="flex flex-col items-center justify-center rounded-xl border border-dashed px-6 py-14 text-center"
     >
       <motion.span
         variants={scaleIn}
-        className="mb-5 rounded-2xl bg-primary/10 p-4 text-primary"
+        className="mb-4 grid size-11 place-items-center rounded-lg bg-muted text-muted-foreground"
       >
-        <Icon className="size-7" />
+        <Icon className="size-5" />
       </motion.span>
       <motion.h3
         variants={fadeInUp}
-        className="text-xl font-semibold text-foreground"
+        className="text-lg font-semibold tracking-tight text-foreground"
       >
         {title}
       </motion.h3>

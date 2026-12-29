@@ -42,7 +42,7 @@ function StarRating({
             className={`transition-colors ${readonly ? "cursor-default" : "cursor-pointer"}`}
           >
             <Star
-              className={`size-5 ${filled ? "fill-amber-400 text-amber-400" : "text-muted-foreground/30"}`}
+              className={`size-5 ${filled ? "fill-star text-star" : "text-muted-foreground/30"}`}
             />
           </button>
         );
@@ -145,10 +145,10 @@ export default function UniversityReviewsPage({
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="space-y-4 lg:col-span-2">
             {Array.from({ length: 4 }).map((_, i) => (
-              <Skeleton key={`skel-${i}`} className="h-28 rounded-2xl" />
+              <Skeleton key={`skel-${i}`} className="h-28 rounded-xl" />
             ))}
           </div>
-          <Skeleton className="h-56 rounded-2xl" />
+          <Skeleton className="h-56 rounded-xl" />
         </div>
       </div>
     );
@@ -181,7 +181,7 @@ export default function UniversityReviewsPage({
           badge={
             <Badge
               variant="secondary"
-              className="gap-1.5 border-accent/20 bg-accent/10 text-accent"
+              className="gap-1.5 border-accent/20 bg-primary/10 text-primary"
             >
               <MessageSquare className="size-3" />
               {reviews.length} review{reviews.length !== 1 ? "s" : ""}
@@ -201,7 +201,7 @@ export default function UniversityReviewsPage({
           {/* Write Review Form */}
           {isStudent ? (
             <motion.div
-              className="rounded-2xl border border-primary/20 bg-linear-to-br from-primary/5 to-transparent p-5"
+              className="rounded-xl border border-primary/20 bg-card p-5"
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, delay: 0.1 }}
@@ -221,7 +221,7 @@ export default function UniversityReviewsPage({
                   onChange={(e) => setNewComment(e.target.value)}
                   placeholder="Share your experience (optional)..."
                   rows={3}
-                  className="w-full resize-none rounded-lg border border-border/60 bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  className="w-full resize-none rounded-lg border border-border bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
                   maxLength={2000}
                 />
                 <AnimatePresence>
@@ -250,7 +250,7 @@ export default function UniversityReviewsPage({
               </div>
             </motion.div>
           ) : (
-            <div className="rounded-2xl border border-dashed border-border/60 bg-card/40 p-4 text-center text-sm text-muted-foreground">
+            <div className="rounded-xl border border-dashed border-border bg-card p-4 text-center text-sm text-muted-foreground">
               Sign in as a student to write a review.
             </div>
           )}
@@ -273,7 +273,7 @@ export default function UniversityReviewsPage({
                 <motion.article
                   key={review.id}
                   variants={fadeInUp}
-                  className="rounded-2xl border border-border/50 bg-card/80 p-5 shadow-sm backdrop-blur-sm transition-colors hover:bg-card/95"
+                  className="rounded-xl border border-border bg-card p-5 transition-colors hover:bg-card"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <StarRating value={review.rating} readonly />
@@ -308,12 +308,12 @@ export default function UniversityReviewsPage({
           transition={{ duration: 0.5, delay: 0.2 }}
         >
           {reviews.length > 0 ? (
-            <div className="rounded-2xl border border-border/60 bg-linear-to-br from-amber-500/5 to-transparent p-5 shadow-sm">
+            <div className="rounded-xl border border-border bg-card p-5">
               <h3 className="mb-4 text-sm font-semibold tracking-tight">
                 Rating Summary
               </h3>
               <div className="flex items-center gap-4">
-                <span className="text-5xl font-bold tracking-tight">
+                <span className="text-5xl font-semibold tracking-tight">
                   {avgRating.toFixed(1)}
                 </span>
                 <div>
@@ -334,11 +334,11 @@ export default function UniversityReviewsPage({
                     <div key={star} className="flex items-center gap-2 text-xs">
                       <span className="flex w-8 items-center gap-0.5 text-muted-foreground">
                         {star}
-                        <Star className="size-3 fill-amber-400 text-amber-400" />
+                        <Star className="size-3 fill-star text-star" />
                       </span>
                       <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
                         <motion.div
-                          className="h-full rounded-full bg-amber-500"
+                          className="h-full rounded-full bg-star"
                           initial={{ width: 0 }}
                           animate={{ width: `${pct}%` }}
                           transition={{ duration: 0.6, delay: 0.3 }}
@@ -355,7 +355,7 @@ export default function UniversityReviewsPage({
           ) : null}
 
           {/* Quick nav */}
-          <div className="rounded-2xl border border-border/60 bg-card/80 p-5 shadow-sm backdrop-blur-sm">
+          <div className="rounded-xl border border-border bg-card p-5">
             <h3 className="mb-3 text-sm font-semibold tracking-tight">
               Navigate
             </h3>
@@ -363,14 +363,14 @@ export default function UniversityReviewsPage({
               <Button
                 asChild
                 variant="outline"
-                className="w-full justify-start border-border/50"
+                className="w-full justify-start border-border"
               >
                 <Link href={`/universities/${id}`}>University Overview</Link>
               </Button>
               <Button
                 asChild
                 variant="outline"
-                className="w-full justify-start border-border/50"
+                className="w-full justify-start border-border"
               >
                 <Link href={`/universities/${id}/courses`}>View Courses</Link>
               </Button>

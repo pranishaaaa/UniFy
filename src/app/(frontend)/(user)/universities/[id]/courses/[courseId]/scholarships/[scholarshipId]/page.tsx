@@ -34,8 +34,8 @@ function DetailSkeleton() {
   return (
     <div className="mx-auto max-w-4xl px-6 py-8">
       <Skeleton className="mb-4 h-5 w-24" />
-      <Skeleton className="mb-6 h-48 rounded-3xl" />
-      <Skeleton className="h-40 rounded-2xl" />
+      <Skeleton className="mb-6 h-48 rounded-2xl" />
+      <Skeleton className="h-40 rounded-xl" />
     </div>
   );
 }
@@ -56,7 +56,7 @@ export default function ScholarshipDetailPage() {
     let cancelled = false;
     (async () => {
       try {
-        const data = await apiFetch(
+        const data = await apiFetch<Scholarship>(
           `/api/scholarships/${params.scholarshipId}`,
         );
         if (!cancelled) setScholarship(data);
@@ -125,7 +125,7 @@ export default function ScholarshipDetailPage() {
       >
         {/* Hero Card */}
         <motion.div variants={fadeInUp}>
-          <Card className="relative overflow-hidden border-border/50 bg-linear-to-br from-emerald-500/10 via-card to-card backdrop-blur-sm">
+          <Card className="relative overflow-hidden border-border">
             <CardContent className="p-8">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div>
@@ -133,14 +133,14 @@ export default function ScholarshipDetailPage() {
                     <Award className="size-3" />
                     Scholarship
                   </Badge>
-                  <h1 className="font-sora text-2xl font-bold tracking-tight md:text-3xl">
+                  <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
                     {scholarship.title}
                   </h1>
                 </div>
                 {formatted && (
-                  <div className="flex items-center gap-2 rounded-2xl border border-emerald-500/20 bg-emerald-500/10 px-5 py-3">
-                    <DollarSign className="size-5 text-emerald-500" />
-                    <span className="text-2xl font-bold text-emerald-500">
+                  <div className="flex items-center gap-2 rounded-xl border border-primary/20 bg-primary/10 px-5 py-3">
+                    <DollarSign className="size-5 text-primary" />
+                    <span className="text-2xl font-semibold text-primary">
                       {formatted}
                     </span>
                   </div>
@@ -153,7 +153,7 @@ export default function ScholarshipDetailPage() {
         {/* Description */}
         {scholarship.description && (
           <motion.div variants={fadeInUp}>
-            <Card className="border-border/50 bg-card/80 backdrop-blur-sm">
+            <Card className="border-border bg-card">
               <CardContent className="p-6">
                 <div className="mb-4 flex items-center gap-3">
                   <div className="rounded-xl bg-primary/10 p-2.5 text-primary">
@@ -173,17 +173,17 @@ export default function ScholarshipDetailPage() {
         {/* Eligibility */}
         {scholarship.eligibility && (
           <motion.div variants={fadeInUp}>
-            <Card className="border-border/50 bg-card/80 backdrop-blur-sm">
+            <Card className="border-border bg-card">
               <CardContent className="p-6">
                 <div className="mb-4 flex items-center gap-3">
-                  <div className="rounded-xl bg-violet-500/10 p-2.5 text-violet-500">
+                  <div className="rounded-xl bg-primary/10 p-2.5 text-primary">
                     <Sparkles className="size-5" />
                   </div>
                   <h2 className="font-semibold">Eligibility</h2>
                 </div>
                 <Separator className="mb-4" />
-                <div className="flex items-start gap-3 rounded-lg border border-border/50 bg-muted/30 p-4">
-                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-500" />
+                <div className="flex items-start gap-3 rounded-lg border border-border bg-muted/30 p-4">
+                  <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-primary" />
                   <p className="text-sm leading-relaxed text-muted-foreground">
                     {scholarship.eligibility}
                   </p>

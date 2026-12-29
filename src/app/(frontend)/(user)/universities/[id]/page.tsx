@@ -8,7 +8,6 @@ import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import {
   BookOpen,
-  Calendar,
   ExternalLink,
   GraduationCap,
   MapPin,
@@ -24,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { apiFetch } from "@/lib/api";
 import { fadeInUp, staggerContainer } from "@/lib/motion";
+import { formatLocation } from "@/lib/utils";
 import { useAuth } from "@/providers/auth-provider";
 
 type ChatEnvelope = {
@@ -163,16 +163,16 @@ export default function UniversityDetailPage({
   if (isLoading) {
     return (
       <div className="mx-auto max-w-7xl space-y-6 px-4 py-8 sm:px-6">
-        <Skeleton className="h-72 w-full rounded-3xl" />
+        <Skeleton className="h-72 w-full rounded-2xl" />
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="space-y-4 lg:col-span-2">
             <Skeleton className="h-8 w-2/3" />
             <Skeleton className="h-4 w-full" />
             <Skeleton className="h-4 w-5/6" />
             <div className="grid grid-cols-3 gap-3 pt-4">
-              <Skeleton className="h-24 rounded-2xl" />
-              <Skeleton className="h-24 rounded-2xl" />
-              <Skeleton className="h-24 rounded-2xl" />
+              <Skeleton className="h-24 rounded-xl" />
+              <Skeleton className="h-24 rounded-xl" />
+              <Skeleton className="h-24 rounded-xl" />
             </div>
           </div>
           <div className="space-y-3">
@@ -210,12 +210,12 @@ export default function UniversityDetailPage({
     <div className="mx-auto max-w-7xl space-y-8 px-4 py-6 sm:px-6 sm:py-8">
       {/* ─── Hero Banner ─── */}
       <motion.section
-        className="relative overflow-hidden rounded-3xl border border-border/50"
+        className="relative overflow-hidden rounded-2xl border border-border"
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
       >
-        <div className="relative h-64 sm:h-80">
+        <div className="relative h-80">
           <Image
             src={heroImage}
             alt={university.name}
@@ -229,43 +229,40 @@ export default function UniversityDetailPage({
           <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <h1 className="text-3xl font-bold tracking-tight text-white drop-shadow-lg sm:text-4xl">
+                <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
                   {university.name}
                 </h1>
                 <div className="mt-2 flex flex-wrap items-center gap-3 text-sm text-white/80">
                   <span className="flex items-center gap-1.5">
                     <MapPin className="size-4" />
-                    {university.location}
+                    {formatLocation(university.location)}
                   </span>
                   {reviews.length > 0 ? (
                     <span className="flex items-center gap-1.5">
-                      <Star className="size-4 fill-amber-400 text-amber-400" />
+                      <Star className="size-4 fill-star text-star" />
                       {avgRating.toFixed(1)} ({reviews.length} reviews)
                     </span>
                   ) : null}
                 </div>
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Button
-                  size="lg"
-                  variant="secondary"
-                  className="gap-2 bg-black/40 text-white shadow-lg backdrop-blur-sm hover:bg-black/55"
+                  className="bg-white/15 text-white hover:bg-white/25"
                   disabled={startChatMutation.isPending}
                   onClick={handleStartChat}
                 >
                   <MessageSquare className="size-4" />
                   {startChatMutation.isPending
-                    ? "Starting chat..."
-                    : "Start Chat"}
+                    ? "Opening chat…"
+                    : "Message university"}
                 </Button>
                 <Button
                   asChild
-                  size="lg"
-                  className="gap-2 bg-white/90 text-foreground shadow-lg backdrop-blur-sm hover:bg-white"
+                  className="bg-white text-secondary-950 hover:bg-secondary-100"
                 >
                   <Link href={`/universities/${id}/courses`}>
                     <BookOpen className="size-4" />
-                    View Courses
+                    See programs
                   </Link>
                 </Button>
               </div>
@@ -292,7 +289,7 @@ export default function UniversityDetailPage({
           {/* Overview */}
           <motion.article
             variants={fadeInUp}
-            className="rounded-2xl border border-border/60 bg-card/80 p-6 shadow-sm backdrop-blur-sm"
+            className="rounded-xl border border-border bg-card p-6"
           >
             <h2 className="text-lg font-semibold tracking-tight">Overview</h2>
             {university.description ? (
@@ -306,57 +303,6 @@ export default function UniversityDetailPage({
             )}
           </motion.article>
 
-          {/* Stats Bento Grid */}
-          <motion.div
-            variants={fadeInUp}
-            className="grid grid-cols-2 gap-3 sm:grid-cols-4"
-          >
-            <div className="rounded-2xl border border-border/50 bg-card/70 p-4 backdrop-blur-sm transition-colors hover:bg-card/90">
-              <div className="flex items-center gap-2">
-                <span className="rounded-xl bg-primary/10 p-2 text-primary">
-                  <BookOpen className="size-4" />
-                </span>
-              </div>
-              <p className="mt-2 text-2xl font-bold tracking-tight">
-                {courses.length}
-              </p>
-              <p className="text-xs text-muted-foreground">Courses</p>
-            </div>
-            <div className="rounded-2xl border border-border/50 bg-card/70 p-4 backdrop-blur-sm transition-colors hover:bg-card/90">
-              <div className="flex items-center gap-2">
-                <span className="rounded-xl bg-accent/10 p-2 text-accent">
-                  <MessageSquare className="size-4" />
-                </span>
-              </div>
-              <p className="mt-2 text-2xl font-bold tracking-tight">
-                {reviews.length}
-              </p>
-              <p className="text-xs text-muted-foreground">Reviews</p>
-            </div>
-            <div className="rounded-2xl border border-border/50 bg-card/70 p-4 backdrop-blur-sm transition-colors hover:bg-card/90">
-              <div className="flex items-center gap-2">
-                <span className="rounded-xl bg-warning/10 p-2 text-warning">
-                  <Star className="size-4" />
-                </span>
-              </div>
-              <p className="mt-2 text-2xl font-bold tracking-tight">
-                {avgRating > 0 ? avgRating.toFixed(1) : "—"}
-              </p>
-              <p className="text-xs text-muted-foreground">Avg Rating</p>
-            </div>
-            <div className="rounded-2xl border border-border/50 bg-card/70 p-4 backdrop-blur-sm transition-colors hover:bg-card/90">
-              <div className="flex items-center gap-2">
-                <span className="rounded-xl bg-info/10 p-2 text-info">
-                  <Calendar className="size-4" />
-                </span>
-              </div>
-              <p className="mt-2 text-2xl font-bold tracking-tight">
-                {new Date(university.createdAt).getFullYear()}
-              </p>
-              <p className="text-xs text-muted-foreground">Joined</p>
-            </div>
-          </motion.div>
-
           {/* Photos gallery */}
           {university.photos.length > 1 ? (
             <motion.div variants={fadeInUp} className="space-y-3">
@@ -365,7 +311,7 @@ export default function UniversityDetailPage({
                 {university.photos.slice(0, 6).map((photo, i) => (
                   <div
                     key={`photo-${i}`}
-                    className="relative aspect-video overflow-hidden rounded-xl border border-border/40"
+                    className="relative aspect-video overflow-hidden rounded-xl border border-border"
                   >
                     <Image
                       src={photo}
@@ -397,10 +343,10 @@ export default function UniversityDetailPage({
                 {reviews.slice(0, 3).map((review) => (
                   <div
                     key={review.id}
-                    className="rounded-xl border border-border/50 bg-card/60 p-4 backdrop-blur-sm"
+                    className="rounded-xl border border-border bg-card p-4"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <div className="flex text-amber-500">
+                      <div className="flex text-star">
                         {Array.from({ length: 5 }).map((_, i) => (
                           <Star
                             key={i}
@@ -432,7 +378,7 @@ export default function UniversityDetailPage({
           transition={{ duration: 0.5, delay: 0.2 }}
         >
           {/* Quick Links */}
-          <div className="rounded-2xl border border-border/60 bg-card/80 p-5 shadow-sm backdrop-blur-sm">
+          <div className="rounded-xl border border-border bg-card p-5">
             <h3 className="mb-3 text-sm font-semibold tracking-tight">
               Explore
             </h3>
@@ -440,7 +386,7 @@ export default function UniversityDetailPage({
               <Button
                 asChild
                 variant="outline"
-                className="w-full justify-start gap-2 border-border/50"
+                className="w-full justify-start gap-2 border-border"
               >
                 <Link href={`/universities/${id}/courses`}>
                   <GraduationCap className="size-4 text-primary" />
@@ -453,10 +399,10 @@ export default function UniversityDetailPage({
               <Button
                 asChild
                 variant="outline"
-                className="w-full justify-start gap-2 border-border/50"
+                className="w-full justify-start gap-2 border-border"
               >
                 <Link href={`/universities/${id}/reviews`}>
-                  <MessageSquare className="size-4 text-accent" />
+                  <MessageSquare className="size-4 text-primary" />
                   Reviews
                   <Badge variant="secondary" className="ml-auto text-xs">
                     {reviews.length}
@@ -468,16 +414,16 @@ export default function UniversityDetailPage({
 
           {/* Rating Summary */}
           {reviews.length > 0 ? (
-            <div className="rounded-2xl border border-border/60 bg-linear-to-br from-amber-500/5 to-transparent p-5 shadow-sm">
+            <div className="rounded-xl border border-border bg-card p-5">
               <h3 className="mb-3 text-sm font-semibold tracking-tight">
                 Rating Overview
               </h3>
               <div className="flex items-center gap-3">
-                <span className="text-4xl font-bold tracking-tight">
+                <span className="text-4xl font-semibold tracking-tight">
                   {avgRating.toFixed(1)}
                 </span>
                 <div>
-                  <div className="flex text-amber-500">
+                  <div className="flex text-star">
                     {Array.from({ length: 5 }).map((_, i) => (
                       <Star
                         key={i}
@@ -501,7 +447,7 @@ export default function UniversityDetailPage({
                       <span className="w-3 text-muted-foreground">{star}</span>
                       <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
                         <div
-                          className="h-full rounded-full bg-amber-500 transition-all duration-500"
+                          className="h-full rounded-full bg-star transition-all duration-500"
                           style={{ width: `${pct}%` }}
                         />
                       </div>
@@ -516,14 +462,14 @@ export default function UniversityDetailPage({
           ) : null}
 
           {/* Info card */}
-          <div className="rounded-2xl border border-border/60 bg-card/80 p-5 shadow-sm backdrop-blur-sm">
+          <div className="rounded-xl border border-border bg-card p-5">
             <h3 className="mb-3 text-sm font-semibold tracking-tight">
               Details
             </h3>
             <dl className="space-y-3 text-sm">
               <div>
                 <dt className="text-xs text-muted-foreground">Location</dt>
-                <dd className="mt-0.5 font-medium">{university.location}</dd>
+                <dd className="mt-0.5 font-medium">{formatLocation(university.location)}</dd>
               </div>
               <div>
                 <dt className="text-xs text-muted-foreground">Status</dt>

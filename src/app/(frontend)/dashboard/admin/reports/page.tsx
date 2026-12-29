@@ -14,25 +14,21 @@ const reportCards = [
     title: "Applications by Month",
     description: "Submissions trend over the last 6 months.",
     icon: TrendingUp,
-    color: "from-primary/20 to-primary/5",
   },
   {
     title: "Applications by Status",
     description: "Breakdown of accepted, pending, and rejected applications.",
     icon: PieChart,
-    color: "from-accent/20 to-accent/5",
   },
   {
     title: "Top Universities",
     description: "Institutions ranked by total application volume.",
     icon: BarChart3,
-    color: "from-success/20 to-success/5",
   },
   {
     title: "User Registrations",
     description: "New user sign-ups by month.",
     icon: Users,
-    color: "from-warning/20 to-warning/5",
   },
 ];
 
@@ -75,7 +71,7 @@ export default function AdminReportsPage() {
         <Skeleton className="h-5 w-80" />
         <div className="grid gap-4 md:grid-cols-2">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-72 rounded-2xl" />
+            <Skeleton key={i} className="h-72 rounded-xl" />
           ))}
         </div>
       </div>
@@ -101,11 +97,11 @@ export default function AdminReportsPage() {
       >
         {reportCards.map((report) => (
           <motion.div key={report.title} variants={fadeInUp}>
-            <Card className="group overflow-hidden border-border/60 bg-card/80 backdrop-blur-sm transition-shadow hover:shadow-lg hover:shadow-primary/5">
+            <Card className="group overflow-hidden border-border bg-card transition-shadow">
               <CardHeader className="pb-2">
                 <CardTitle className="flex items-center gap-2 text-base">
                   <span
-                    className={`rounded-xl bg-linear-to-br ${report.color} p-2`}
+                    className="rounded-lg bg-primary/10 p-2 text-primary"
                   >
                     <report.icon className="size-4" />
                   </span>

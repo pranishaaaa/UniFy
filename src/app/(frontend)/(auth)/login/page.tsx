@@ -1,22 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
-import { ArrowRight } from "lucide-react";
 import { apiFetch, ApiError } from "@/lib/api";
+import { AuthShell } from "@/components/shared/auth-shell";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { LoginUserDto } from "@/lib/validators/user.validator";
 
 export default function LoginPage() {
@@ -90,70 +81,24 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-30 border-b border-border/70 bg-background/70 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-3">
-            <div className="size-9 overflow-hidden rounded-xl border border-border/50 bg-background shadow-md">
-              <Image
-                src="/image.png"
-                alt="UniFy logo"
-                width={36}
-                height={36}
-                className="h-full w-full object-cover"
-              />
-            </div>
-            <span className="text-lg font-semibold tracking-tight">UniFy</span>
+    <AuthShell
+      title="Sign in"
+      description="Pick up your shortlist and applications where you left off."
+      footer={
+        <>
+          New to UniFy?{" "}
+          <Link
+            href="/register"
+            className="font-medium text-primary hover:underline"
+          >
+            Create an account
           </Link>
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
-            <Button variant="outline" asChild>
-              <Link href="/register">Create account</Link>
-            </Button>
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto grid min-h-[calc(100vh-4rem)] w-full max-w-7xl grid-cols-1 gap-6 p-4 sm:p-6 lg:grid-cols-[1.08fr_0.92fr] lg:gap-8 lg:p-8">
-        <section className="relative hidden overflow-hidden rounded-3xl border border-border/70 bg-card lg:block">
-          <Image
-            src="/photo-1541339907198-e08756dedf3f.avif"
-            alt="University campus"
-            fill
-            className="object-cover"
-            priority
-          />
-          <div className="absolute inset-0 bg-linear-to-br from-primary/70 via-primary/40 to-accent/35" />
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,rgba(255,255,255,0.25),transparent_40%)]" />
-
-          <div className="relative z-10 flex h-full flex-col justify-between p-10 text-white">
-            <div className="inline-flex w-fit items-center rounded-full border border-white/30 bg-white/10 px-3 py-1 text-xs font-medium backdrop-blur">
-              Your future starts here
-            </div>
-            <div className="space-y-4">
-              <h1 className="text-4xl font-bold leading-tight">
-                Sign in and continue your university discovery journey.
-              </h1>
-              <p className="max-w-lg text-sm text-white/90 sm:text-base">
-                Shortlist institutions, compare programs, and manage your
-                applications from one modern platform.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section className="flex items-center">
-          <Card className="w-full overflow-hidden rounded-3xl border border-border/70 bg-card/80 shadow-xl shadow-black/5 backdrop-blur-xl dark:shadow-black/30">
-            <CardHeader className="space-y-2">
-              <CardTitle className="text-2xl">Welcome back</CardTitle>
-              <CardDescription>
-                Sign in with your email and password.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        </>
+      }
+    >
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
                 {errors.root?.server?.message && (
-                  <div className="rounded-xl border border-destructive/20 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                  <div className="rounded-lg border border-destructive/20 bg-destructive/10 px-3 py-2 text-sm text-destructive">
                     {errors.root?.server?.message}
                   </div>
                 )}
@@ -181,7 +126,7 @@ export default function LoginPage() {
                     <Label htmlFor="password">Password</Label>
                     <Link
                       href="/forgot-password"
-                      className="text-xs text-primary hover:underline sm:text-sm"
+                      className="text-sm text-primary hover:underline"
                     >
                       Forgot password?
                     </Link>
@@ -206,29 +151,15 @@ export default function LoginPage() {
 
                 <Button
                   type="submit"
+                  size="lg"
                   className="w-full"
                   disabled={isSubmitting || loginMutation.isPending}
                 >
                   {isSubmitting || loginMutation.isPending
-                    ? "Signing in..."
+                    ? "Signing in…"
                     : "Sign in"}
-                  <ArrowRight className="size-4" />
                 </Button>
               </form>
-
-              <p className="mt-5 text-center text-sm text-muted-foreground">
-                Don&apos;t have an account?{" "}
-                <Link
-                  href="/register"
-                  className="font-medium text-primary hover:underline"
-                >
-                  Sign up
-                </Link>
-              </p>
-            </CardContent>
-          </Card>
-        </section>
-      </main>
-    </div>
+    </AuthShell>
   );
 }

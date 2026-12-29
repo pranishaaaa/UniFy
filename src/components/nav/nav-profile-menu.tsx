@@ -39,20 +39,17 @@ export function NavProfileMenu({
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
-          variant="ghost"
           size="icon"
-          className="relative size-9 rounded-full bg-linear-to-br from-primary/80 to-accent/80 text-primary-foreground shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30"
+          aria-label="Open account menu"
+          className="size-9 rounded-full"
         >
           <span className="text-xs font-bold">{initials || "U"}</span>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="end"
-        className="w-64 border-border/60 bg-card/95 backdrop-blur-xl"
-      >
+      <DropdownMenuContent align="end" className="w-64">
         <DropdownMenuLabel>
           <div className="flex items-center gap-3">
-            <div className="grid size-9 shrink-0 place-items-center rounded-full bg-linear-to-br from-primary/80 to-accent/80 text-xs font-bold text-primary-foreground">
+            <div className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
               {initials || "U"}
             </div>
             <div className="min-w-0 space-y-0.5">

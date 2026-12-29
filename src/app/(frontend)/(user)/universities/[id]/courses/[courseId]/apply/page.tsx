@@ -154,7 +154,7 @@ export default function CourseApplyPage() {
       >
         {/* Header */}
         <motion.div variants={fadeInUp}>
-          <h1 className="font-sora text-3xl font-bold tracking-tight">
+          <h1 className="text-3xl font-semibold tracking-tight">
             Apply to Course
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -164,7 +164,7 @@ export default function CourseApplyPage() {
 
         {/* Apply Type Toggle */}
         <motion.div variants={fadeInUp}>
-          <Card className="border-border/50 bg-card/80 backdrop-blur-sm">
+          <Card className="border-border bg-card">
             <CardContent className="p-4">
               <div className="flex items-center gap-2">
                 <p className="mr-2 text-sm font-medium text-muted-foreground">
@@ -176,7 +176,7 @@ export default function CourseApplyPage() {
                     onClick={() => setApplyType("Normal")}
                     className={`flex items-center gap-1.5 rounded-md px-4 py-2 text-sm font-medium transition-all ${
                       applyType === "Normal"
-                        ? "bg-background text-foreground shadow-sm"
+                        ? "bg-background text-foreground"
                         : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
@@ -188,7 +188,7 @@ export default function CourseApplyPage() {
                     onClick={() => setApplyType("Quick")}
                     className={`flex items-center gap-1.5 rounded-md px-4 py-2 text-sm font-medium transition-all ${
                       applyType === "Quick"
-                        ? "bg-background text-foreground shadow-sm"
+                        ? "bg-background text-foreground"
                         : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
@@ -204,9 +204,9 @@ export default function CourseApplyPage() {
         {/* Quick Apply Lock Notice */}
         {isQuickLocked && (
           <motion.div variants={fadeInUp}>
-            <Card className="border-dashed border-amber-500/40 bg-amber-500/5">
+            <Card className="border-dashed border-warning/40 bg-warning/5">
               <CardContent className="flex items-start gap-3 p-4">
-                <Lock className="mt-0.5 size-5 text-amber-500" />
+                <Lock className="mt-0.5 size-5 text-warning" />
                 <div>
                   <p className="font-medium text-foreground">
                     Quick apply is locked
@@ -226,7 +226,7 @@ export default function CourseApplyPage() {
 
         {/* Step Progress */}
         <motion.div variants={fadeInUp}>
-          <Card className="border-border/50 bg-card/80 backdrop-blur-sm">
+          <Card className="border-border bg-card">
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 {steps.map((s, i) => (
@@ -238,16 +238,16 @@ export default function CourseApplyPage() {
                       step === s.id
                         ? "text-primary"
                         : step > s.id
-                          ? "text-emerald-500"
+                          ? "text-primary"
                           : "text-muted-foreground"
                     }`}
                   >
                     <div
-                      className={`flex size-8 items-center justify-center rounded-full text-xs font-bold transition-colors ${
+                      className={`flex size-8 items-center justify-center rounded-full text-xs font-semibold transition-colors ${
                         step === s.id
                           ? "bg-primary text-primary-foreground"
                           : step > s.id
-                            ? "bg-emerald-500/15 text-emerald-500"
+                            ? "bg-primary/15 text-primary"
                             : "bg-muted text-muted-foreground"
                       }`}
                     >
@@ -264,7 +264,7 @@ export default function CourseApplyPage() {
               {/* Progress bar */}
               <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-muted">
                 <motion.div
-                  className="h-full rounded-full bg-linear-to-r from-primary to-accent"
+                  className="h-full rounded-full bg-primary"
                   initial={{ width: 0 }}
                   animate={{ width: `${progressPercent}%` }}
                   transition={{ duration: 0.4, ease: [0.25, 0.1, 0.25, 1] }}
@@ -284,7 +284,7 @@ export default function CourseApplyPage() {
               exit={{ opacity: 0, x: -20 }}
               transition={{ duration: 0.3 }}
             >
-              <Card className="border-border/50 bg-card/80 backdrop-blur-sm">
+              <Card className="border-border bg-card">
                 <CardContent className="p-6">
                   <div className="mb-5 flex items-center gap-3">
                     <div className="rounded-xl bg-primary/10 p-2.5 text-primary">
@@ -376,10 +376,10 @@ export default function CourseApplyPage() {
               exit={{ opacity: 0, x: -20 }}
               transition={{ duration: 0.3 }}
             >
-              <Card className="border-border/50 bg-card/80 backdrop-blur-sm">
+              <Card className="border-border bg-card">
                 <CardContent className="p-6">
                   <div className="mb-5 flex items-center gap-3">
-                    <div className="rounded-xl bg-violet-500/10 p-2.5 text-violet-500">
+                    <div className="rounded-xl bg-primary/10 p-2.5 text-primary">
                       <FileText className="size-5" />
                     </div>
                     <div>
@@ -452,10 +452,10 @@ export default function CourseApplyPage() {
               exit={{ opacity: 0, x: -20 }}
               transition={{ duration: 0.3 }}
             >
-              <Card className="border-border/50 bg-card/80 backdrop-blur-sm">
+              <Card className="border-border bg-card">
                 <CardContent className="p-6">
                   <div className="mb-5 flex items-center gap-3">
-                    <div className="rounded-xl bg-emerald-500/10 p-2.5 text-emerald-500">
+                    <div className="rounded-xl bg-primary/10 p-2.5 text-primary">
                       <Send className="size-5" />
                     </div>
                     <div>
@@ -491,7 +491,7 @@ export default function CourseApplyPage() {
                     ].map((item) => (
                       <div
                         key={item.label}
-                        className="rounded-lg border border-border/50 bg-muted/30 p-3"
+                        className="rounded-lg border border-border bg-muted/30 p-3"
                       >
                         <p className="text-xs font-medium text-muted-foreground">
                           {item.label}
@@ -501,13 +501,13 @@ export default function CourseApplyPage() {
                         </p>
                       </div>
                     ))}
-                    <div className="rounded-lg border border-border/50 bg-muted/30 p-3">
+                    <div className="rounded-lg border border-border bg-muted/30 p-3">
                       <p className="text-xs font-medium text-muted-foreground">
                         Apply Type
                       </p>
                       <div className="mt-0.5 flex items-center gap-1.5">
                         {applyType === "Quick" ? (
-                          <Zap className="size-3.5 text-amber-500" />
+                          <Zap className="size-3.5 text-star" />
                         ) : (
                           <FileText className="size-3.5 text-primary" />
                         )}
@@ -519,7 +519,7 @@ export default function CourseApplyPage() {
                   </div>
 
                   {form.applicantStatement && (
-                    <div className="mt-4 rounded-lg border border-border/50 bg-muted/30 p-3">
+                    <div className="mt-4 rounded-lg border border-border bg-muted/30 p-3">
                       <p className="text-xs font-medium text-muted-foreground">
                         Statement of Purpose
                       </p>
@@ -530,7 +530,7 @@ export default function CourseApplyPage() {
                   )}
 
                   {mergedPayload.applicantDocuments.length > 0 && (
-                    <div className="mt-4 rounded-lg border border-border/50 bg-muted/30 p-3">
+                    <div className="mt-4 rounded-lg border border-border bg-muted/30 p-3">
                       <p className="text-xs font-medium text-muted-foreground">
                         Documents
                       </p>

@@ -19,7 +19,7 @@ function AnimatedNumber({ target }: { target: number }) {
 
   useEffect(() => {
     if (!isInView) return;
-    const duration = 1200;
+    const duration = 700;
     const start = performance.now();
     function step(now: number) {
       const elapsed = now - start;
@@ -49,19 +49,14 @@ export function StatCard({
 
   return (
     <motion.div variants={fadeInUp}>
-      <Card className="group relative overflow-hidden rounded-2xl border border-border/60 bg-card/80 shadow-sm backdrop-blur-sm transition-all duration-300 hover:shadow-lg hover:shadow-primary/5 neu-flat">
-        {/* Gradient accent strip */}
-        <div className="absolute inset-x-0 top-0 h-0.5 bg-linear-to-r from-primary via-accent to-primary opacity-60 transition-opacity duration-300 group-hover:opacity-100" />
-
+      <Card className="h-full">
         <CardContent className="p-5">
-          <div className="mb-3 flex items-start justify-between">
+          <div className="mb-3 flex items-center justify-between">
             <p className="text-sm font-medium text-muted-foreground">{label}</p>
-            <span className="rounded-xl bg-primary/10 p-2.5 text-primary transition-colors duration-300 group-hover:bg-primary/15">
-              <Icon className="size-4" />
-            </span>
+            <Icon className="size-4 text-muted-foreground" />
           </div>
 
-          <div className="text-3xl font-bold tracking-tight text-foreground">
+          <div className="text-3xl font-semibold tracking-tight text-foreground">
             {isNumber ? <AnimatedNumber target={value} /> : value}
           </div>
 

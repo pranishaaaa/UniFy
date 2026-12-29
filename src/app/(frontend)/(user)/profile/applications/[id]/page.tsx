@@ -100,8 +100,8 @@ export default function ApplicationDetailPage() {
         <Skeleton className="mb-2 h-9 w-72" />
         <Skeleton className="mb-8 h-5 w-48" />
         <div className="grid gap-6 md:grid-cols-2">
-          <Skeleton className="h-64 rounded-2xl" />
-          <Skeleton className="h-64 rounded-2xl" />
+          <Skeleton className="h-64 rounded-xl" />
+          <Skeleton className="h-64 rounded-xl" />
         </div>
       </div>
     );
@@ -164,7 +164,7 @@ export default function ApplicationDetailPage() {
       >
         {/* Status & Timeline */}
         <motion.div variants={fadeInUp}>
-          <Card className="border-border/60 bg-card/80 backdrop-blur-sm">
+          <Card className="border-border bg-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-lg">
                 <Calendar className="size-5 text-primary" />
@@ -189,7 +189,7 @@ export default function ApplicationDetailPage() {
 
         {/* Applicant Info */}
         <motion.div variants={fadeInUp}>
-          <Card className="border-border/60 bg-card/80 backdrop-blur-sm">
+          <Card className="border-border bg-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-lg">
                 <User className="size-5 text-primary" />
@@ -234,7 +234,7 @@ export default function ApplicationDetailPage() {
         {/* Personal Statement */}
         {application.applicantStatement ? (
           <motion.div variants={fadeInUp} className="md:col-span-2">
-            <Card className="border-border/60 bg-card/80 backdrop-blur-sm">
+            <Card className="border-border bg-card">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-lg">
                   <FileText className="size-5 text-primary" />
@@ -254,7 +254,7 @@ export default function ApplicationDetailPage() {
         {application.applicantDocuments &&
         application.applicantDocuments.length > 0 ? (
           <motion.div variants={fadeInUp} className="md:col-span-2">
-            <Card className="border-border/60 bg-card/80 backdrop-blur-sm">
+            <Card className="border-border bg-card">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-lg">
                   <FileText className="size-5 text-primary" />

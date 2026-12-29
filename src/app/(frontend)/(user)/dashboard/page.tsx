@@ -5,17 +5,14 @@ import { useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import {
-  ArrowRight,
   Building2,
-  Flame,
   GraduationCap,
-  Sparkles,
-  Target,
 } from "lucide-react";
 import { motion } from "motion/react";
 import type { ReadCourseDto } from "@/lib/validators/course.validator";
 import type { ReadUniversityDto } from "@/lib/validators/university.validator";
 import { UniversityCard } from "@/components/cards/university-card";
+import { PageHeader } from "@/components/shared/page-header";
 import { StatCard } from "@/components/shared/stat-card";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -244,11 +241,6 @@ export default function StudentDashboardPage() {
     [coursesCountByUniversity],
   );
 
-  const averageProgramsPerUniversity = useMemo(() => {
-    if (universities.length === 0) return 0;
-    return Math.round(totalPrograms / universities.length);
-  }, [totalPrograms, universities.length]);
-
   if (!authLoading && !user) {
     router.replace("/login");
     return null;
@@ -256,65 +248,15 @@ export default function StudentDashboardPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
-      <motion.section
-        className="relative overflow-hidden rounded-3xl border border-border/70 bg-linear-to-br from-primary/10 via-background to-accent/15 p-6 md:p-9"
-        initial={{ opacity: 0, y: -16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-      >
-        <div className="pointer-events-none absolute -right-20 -top-20 h-60 w-60 rounded-full bg-primary/25 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 left-1/4 h-56 w-56 rounded-full bg-accent/25 blur-3xl" />
-        <div className="relative space-y-4">
-          <p className="inline-flex items-center rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
-            Student Home
-          </p>
-          <h1 className="max-w-3xl text-3xl font-bold tracking-tight md:text-4xl">
-            Discover your next university move with tailored recommendations.
-          </h1>
-          <p className="max-w-2xl text-sm text-muted-foreground md:text-base">
-            Your recommendations, trending universities, and quick actions are
-            all in one place.
-          </p>
-          <div className="flex flex-wrap gap-3">
-            <Button asChild>
-              <Link href="/universities">
-                Explore all universities
-                <ArrowRight className="size-4" />
-              </Link>
-            </Button>
-            <Button asChild variant="outline">
-              <Link href="/universities#all-universities">
-                Jump to all results
-              </Link>
-            </Button>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rounded-2xl border border-border/70 bg-card/80 p-4 backdrop-blur">
-              <p className="text-xs text-muted-foreground">
-                Recommendation Pool
-              </p>
-              <p className="mt-1 text-2xl font-semibold tracking-tight">
-                {recommendedUniversityIds.length}
-              </p>
-            </div>
-            <div className="rounded-2xl border border-border/70 bg-card/80 p-4 backdrop-blur">
-              <p className="text-xs text-muted-foreground">Tracked Programs</p>
-              <p className="mt-1 text-2xl font-semibold tracking-tight">
-                {totalPrograms}
-              </p>
-            </div>
-            <div className="rounded-2xl border border-border/70 bg-card/80 p-4 backdrop-blur">
-              <p className="text-xs text-muted-foreground">
-                Avg Programs / Uni
-              </p>
-              <p className="mt-1 text-2xl font-semibold tracking-tight">
-                {averageProgramsPerUniversity}
-              </p>
-            </div>
-          </div>
-        </div>
-      </motion.section>
+      <PageHeader
+        title={user ? `Hi, ${user.username}` : "Home"}
+        subtitle="Your recommendations and the universities with the most programs."
+        actions={
+          <Button asChild>
+            <Link href="/universities">Browse universities</Link>
+          </Button>
+        }
+      />
 
       {error ? (
         <p className="rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
@@ -324,34 +266,14 @@ export default function StudentDashboardPage() {
 
       {isLoading ? (
         <div className="space-y-6">
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <div
-                key={`stat-skel-${i}`}
-                className="rounded-2xl border border-border/60 bg-card/80 p-5"
-              >
-                <div className="mb-3 flex items-start justify-between">
-                  <Skeleton className="h-4 w-20" />
-                  <Skeleton className="size-9 rounded-xl" />
-                </div>
-                <Skeleton className="h-8 w-16" />
-              </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {Array.from({ length: 2 }).map((_, i) => (
+              <Skeleton key={`stat-skel-${i}`} className="h-28 rounded-xl" />
             ))}
           </div>
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {Array.from({ length: 3 }).map((_, i) => (
-              <div
-                key={`card-skel-${i}`}
-                className="space-y-3 rounded-2xl border border-border/60 bg-card/80 p-0 overflow-hidden"
-              >
-                <Skeleton className="h-48 w-full rounded-none" />
-                <div className="space-y-2 px-5 pb-5">
-                  <Skeleton className="h-4 w-3/4" />
-                  <Skeleton className="h-3 w-full" />
-                  <Skeleton className="h-3 w-2/3" />
-                  <Skeleton className="mt-3 h-9 w-full rounded-lg" />
-                </div>
-              </div>
+              <Skeleton key={`card-skel-${i}`} className="h-52 rounded-xl" />
             ))}
           </div>
         </div>
@@ -364,7 +286,7 @@ export default function StudentDashboardPage() {
           initial="hidden"
           animate="visible"
         >
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2">
             <StatCard
               label="Universities"
               value={universities.length}
@@ -375,20 +297,13 @@ export default function StudentDashboardPage() {
               value={totalPrograms}
               icon={GraduationCap}
             />
-            <StatCard
-              label="Recommended"
-              value={recommended.length}
-              icon={Target}
-            />
-            <StatCard label="Hot Picks" value={hotPicks.length} icon={Flame} />
           </div>
 
           <motion.div
             variants={fadeInUp}
-            className="space-y-4 rounded-2xl border border-border/80 bg-card p-4 shadow-sm sm:p-5"
+            className="space-y-5"
           >
             <div className="flex items-center gap-2">
-              <Sparkles className="size-4 text-primary" />
               <h2 className="text-xl font-semibold">Recommended for you</h2>
             </div>
 
@@ -427,12 +342,11 @@ export default function StudentDashboardPage() {
 
           <motion.div
             variants={fadeInUp}
-            className="space-y-4 rounded-2xl border border-border/80 bg-card p-4 shadow-sm sm:p-5"
+            className="space-y-5"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <Flame className="size-4 text-accent" />
-                <h2 className="text-xl font-semibold">Hot picks</h2>
+                <h2 className="text-xl font-semibold">Most programs to choose from</h2>
               </div>
               <Button asChild variant="ghost" className="text-sm">
                 <Link href="/universities">See all</Link>

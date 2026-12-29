@@ -39,7 +39,7 @@ function ScholarshipsSkeleton() {
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {Array.from({ length: 3 }).map((_, i) => (
-        <Skeleton key={i} className="h-48 rounded-2xl" />
+        <Skeleton key={i} className="h-48 rounded-xl" />
       ))}
     </div>
   );
@@ -146,12 +146,12 @@ export default function ScholarshipsPage() {
                   <Link
                     href={`/universities/${params?.id}/courses/${params?.courseId}/scholarships/${s.id}`}
                   >
-                    <Card className="group relative cursor-pointer overflow-hidden border-border/50 bg-card/80 backdrop-blur-sm transition-colors hover:border-primary/30">
+                    <Card className="group relative cursor-pointer overflow-hidden border-border bg-card transition-colors hover:border-primary/30">
                       <CardContent className="p-5">
                         {formatted && (
                           <div className="mb-3 flex items-center gap-1.5">
-                            <DollarSign className="size-4 text-emerald-500" />
-                            <span className="text-xl font-bold text-emerald-500">
+                            <DollarSign className="size-4 text-primary" />
+                            <span className="text-xl font-semibold text-primary">
                               {formatted}
                             </span>
                           </div>
@@ -180,7 +180,6 @@ export default function ScholarshipsPage() {
                           <ChevronRight className="ml-0.5 size-3.5" />
                         </div>
                       </CardContent>
-                      <div className="absolute bottom-0 left-0 h-0.5 w-full bg-linear-to-r from-emerald-500 to-teal-500 opacity-0 transition-opacity group-hover:opacity-100" />
                     </Card>
                   </Link>
                 </motion.div>

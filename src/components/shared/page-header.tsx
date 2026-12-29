@@ -20,16 +20,14 @@ export function PageHeader({
       variants={staggerContainer}
       initial="hidden"
       animate="visible"
-      className="relative mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
+      className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
     >
-      <div className="relative">
-        {/* Gradient accent bar */}
-        <div className="absolute -left-4 top-1 h-8 w-1 rounded-full bg-linear-to-b from-primary to-accent" />
+      <div className="min-w-0">
         <motion.div
           variants={fadeInUp}
-          className="mb-2 flex items-center gap-3"
+          className="flex flex-wrap items-center gap-x-3 gap-y-1"
         >
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">
+          <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-[2rem]">
             {title}
           </h1>
           {badge}
@@ -37,14 +35,17 @@ export function PageHeader({
         {subtitle ? (
           <motion.p
             variants={fadeInUp}
-            className="max-w-3xl text-sm leading-relaxed text-muted-foreground"
+            className="mt-1.5 max-w-2xl text-base text-muted-foreground"
           >
             {subtitle}
           </motion.p>
         ) : null}
       </div>
       {actions ? (
-        <motion.div variants={fadeInUp} className="flex items-center gap-2">
+        <motion.div
+          variants={fadeInUp}
+          className="flex shrink-0 flex-wrap items-center gap-2"
+        >
           {actions}
         </motion.div>
       ) : null}

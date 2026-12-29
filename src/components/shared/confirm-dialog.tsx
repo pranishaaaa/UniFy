@@ -32,7 +32,7 @@ export function ConfirmDialog({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.2 }}
-                className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm"
+                className="fixed inset-0 z-50 bg-black/50"
               />
             </DialogPrimitive.Overlay>
             <DialogPrimitive.Content asChild>
@@ -43,7 +43,7 @@ export function ConfirmDialog({
                 transition={{ duration: 0.25, ease: [0.25, 0.1, 0.25, 1] }}
                 className="fixed inset-0 z-50 flex items-center justify-center p-4"
               >
-                <div className="w-full max-w-md rounded-2xl border border-border/60 bg-card/95 p-6 shadow-2xl backdrop-blur-xl">
+                <div className="w-full max-w-md rounded-xl border bg-card p-6 shadow-xl">
                   <DialogPrimitive.Title className="text-lg font-semibold text-foreground">
                     {title}
                   </DialogPrimitive.Title>

@@ -31,9 +31,9 @@ export function ApplicationStatusTimeline({ status }: { status: string }) {
         return (
           <motion.li
             key={stage}
-            initial={{ opacity: 0, x: -12 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.35, delay: index * 0.1 }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.25, delay: index * 0.06 }}
             className="flex gap-3"
           >
             {/* Vertical connector + icon */}
@@ -47,7 +47,7 @@ export function ApplicationStatusTimeline({ status }: { status: string }) {
                       type: "spring",
                       stiffness: 300,
                       damping: 20,
-                      delay: index * 0.1,
+                      delay: index * 0.06,
                     }}
                   >
                     <CheckCircle2 className="size-5 text-success" />
@@ -55,7 +55,6 @@ export function ApplicationStatusTimeline({ status }: { status: string }) {
                 ) : active ? (
                   <div className="relative">
                     <Clock3 className="size-5 text-primary" />
-                    <span className="absolute -inset-1 animate-ping rounded-full bg-primary/20" />
                   </div>
                 ) : (
                   <CircleDot className="size-5 text-muted-foreground/40" />
@@ -79,7 +78,7 @@ export function ApplicationStatusTimeline({ status }: { status: string }) {
                   "text-sm font-medium transition-colors",
                   complete && "text-success",
                   active && "text-foreground",
-                  !complete && !active && "text-muted-foreground/50",
+                  !complete && !active && "text-muted-foreground",
                 )}
               >
                 {stage}

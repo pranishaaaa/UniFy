@@ -45,7 +45,7 @@ export default function AdminModuleDetailPage() {
     return (
       <div className="space-y-6">
         <Skeleton className="h-9 w-64" />
-        <Skeleton className="h-40 rounded-2xl" />
+        <Skeleton className="h-40 rounded-xl" />
       </div>
     );
   }
@@ -90,7 +90,7 @@ export default function AdminModuleDetailPage() {
         }
       />
 
-      <Card className="border-border/60 bg-card/80 backdrop-blur-sm">
+      <Card className="border-border bg-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-lg">
             <Layers className="size-5 text-primary" />

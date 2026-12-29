@@ -7,7 +7,6 @@ import { motion } from "motion/react";
 import { Building2, BookOpen, FileText, Star, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/shared/page-header";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -41,7 +40,7 @@ export default function AdminUniversityDetailPage() {
     return (
       <div className="space-y-6">
         <Skeleton className="h-9 w-64" />
-        <Skeleton className="h-40 rounded-2xl" />
+        <Skeleton className="h-40 rounded-xl" />
         <Skeleton className="h-12 w-80" />
       </div>
     );
@@ -70,7 +69,7 @@ export default function AdminUniversityDetailPage() {
         className="grid gap-6 md:grid-cols-2"
       >
         <motion.div variants={fadeInUp}>
-          <Card className="border-border/60 bg-card/80 backdrop-blur-sm">
+          <Card className="border-border bg-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-lg">
                 <Building2 className="size-5 text-primary" />
@@ -92,7 +91,7 @@ export default function AdminUniversityDetailPage() {
         </motion.div>
 
         <motion.div variants={fadeInUp}>
-          <Card className="border-border/60 bg-card/80 backdrop-blur-sm">
+          <Card className="border-border bg-card">
             <CardHeader>
               <CardTitle className="text-lg">Quick Links</CardTitle>
             </CardHeader>

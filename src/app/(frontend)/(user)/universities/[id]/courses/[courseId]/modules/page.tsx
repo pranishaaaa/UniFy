@@ -9,7 +9,6 @@ import {
   ArrowLeft,
   Layers,
   ChevronRight,
-  GraduationCap,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -43,7 +42,7 @@ function ModulesSkeleton() {
           <Skeleton className="h-5 w-32" />
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 2 }).map((_, j) => (
-              <Skeleton key={j} className="h-32 rounded-2xl" />
+              <Skeleton key={j} className="h-32 rounded-xl" />
             ))}
           </div>
         </div>
@@ -51,15 +50,6 @@ function ModulesSkeleton() {
     </div>
   );
 }
-
-const semesterColors = [
-  "from-blue-500 to-cyan-500",
-  "from-violet-500 to-purple-500",
-  "from-emerald-500 to-teal-500",
-  "from-amber-500 to-orange-500",
-  "from-rose-500 to-pink-500",
-  "from-indigo-500 to-blue-500",
-];
 
 export default function CourseModulesPage() {
   const params = useParams<{ id: string; courseId: string }>();
@@ -73,7 +63,7 @@ export default function CourseModulesPage() {
     let cancelled = false;
     (async () => {
       try {
-        const data = await apiFetch(`/api/modules?courseId=${params.courseId}`);
+        const data = await apiFetch<Module[]>(`/api/modules?courseId=${params.courseId}`);
         if (!cancelled) setModules(data);
       } catch {
         if (!cancelled) setError(true);
@@ -146,20 +136,18 @@ export default function CourseModulesPage() {
         >
           {sortedSemesters.map((semNum) => {
             const semModules = semesters[semNum];
-            const colorIdx = (semNum - 1) % semesterColors.length;
-            const gradient = semesterColors[colorIdx];
             const semCredits = semModules.reduce((s, m) => s + m.credits, 0);
 
             return (
               <motion.div key={semNum} variants={fadeInUp}>
                 <div className="mb-4 flex items-center gap-3">
                   <div
-                    className={`flex size-9 items-center justify-center rounded-xl bg-linear-to-br ${gradient} text-sm font-bold text-white`}
+                    className="flex size-9 items-center justify-center rounded-lg bg-primary/10 text-sm font-semibold tabular-nums text-primary"
                   >
                     {semNum}
                   </div>
                   <div>
-                    <h2 className="font-sora text-lg font-semibold">
+                    <h2 className="text-lg font-semibold">
                       Semester {semNum}
                     </h2>
                     <p className="text-xs text-muted-foreground">
@@ -182,10 +170,10 @@ export default function CourseModulesPage() {
                         <Link
                           href={`/universities/${params?.id}/courses/${params?.courseId}/modules/${mod.id}`}
                         >
-                          <Card className="group relative cursor-pointer overflow-hidden border-border/50 bg-card/80 backdrop-blur-sm transition-colors hover:border-primary/30">
+                          <Card className="group relative cursor-pointer overflow-hidden border-border bg-card transition-colors hover:border-primary/30">
                             <CardContent className="p-5">
                               <div className="mb-3 flex items-center justify-between">
-                                <span className="rounded-md bg-muted px-2 py-0.5 text-xs font-mono text-muted-foreground">
+                                <span className="rounded-md bg-muted px-2 py-0.5 text-xs tabular-nums text-muted-foreground">
                                   {mod.code}
                                 </span>
                                 <Badge variant="outline" className="text-xs">
@@ -205,9 +193,6 @@ export default function CourseModulesPage() {
                                 <ChevronRight className="ml-0.5 size-3.5" />
                               </div>
                             </CardContent>
-                            <div
-                              className={`absolute bottom-0 left-0 h-0.5 w-full bg-linear-to-r ${gradient} opacity-0 transition-opacity group-hover:opacity-100`}
-                            />
                           </Card>
                         </Link>
                       </motion.div>

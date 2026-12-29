@@ -88,10 +88,10 @@ export default function AdminOverviewPage() {
         <Skeleton className="h-5 w-80" />
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-32 rounded-2xl" />
+            <Skeleton key={i} className="h-32 rounded-xl" />
           ))}
         </div>
-        <Skeleton className="h-96 rounded-2xl" />
+        <Skeleton className="h-96 rounded-xl" />
       </div>
     );
   }
@@ -112,7 +112,7 @@ export default function AdminOverviewPage() {
       />
 
       {error && (
-        <div className="rounded-lg border border-amber-200/60 bg-amber-50/50 px-3 py-2 text-sm text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400">
+        <div className="rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-sm text-foreground">
           {error}
         </div>
       )}

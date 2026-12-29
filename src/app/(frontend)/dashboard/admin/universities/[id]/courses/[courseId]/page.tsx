@@ -53,7 +53,7 @@ export default function AdminCourseDetailPage() {
     return (
       <div className="space-y-6">
         <Skeleton className="h-9 w-64" />
-        <Skeleton className="h-40 rounded-2xl" />
+        <Skeleton className="h-40 rounded-xl" />
         <Skeleton className="h-12 w-80" />
       </div>
     );
@@ -100,7 +100,7 @@ export default function AdminCourseDetailPage() {
         className="grid gap-6 md:grid-cols-2"
       >
         <motion.div variants={fadeInUp}>
-          <Card className="border-border/60 bg-card/80 backdrop-blur-sm">
+          <Card className="border-border bg-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-lg">
                 <BookOpen className="size-5 text-primary" />
@@ -140,7 +140,7 @@ export default function AdminCourseDetailPage() {
         </motion.div>
 
         <motion.div variants={fadeInUp}>
-          <Card className="border-border/60 bg-card/80 backdrop-blur-sm">
+          <Card className="border-border bg-card">
             <CardHeader>
               <CardTitle className="text-lg">Quick Links</CardTitle>
             </CardHeader>

@@ -59,7 +59,7 @@ export default function UniversityApplicationsPage() {
       ) : (
         <DataTable
           loading={loading}
-          data={applications as Record<string, unknown>[]}
+          data={applications as unknown as Record<string, unknown>[]}
           columns={[
             {
               key: "applicantFullName",

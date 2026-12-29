@@ -224,25 +224,22 @@ export function UserNotificationsMenu() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button
-          variant="outline"
+          variant="ghost"
           size="icon"
           aria-label="Notifications"
-          className="relative border-border/60"
+          className="relative"
         >
           <span className="relative inline-flex">
             <Bell className="size-4" />
             {unreadCount > 0 ? (
-              <span className="absolute -right-2 -top-2 inline-flex min-h-4 min-w-4 animate-pulse-soft items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-semibold text-white shadow-sm shadow-rose-600/40">
+              <span className="absolute -right-2 -top-2 inline-flex min-h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-semibold text-accent-foreground">
                 {unreadCount > 9 ? "9+" : unreadCount}
               </span>
             ) : null}
           </span>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="end"
-        className="w-80 border-border/60 bg-card/95 backdrop-blur-xl"
-      >
+      <DropdownMenuContent align="end" className="w-80">
         <DropdownMenuLabel className="flex items-center justify-between">
           <span className="font-semibold">Notifications</span>
           <span className="inline-flex items-center gap-2 text-xs text-muted-foreground">

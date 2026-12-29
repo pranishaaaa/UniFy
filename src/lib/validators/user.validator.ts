@@ -49,7 +49,8 @@ const registerUserSchema = z
     dateOfBirth: z.date().optional(),
 
     // For University users
-    universityName: z.string().optional(),
+    universityName: z.string().trim().max(200).optional(),
+    universityLocation: z.string().trim().max(200).optional(),
     universityDescription: z.string().optional(),
   })
   .refine((data) => data.password === data.confirmPassword, {

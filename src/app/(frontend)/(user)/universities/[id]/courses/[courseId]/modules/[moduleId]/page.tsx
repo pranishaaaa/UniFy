@@ -39,10 +39,10 @@ function ModuleDetailSkeleton() {
       <Skeleton className="mb-8 h-4 w-1/2" />
       <div className="grid gap-4 sm:grid-cols-3">
         {Array.from({ length: 3 }).map((_, i) => (
-          <Skeleton key={i} className="h-24 rounded-2xl" />
+          <Skeleton key={i} className="h-24 rounded-xl" />
         ))}
       </div>
-      <Skeleton className="mt-6 h-40 rounded-2xl" />
+      <Skeleton className="mt-6 h-40 rounded-xl" />
     </div>
   );
 }
@@ -63,7 +63,7 @@ export default function ModuleDetailPage() {
     let cancelled = false;
     (async () => {
       try {
-        const data = await apiFetch(`/api/modules/${params.moduleId}`);
+        const data = await apiFetch<Module>(`/api/modules/${params.moduleId}`);
         if (!cancelled) setMod(data);
       } catch {
         if (!cancelled) setError(true);
@@ -99,22 +99,22 @@ export default function ModuleDetailPage() {
       icon: Layers,
       label: "Credits",
       value: mod.credits.toString(),
-      color: "text-blue-500",
-      bg: "bg-blue-500/10",
+      color: "text-primary",
+      bg: "bg-primary/10",
     },
     {
       icon: Calendar,
       label: "Semester",
       value: `Semester ${mod.semester}`,
-      color: "text-violet-500",
-      bg: "bg-violet-500/10",
+      color: "text-primary",
+      bg: "bg-primary/10",
     },
     {
       icon: Hash,
       label: "Code",
       value: mod.code,
-      color: "text-emerald-500",
-      bg: "bg-emerald-500/10",
+      color: "text-primary",
+      bg: "bg-primary/10",
     },
   ];
 
@@ -141,11 +141,11 @@ export default function ModuleDetailPage() {
       >
         {/* Title */}
         <motion.div variants={fadeInUp}>
-          <Badge variant="outline" className="mb-3 gap-1 font-mono text-xs">
+          <Badge variant="outline" className="mb-3 gap-1 tabular-nums text-xs">
             <Code2 className="size-3" />
             {mod.code}
           </Badge>
-          <h1 className="font-sora text-3xl font-bold tracking-tight">
+          <h1 className="text-3xl font-semibold tracking-tight">
             {mod.title}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -160,16 +160,16 @@ export default function ModuleDetailPage() {
         >
           {infoCards.map((card) => (
             <motion.div key={card.label} variants={fadeInUp}>
-              <Card className="border-border/50 bg-card/80 backdrop-blur-sm">
+              <Card className="border-border bg-card">
                 <CardContent className="flex items-center gap-4 p-5">
                   <div className={`rounded-xl p-2.5 ${card.bg} ${card.color}`}>
                     <card.icon className="size-5" />
                   </div>
                   <div>
-                    <p className="text-xs font-medium text-muted-foreground uppercase">
+                    <p className="text-xs font-medium text-muted-foreground">
                       {card.label}
                     </p>
-                    <p className="text-lg font-bold tracking-tight">
+                    <p className="text-lg font-semibold tracking-tight">
                       {card.value}
                     </p>
                   </div>
@@ -181,13 +181,13 @@ export default function ModuleDetailPage() {
 
         {/* Description */}
         <motion.div variants={fadeInUp}>
-          <Card className="border-border/50 bg-card/80 backdrop-blur-sm">
+          <Card className="border-border bg-card">
             <CardContent className="p-6">
               <div className="mb-4 flex items-center gap-3">
                 <div className="rounded-xl bg-primary/10 p-2.5 text-primary">
                   <BookOpen className="size-5" />
                 </div>
-                <h2 className="font-sora text-lg font-semibold">Description</h2>
+                <h2 className="text-lg font-semibold">Description</h2>
               </div>
               <Separator className="mb-4" />
               <p className="leading-relaxed text-muted-foreground">

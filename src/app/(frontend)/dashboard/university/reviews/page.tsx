@@ -48,7 +48,7 @@ export default function UniversityReviewsPage() {
         <Skeleton className="h-9 w-56" />
         <div className="space-y-3">
           {Array.from({ length: 3 }).map((_, i) => (
-            <Skeleton key={i} className="h-28 rounded-2xl" />
+            <Skeleton key={i} className="h-28 rounded-xl" />
           ))}
         </div>
       </div>
@@ -88,13 +88,13 @@ export default function UniversityReviewsPage() {
         >
           {reviews.map((review) => (
             <motion.div key={review.id} variants={fadeInUp}>
-              <Card className="border-border/60 bg-card/80 backdrop-blur-sm">
+              <Card className="border-border bg-card">
                 <CardContent className="flex flex-col gap-2 p-5">
                   <div className="flex items-center justify-between">
                     <span className="font-semibold">
                       {review.student?.username ?? "Anonymous"}
                     </span>
-                    <div className="flex items-center gap-1 text-amber-500">
+                    <div className="flex items-center gap-1 text-star">
                       {Array.from({ length: 5 }).map((_, i) => (
                         <Star
                           key={i}

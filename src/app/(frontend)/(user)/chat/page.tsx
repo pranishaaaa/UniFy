@@ -125,27 +125,25 @@ export default function UserChatListPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
       <motion.section
-        className="relative overflow-hidden rounded-3xl border border-border/70 bg-linear-to-br from-primary/10 via-background to-accent/10 p-6 sm:p-8"
+        className="relative"
         initial={{ opacity: 0, y: -12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45 }}
       >
-        <div className="pointer-events-none absolute -right-16 -top-12 h-48 w-48 rounded-full bg-primary/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-14 left-1/4 h-44 w-44 rounded-full bg-accent/20 blur-3xl" />
 
         <div className="relative space-y-4">
           <PageHeader
-            title="Chats"
+            title="Messages"
             subtitle="Your recent conversations with universities, updated live."
             badge={
               <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs text-muted-foreground">
                 <span
                   className={`inline-block size-1.5 rounded-full ${
                     streamState === "live"
-                      ? "bg-emerald-500"
+                      ? "bg-success"
                       : streamState === "reconnecting"
-                        ? "bg-amber-500"
-                        : "bg-sky-500"
+                        ? "bg-warning"
+                        : "bg-info"
                   }`}
                 />
                 {streamState}
@@ -153,20 +151,6 @@ export default function UserChatListPage() {
             }
           />
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="rounded-2xl border border-border/70 bg-card/80 p-4 backdrop-blur">
-              <p className="text-xs text-muted-foreground">Conversations</p>
-              <p className="mt-1 text-2xl font-semibold tracking-tight">
-                {chats.length}
-              </p>
-            </div>
-            <div className="rounded-2xl border border-border/70 bg-card/80 p-4 backdrop-blur">
-              <p className="text-xs text-muted-foreground">Live stream</p>
-              <p className="mt-1 text-2xl font-semibold tracking-tight capitalize">
-                {streamState}
-              </p>
-            </div>
-          </div>
         </div>
       </motion.section>
 
@@ -178,7 +162,7 @@ export default function UserChatListPage() {
           {Array.from({ length: 3 }).map((_, idx) => (
             <motion.div
               key={`chat-list-skeleton-${idx}`}
-              className="h-24 rounded-2xl border border-border bg-muted/60"
+              className="h-24 rounded-xl border border-border bg-muted/60"
               animate={{ opacity: [0.45, 0.8, 0.45] }}
               transition={{ duration: 1.8, repeat: Infinity, delay: idx * 0.1 }}
             />
@@ -187,7 +171,7 @@ export default function UserChatListPage() {
       ) : null}
 
       {!loading && chats.length === 0 ? (
-        <Card className="rounded-2xl border border-border/80">
+        <Card className="rounded-xl border border-border">
           <CardContent className="py-10 text-center text-sm text-muted-foreground">
             <div className="mx-auto mb-3 grid size-12 place-items-center rounded-full bg-primary/10 text-primary">
               <MessageSquareText className="size-6" />
@@ -207,7 +191,7 @@ export default function UserChatListPage() {
             transition={{ duration: 0.3, delay: idx * 0.03 }}
           >
             <Link href={`/chat/${chat.id}`}>
-              <Card className="rounded-2xl border border-border/80 transition-all hover:-translate-y-0.5 hover:bg-muted/30 hover:shadow-md">
+              <Card className="rounded-xl border border-border transition-all hover:bg-muted/30">
                 <CardContent className="flex items-center justify-between gap-4 py-4">
                   <div className="flex min-w-0 items-start gap-3">
                     <div className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">

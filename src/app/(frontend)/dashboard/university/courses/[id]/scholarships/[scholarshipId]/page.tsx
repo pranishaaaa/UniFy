@@ -41,7 +41,7 @@ export default function UniversityScholarshipEditPage() {
       <div className="space-y-6">
         <Skeleton className="h-9 w-56" />
         <Skeleton className="h-5 w-40" />
-        <Skeleton className="h-48 rounded-2xl" />
+        <Skeleton className="h-48 rounded-xl" />
       </div>
     );
   }
@@ -65,7 +65,7 @@ export default function UniversityScholarshipEditPage() {
       <PageHeader title="Scholarship Detail" subtitle={scholarship.title} />
 
       <motion.div variants={fadeInUp} initial="hidden" animate="visible">
-        <Card className="border-border/60 bg-card/80 backdrop-blur-sm">
+        <Card className="border-border bg-card">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-lg">
               <Award className="size-5 text-primary" />

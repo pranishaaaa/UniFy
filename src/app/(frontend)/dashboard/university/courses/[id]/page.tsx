@@ -52,8 +52,8 @@ export default function UniversityCourseDetailPage() {
         <Skeleton className="h-9 w-64" />
         <Skeleton className="h-5 w-48" />
         <div className="grid gap-6 md:grid-cols-2">
-          <Skeleton className="h-48 rounded-2xl" />
-          <Skeleton className="h-48 rounded-2xl" />
+          <Skeleton className="h-48 rounded-xl" />
+          <Skeleton className="h-48 rounded-xl" />
         </div>
       </div>
     );
@@ -93,7 +93,7 @@ export default function UniversityCourseDetailPage() {
         className="grid gap-6 md:grid-cols-2"
       >
         <motion.div variants={fadeInUp}>
-          <Card className="border-border/60 bg-card/80 backdrop-blur-sm">
+          <Card className="border-border bg-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-lg">
                 <BookOpen className="size-5 text-primary" />
@@ -132,7 +132,7 @@ export default function UniversityCourseDetailPage() {
         </motion.div>
 
         <motion.div variants={fadeInUp}>
-          <Card className="border-border/60 bg-card/80 backdrop-blur-sm">
+          <Card className="border-border bg-card">
             <CardHeader>
               <CardTitle className="text-lg">Quick Links</CardTitle>
             </CardHeader>

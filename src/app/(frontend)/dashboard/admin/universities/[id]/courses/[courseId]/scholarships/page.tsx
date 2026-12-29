@@ -40,7 +40,7 @@ export default function AdminCourseScholarshipsPage() {
       <div className="space-y-6">
         <Skeleton className="h-9 w-56" />
         <Skeleton className="h-5 w-72" />
-        <Skeleton className="h-96 rounded-2xl" />
+        <Skeleton className="h-96 rounded-xl" />
       </div>
     );
   }

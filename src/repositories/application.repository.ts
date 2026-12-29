@@ -146,7 +146,7 @@ async function create(data: CreateApplicationInput): Promise<Application> {
         ...data,
         applyType: data.applyType ?? "Normal",
         applicantDocuments: data.applicantDocuments ?? [],
-        status: data.status ?? "Pending",
+        status: "Pending",
       },
     });
     return application;

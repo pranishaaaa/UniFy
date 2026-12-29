@@ -91,10 +91,10 @@ export default function UniversityDashboardHomePage() {
         <Skeleton className="h-5 w-96" />
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-28 rounded-2xl" />
+            <Skeleton key={i} className="h-28 rounded-xl" />
           ))}
         </div>
-        <Skeleton className="h-64 rounded-2xl" />
+        <Skeleton className="h-64 rounded-xl" />
       </div>
     );
   }
@@ -113,7 +113,7 @@ export default function UniversityDashboardHomePage() {
       />
 
       {error && (
-        <div className="rounded-lg border border-amber-200/60 bg-amber-50/50 px-3 py-2 text-sm text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400">
+        <div className="rounded-lg border border-warning/30 bg-warning/10 px-3 py-2 text-sm text-foreground">
           {error}
         </div>
       )}
@@ -147,7 +147,7 @@ export default function UniversityDashboardHomePage() {
       </motion.div>
 
       <motion.div variants={fadeInUp} initial="hidden" animate="visible">
-        <Card className="border-border/60 bg-card/80 backdrop-blur-sm">
+        <Card className="border-border bg-card">
           <CardHeader className="flex-row items-center justify-between">
             <CardTitle className="text-lg">Recent Applications</CardTitle>
             <Link
@@ -187,7 +187,7 @@ export default function UniversityDashboardHomePage() {
       </motion.div>
 
       <motion.div variants={fadeInUp} initial="hidden" animate="visible">
-        <Card className="border-border/60 bg-linear-to-br from-primary/5 to-transparent">
+        <Card className="border-border bg-card">
           <CardHeader className="flex-row items-center justify-between">
             <CardTitle className="text-lg">Student Messages</CardTitle>
             <Link
@@ -200,7 +200,7 @@ export default function UniversityDashboardHomePage() {
           <CardContent>
             <Link
               href="/chat"
-              className="inline-flex items-center gap-2 rounded-lg border border-border/60 bg-background/80 px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+              className="inline-flex items-center gap-2 rounded-lg border border-border bg-background/80 px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-muted"
             >
               <MessageCircle className="size-4 text-primary" />
               Reply to student conversations

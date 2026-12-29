@@ -80,8 +80,8 @@ export default function ProfilePage() {
         <Skeleton className="mb-2 h-9 w-48" />
         <Skeleton className="mb-8 h-5 w-80" />
         <div className="grid gap-6 lg:grid-cols-3">
-          <Skeleton className="h-64 rounded-2xl" />
-          <Skeleton className="h-64 rounded-2xl lg:col-span-2" />
+          <Skeleton className="h-64 rounded-xl" />
+          <Skeleton className="h-64 rounded-xl lg:col-span-2" />
         </div>
       </div>
     );
@@ -126,7 +126,11 @@ export default function ProfilePage() {
         <StatCard
           icon={Calendar}
           label="Member Since"
-          value={user?.createdAt ? new Date(user.createdAt).getFullYear() : "—"}
+          value={
+            user?.createdAt
+              ? String(new Date(user.createdAt).getFullYear())
+              : "—"
+          }
         />
       </motion.div>
 
@@ -138,9 +142,9 @@ export default function ProfilePage() {
       >
         {/* Profile card */}
         <motion.div variants={fadeInUp}>
-          <Card className="border-border/60 bg-card/80 backdrop-blur-sm">
+          <Card className="border-border bg-card">
             <CardContent className="flex flex-col items-center pt-8 pb-6 text-center">
-              <div className="flex size-20 items-center justify-center rounded-full bg-linear-to-br from-primary to-accent text-2xl font-bold text-primary-foreground shadow-lg">
+              <div className="flex size-20 items-center justify-center rounded-full bg-primary text-2xl font-semibold text-primary-foreground">
                 {initials}
               </div>
               <p className="mt-4 text-lg font-semibold">{name || "—"}</p>
@@ -161,7 +165,7 @@ export default function ProfilePage() {
 
         {/* Edit form */}
         <motion.div variants={fadeInUp} className="lg:col-span-2">
-          <Card className="border-border/60 bg-card/80 backdrop-blur-sm">
+          <Card className="border-border bg-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-lg">
                 <User className="size-5 text-primary" />
@@ -180,7 +184,7 @@ export default function ProfilePage() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="Your username"
-                    className="bg-card/60 border-border/60"
+                    className="bg-card border-border"
                   />
                 </div>
                 <div className="space-y-2">
@@ -194,7 +198,7 @@ export default function ProfilePage() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="Your email"
-                    className="bg-card/60 border-border/60"
+                    className="bg-card border-border"
                   />
                 </div>
                 <div className="space-y-2 sm:col-span-2">
@@ -208,7 +212,7 @@ export default function ProfilePage() {
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+1 234 567 890"
-                    className="bg-card/60 border-border/60"
+                    className="bg-card border-border"
                   />
                 </div>
               </div>

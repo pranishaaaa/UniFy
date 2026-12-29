@@ -18,7 +18,6 @@ import type { ReadUniversityDto } from "@/lib/validators/university.validator";
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -157,12 +156,6 @@ function CompareUniversitiesContent() {
     return { mostPrograms, lowestMin, mostDegreeTypes };
   }, [comparedUniversities]);
 
-  const totalComparedPrograms = useMemo(
-    () =>
-      comparedUniversities.reduce((sum, item) => sum + item.totalCourses, 0),
-    [comparedUniversities],
-  );
-
   const comparisonRows: {
     label: string;
     icon: React.ElementType;
@@ -209,53 +202,31 @@ function CompareUniversitiesContent() {
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
       <motion.section
-        className="relative overflow-hidden rounded-3xl border border-border/70 bg-linear-to-br from-primary/10 via-background to-accent/10 p-6 sm:p-8"
+        className="relative"
         initial={{ opacity: 0, y: -12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45 }}
       >
-        <div className="pointer-events-none absolute -right-14 -top-14 h-52 w-52 rounded-full bg-primary/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-12 left-1/4 h-48 w-48 rounded-full bg-accent/20 blur-3xl" />
 
         <div className="relative space-y-4">
           <PageHeader
-            title="Compare Universities"
+            title="Compare universities"
             subtitle="Review academic options, tuition ranges, and program breadth side-by-side."
             actions={
               <div className="flex items-center gap-2">
                 <Button asChild variant="outline">
                   <Link href="/favorites">
                     <ArrowLeft className="size-4" />
-                    Back to Favorites
+                    Back to saved
                   </Link>
                 </Button>
                 <Button asChild variant="outline">
-                  <Link href="/universities">Discover More</Link>
+                  <Link href="/universities">Add more</Link>
                 </Button>
               </div>
             }
           />
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rounded-2xl border border-border/70 bg-card/80 p-4 backdrop-blur">
-              <p className="text-xs text-muted-foreground">Selected</p>
-              <p className="mt-1 text-2xl font-semibold tracking-tight">
-                {selectedIds.length}
-              </p>
-            </div>
-            <div className="rounded-2xl border border-border/70 bg-card/80 p-4 backdrop-blur">
-              <p className="text-xs text-muted-foreground">Matched</p>
-              <p className="mt-1 text-2xl font-semibold tracking-tight">
-                {comparedUniversities.length}
-              </p>
-            </div>
-            <div className="rounded-2xl border border-border/70 bg-card/80 p-4 backdrop-blur">
-              <p className="text-xs text-muted-foreground">Programs in View</p>
-              <p className="mt-1 text-2xl font-semibold tracking-tight">
-                {totalComparedPrograms}
-              </p>
-            </div>
-          </div>
         </div>
       </motion.section>
 
@@ -266,7 +237,7 @@ function CompareUniversitiesContent() {
       ) : null}
 
       {isLoading ? (
-        <div className="space-y-4 rounded-2xl border border-border/60 bg-card p-4">
+        <div className="space-y-4 rounded-xl border border-border bg-card p-4">
           <Skeleton className="h-6 w-48" />
           {Array.from({ length: 5 }).map((_, i) => (
             <div key={`cmp-skel-${i}`} className="flex gap-4">
@@ -322,16 +293,16 @@ function CompareUniversitiesContent() {
           {/* Comparison table */}
           <motion.div
             variants={fadeInUp}
-            className="overflow-hidden rounded-2xl border border-border/80 bg-card shadow-sm"
+            className="overflow-hidden rounded-xl border border-border bg-card"
           >
-            <Table>
+            <Table className="min-w-160 table-fixed">
               <TableHeader>
-                <TableRow className="border-border/60">
-                  <TableHead className="w-36 bg-muted/40 px-4 py-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <TableRow className="border-border">
+                  <TableHead className="w-36 bg-muted/40 px-4 py-3 text-xs font-semibold text-muted-foreground">
                     Attribute
                   </TableHead>
                   {comparedUniversities.map((uni) => (
-                    <TableHead key={uni.id} className="px-4 py-3 text-center">
+                    <TableHead key={uni.id} className="px-4 py-3 whitespace-normal">
                       <Link
                         href={`/universities/${uni.id}`}
                         className="text-sm font-semibold text-foreground hover:text-primary transition-colors"
@@ -346,7 +317,7 @@ function CompareUniversitiesContent() {
                 {comparisonRows.map((row) => {
                   const Icon = row.icon;
                   return (
-                    <TableRow key={row.label} className="border-border/40">
+                    <TableRow key={row.label} className="border-border">
                       <TableCell className="bg-muted/20 px-4 py-3">
                         <span className="inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
                           <Icon className="size-4 shrink-0" />
@@ -358,7 +329,7 @@ function CompareUniversitiesContent() {
                         return (
                           <TableCell
                             key={uni.id}
-                            className={`px-4 py-3 text-center text-sm ${isBest ? "bg-primary/5" : ""}`}
+                            className={`px-4 py-3 whitespace-normal text-sm ${isBest ? "bg-primary/5" : ""}`}
                           >
                             <span
                               className={`inline-flex items-center gap-1.5 font-medium ${isBest ? "text-primary" : "text-foreground"}`}
@@ -376,14 +347,14 @@ function CompareUniversitiesContent() {
                 })}
 
                 {/* Description row */}
-                <TableRow className="border-border/40">
+                <TableRow className="border-border">
                   <TableCell className="bg-muted/20 px-4 py-3 align-top">
                     <span className="text-sm font-medium text-muted-foreground">
                       Description
                     </span>
                   </TableCell>
                   {comparedUniversities.map((uni) => (
-                    <TableCell key={uni.id} className="px-4 py-3 text-center">
+                    <TableCell key={uni.id} className="px-4 py-3">
                       <p className="line-clamp-3 text-sm text-muted-foreground whitespace-normal">
                         {uni.description}
                       </p>
@@ -392,37 +363,6 @@ function CompareUniversitiesContent() {
                 </TableRow>
               </TableBody>
             </Table>
-          </motion.div>
-
-          {/* Degree type badges */}
-          <motion.div
-            variants={fadeInUp}
-            className="space-y-4 rounded-2xl border border-border/80 bg-card p-4 shadow-sm sm:p-5"
-          >
-            <h3 className="text-lg font-semibold">Degree Types Offered</h3>
-            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {comparedUniversities.map((uni) => (
-                <div
-                  key={uni.id}
-                  className="space-y-2 rounded-xl border border-border/60 bg-muted/20 p-4"
-                >
-                  <p className="text-sm font-semibold">{uni.name}</p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {uni.degreeTypes.length > 0 ? (
-                      uni.degreeTypes.map((dt) => (
-                        <Badge key={dt} variant="secondary">
-                          {dt}
-                        </Badge>
-                      ))
-                    ) : (
-                      <span className="text-xs text-muted-foreground">
-                        No degree information
-                      </span>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
           </motion.div>
 
           {/* Action row */}

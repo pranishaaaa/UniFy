@@ -53,7 +53,7 @@ export default function MyApplicationsPage() {
       <div className="mx-auto max-w-7xl px-6 py-8">
         <Skeleton className="mb-2 h-9 w-56" />
         <Skeleton className="mb-8 h-5 w-80" />
-        <Skeleton className="h-96 rounded-2xl" />
+        <Skeleton className="h-96 rounded-xl" />
       </div>
     );
   }
@@ -71,7 +71,7 @@ export default function MyApplicationsPage() {
       />
 
       {error ? (
-        <div className="rounded-2xl border border-error/30 bg-error/5 p-6 text-center text-sm text-error">
+        <div className="rounded-xl border border-error/30 bg-error/5 p-6 text-center text-sm text-error">
           {error}
         </div>
       ) : applications.length === 0 ? (

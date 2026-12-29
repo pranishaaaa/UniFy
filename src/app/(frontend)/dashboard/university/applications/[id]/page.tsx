@@ -81,8 +81,8 @@ export default function UniversityApplicationDetailPage() {
         <Skeleton className="h-9 w-64" />
         <Skeleton className="h-5 w-48" />
         <div className="grid gap-6 md:grid-cols-2">
-          <Skeleton className="h-56 rounded-2xl" />
-          <Skeleton className="h-56 rounded-2xl" />
+          <Skeleton className="h-56 rounded-xl" />
+          <Skeleton className="h-56 rounded-xl" />
         </div>
       </div>
     );
@@ -122,7 +122,7 @@ export default function UniversityApplicationDetailPage() {
         className="grid gap-6 md:grid-cols-2"
       >
         <motion.div variants={fadeInUp}>
-          <Card className="border-border/60 bg-card/80 backdrop-blur-sm">
+          <Card className="border-border bg-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-lg">
                 <User className="size-5 text-primary" />
@@ -183,7 +183,7 @@ export default function UniversityApplicationDetailPage() {
         </motion.div>
 
         <motion.div variants={fadeInUp}>
-          <Card className="border-border/60 bg-card/80 backdrop-blur-sm">
+          <Card className="border-border bg-card">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-lg">
                 <FileText className="size-5 text-primary" />
@@ -218,7 +218,7 @@ export default function UniversityApplicationDetailPage() {
         <motion.div variants={fadeInUp} initial="hidden" animate="visible">
           <div className="flex gap-2">
             <Button
-              className="bg-emerald-600 text-white hover:bg-emerald-700"
+              className="bg-primary text-primary-foreground hover:bg-primary/90"
               disabled={updating}
               onClick={() => updateStatus("Accepted")}
             >

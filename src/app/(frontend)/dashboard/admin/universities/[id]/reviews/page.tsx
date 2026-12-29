@@ -41,7 +41,7 @@ export default function AdminUniversityReviewsPage() {
         <Skeleton className="h-5 w-72" />
         <div className="space-y-4">
           {Array.from({ length: 3 }).map((_, i) => (
-            <Skeleton key={i} className="h-32 rounded-2xl" />
+            <Skeleton key={i} className="h-32 rounded-xl" />
           ))}
         </div>
       </div>
@@ -87,7 +87,7 @@ export default function AdminUniversityReviewsPage() {
         >
           {reviews.map((review) => (
             <motion.div key={review.id} variants={fadeInUp}>
-              <Card className="border-border/60 bg-card/80 backdrop-blur-sm">
+              <Card className="border-border bg-card">
                 <CardHeader className="pb-2">
                   <CardTitle className="flex items-center justify-between text-sm">
                     <span className="flex items-center gap-1.5 text-muted-foreground">
@@ -97,7 +97,7 @@ export default function AdminUniversityReviewsPage() {
                       {Array.from({ length: 5 }).map((_, i) => (
                         <Star
                           key={i}
-                          className={`size-3.5 ${i < review.rating ? "fill-amber-400 text-amber-400" : "text-muted-foreground/30"}`}
+                          className={`size-3.5 ${i < review.rating ? "fill-star text-star" : "text-muted-foreground/30"}`}
                         />
                       ))}
                     </span>

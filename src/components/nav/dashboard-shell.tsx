@@ -1,12 +1,12 @@
 "use client";
 
-import Image from "next/image";
 import { ReactNode, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { LucideIcon, Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { cn } from "@/lib/utils";
+import { Logo } from "@/components/shared/logo";
 import { NavProfileMenu } from "@/components/nav/nav-profile-menu";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -55,21 +55,23 @@ function SideLinks({
     <nav className="space-y-1">
       {links.map((link) => {
         const active =
-          pathname === link.href || pathname.startsWith(`${link.href}/`);
+          pathname === link.href ||
+          // The overview is the parent of every other route, so match it exactly.
+          (link !== links[0] && pathname.startsWith(`${link.href}/`));
         const Icon = link.icon;
 
         return (
-          <motion.div key={link.href} whileHover={{ x: collapsed ? 0 : 2 }}>
+          <div key={link.href}>
             <Link
               href={link.href}
               onClick={closeOnNavigate}
               title={collapsed ? link.label : undefined}
               className={cn(
-                "flex items-center gap-3 rounded-xl text-sm font-medium transition-colors",
+                "flex items-center gap-3 rounded-lg text-sm font-medium transition-colors",
                 collapsed ? "justify-center px-2 py-2.5" : "px-3 py-2.5",
                 active
-                  ? "bg-primary/15 text-primary shadow-sm"
-                  : "text-muted-foreground hover:bg-muted/70 hover:text-foreground",
+                  ? "bg-primary/10 text-primary"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground",
               )}
             >
               <Icon className="size-4 shrink-0" />
@@ -88,7 +90,7 @@ function SideLinks({
                 ) : null}
               </AnimatePresence>
             </Link>
-          </motion.div>
+          </div>
         );
       })}
     </nav>
@@ -108,36 +110,23 @@ export function DashboardShell({
 
   return (
     <div className="min-h-screen bg-background">
-      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-        <div className="absolute -left-24 top-16 h-72 w-72 rounded-full bg-primary/15 blur-3xl" />
-        <div className="absolute -right-20 bottom-10 h-80 w-80 rounded-full bg-accent/15 blur-3xl" />
-      </div>
-
-      <div className="mx-auto flex w-full max-w-[1600px]">
+      <div className="flex w-full">
         {/* Collapsible sidebar */}
         <motion.aside
-          animate={{ width: collapsed ? 72 : 288 }}
+          animate={{ width: collapsed ? 72 : 256 }}
           transition={{ duration: 0.3, ease: [0.25, 0.1, 0.25, 1] }}
-          className="sticky top-0 hidden h-screen shrink-0 border-r border-border/70 bg-card/65 p-4 backdrop-blur-xl lg:block"
+          className="sticky top-0 hidden h-screen shrink-0 border-r bg-sidebar p-4 lg:block"
         >
           <div className="flex h-full flex-col">
             {/* Logo */}
             <Link
               href={rootHref}
               className={cn(
-                "mb-4 flex items-center gap-3 rounded-2xl border border-border/70 bg-background/70 p-3",
-                collapsed && "justify-center p-2",
+                "mb-4 flex h-10 items-center gap-3 rounded-lg px-2",
+                collapsed && "justify-center px-0",
               )}
             >
-              <div className="size-10 shrink-0 overflow-hidden rounded-xl border border-border/50 bg-background shadow-md">
-                <Image
-                  src="/image.png"
-                  alt="UniFy logo"
-                  width={40}
-                  height={40}
-                  className="h-full w-full object-cover"
-                />
-              </div>
+              <Logo showName={false} />
               <AnimatePresence initial={false}>
                 {!collapsed ? (
                   <motion.div
@@ -148,7 +137,7 @@ export function DashboardShell({
                     transition={{ duration: 0.2 }}
                     className="overflow-hidden"
                   >
-                    <p className="whitespace-nowrap text-base font-semibold tracking-tight">
+                    <p className="whitespace-nowrap text-base font-bold leading-tight tracking-tight">
                       UniFy
                     </p>
                     <p className="whitespace-nowrap text-xs text-muted-foreground">
@@ -182,10 +171,8 @@ export function DashboardShell({
 
               <div
                 className={cn(
-                  "flex items-center rounded-2xl border border-border/70 bg-background/60",
-                  collapsed
-                    ? "justify-center p-2"
-                    : "justify-between gap-2 p-3",
+                  "flex items-center",
+                  collapsed ? "justify-center" : "justify-between gap-2 px-2",
                 )}
               >
                 <AnimatePresence initial={false}>
@@ -213,14 +200,11 @@ export function DashboardShell({
           </div>
         </motion.aside>
 
-        <div className="flex min-h-screen flex-1 flex-col">
-          <header className="sticky top-0 z-40 border-b border-border/70 bg-background/75 backdrop-blur-xl lg:hidden">
+        <div className="flex min-h-screen min-w-0 flex-1 flex-col">
+          <header className="sticky top-0 z-40 border-b bg-background lg:hidden">
             <div className="flex h-16 items-center justify-between px-4 sm:px-6">
-              <Link
-                href={rootHref}
-                className="text-lg font-semibold tracking-tight"
-              >
-                UniFy
+              <Link href={rootHref} aria-label="UniFy home">
+                <Logo />
               </Link>
               <div className="flex items-center gap-2">
                 <ThemeToggle />
@@ -247,7 +231,7 @@ export function DashboardShell({
             </div>
           </header>
 
-          <div className="flex items-center justify-end gap-2 px-4 pb-0 pt-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-end gap-2 px-4 pt-4 sm:px-6 lg:px-8">
             <NavProfileMenu
               name={userName}
               email={userEmail}
@@ -255,7 +239,9 @@ export function DashboardShell({
             />
           </div>
 
-          <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+          <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+            {children}
+          </main>
         </div>
       </div>
     </div>

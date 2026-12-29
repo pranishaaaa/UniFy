@@ -28,7 +28,6 @@ import {
   fadeInLeft,
   staggerContainer,
   cardHover,
-  scaleIn,
 } from "@/lib/motion";
 
 type Course = {
@@ -45,32 +44,19 @@ type Course = {
   createdAt: string;
 };
 
-const degreeColors: Record<string, string> = {
-  Bachelor: "from-blue-500 to-cyan-500",
-  Master: "from-violet-500 to-purple-500",
-  PhD: "from-amber-500 to-orange-500",
-};
-
-const degreeBadgeVariant: Record<string, "default" | "secondary" | "outline"> =
-  {
-    Bachelor: "default",
-    Master: "secondary",
-    PhD: "outline",
-  };
-
 function CourseDetailSkeleton() {
   return (
     <div className="mx-auto max-w-6xl px-6 py-8">
       <Skeleton className="mb-4 h-5 w-32" />
-      <Skeleton className="mb-2 h-48 w-full rounded-3xl" />
+      <Skeleton className="mb-2 h-48 w-full rounded-2xl" />
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
-          <Skeleton key={i} className="h-32 rounded-2xl" />
+          <Skeleton key={i} className="h-32 rounded-xl" />
         ))}
       </div>
       <div className="mt-8 grid gap-4 sm:grid-cols-3">
         {Array.from({ length: 3 }).map((_, i) => (
-          <Skeleton key={i} className="h-28 rounded-2xl" />
+          <Skeleton key={i} className="h-28 rounded-xl" />
         ))}
       </div>
     </div>
@@ -89,7 +75,7 @@ export default function CourseDetailPage() {
     let cancelled = false;
     (async () => {
       try {
-        const data = await apiFetch(`/api/courses/${params.courseId}`);
+        const data = await apiFetch<Course>(`/api/courses/${params.courseId}`);
         if (!cancelled) setCourse(data);
       } catch {
         if (!cancelled) setError(true);
@@ -112,7 +98,7 @@ export default function CourseDetailPage() {
           description="The course you're looking for doesn't exist or has been removed."
           action={
             <Button variant="outline" onClick={() => router.back()}>
-              Go Back
+              Go back
             </Button>
           }
         />
@@ -121,8 +107,6 @@ export default function CourseDetailPage() {
   }
 
   const basePath = `/universities/${params?.id}/courses/${params?.courseId}`;
-  const gradientClass =
-    degreeColors[course.degreeType] ?? "from-primary to-accent";
   const currency = course.currency ?? "USD";
 
   const formatTuition = (min?: number | null, max?: number | null) => {
@@ -142,25 +126,21 @@ export default function CourseDetailPage() {
       icon: GraduationCap,
       label: "Degree Type",
       value: course.degreeType,
-      color: "text-blue-500",
     },
     {
       icon: Clock,
       label: "Duration",
       value: `${course.durationMonths} months`,
-      color: "text-emerald-500",
     },
     {
       icon: CreditCard,
       label: "Tuition",
       value: formatTuition(course.tuitionMin, course.tuitionMax),
-      color: "text-violet-500",
     },
     {
       icon: Layers,
       label: "Total Credits",
       value: course.totalCredits.toString(),
-      color: "text-amber-500",
     },
   ];
 
@@ -168,7 +148,7 @@ export default function CourseDetailPage() {
     {
       icon: BookOpen,
       label: "Modules",
-      description: "View semester structure & module details",
+      description: "Semesters and credits",
       href: `${basePath}/modules`,
     },
     {
@@ -206,25 +186,17 @@ export default function CourseDetailPage() {
         variants={fadeInUp}
         initial="hidden"
         animate="visible"
-        className={`relative overflow-hidden rounded-3xl bg-linear-to-br ${gradientClass} p-8 text-white shadow-xl md:p-12`}
+        className="mt-2"
       >
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.15),transparent_60%)]" />
-        <div className="relative z-10">
+        <div>
           <div className="mb-3 flex items-center gap-3">
-            <Badge
-              variant={degreeBadgeVariant[course.degreeType]}
-              className="border-white/30 bg-white/20 text-white backdrop-blur-sm"
-            >
-              {course.degreeType}
-            </Badge>
-            <span className="rounded-full bg-white/15 px-3 py-0.5 text-xs font-medium backdrop-blur-sm">
-              {course.code}
-            </span>
+            <Badge>{course.degreeType}</Badge>
+            <span className="text-sm text-muted-foreground">{course.code}</span>
           </div>
-          <h1 className="font-sora text-3xl font-bold tracking-tight md:text-4xl">
+          <h1 className="text-3xl font-semibold tracking-tight md:text-4xl">
             {course.title}
           </h1>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/80">
+          <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground">
             A {course.durationMonths}-month {course.degreeType.toLowerCase()}{" "}
             program offering {course.totalCredits} credits of comprehensive
             coursework.
@@ -237,27 +209,19 @@ export default function CourseDetailPage() {
         variants={staggerContainer}
         initial="hidden"
         animate="visible"
-        className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+        className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4"
       >
         {stats.map((stat) => (
           <motion.div key={stat.label} variants={fadeInUp}>
-            <Card className="group relative overflow-hidden border-border/50 bg-card/80 backdrop-blur-sm transition-colors hover:border-primary/30">
+            <Card className="group relative overflow-hidden border-border bg-card transition-colors hover:border-primary/30">
               <CardContent className="p-5">
-                <div
-                  className={`mb-3 inline-flex rounded-xl bg-background p-2.5 ${stat.color}`}
-                >
-                  <stat.icon className="size-5" />
-                </div>
-                <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                <p className="text-sm text-muted-foreground">
                   {stat.label}
                 </p>
-                <p className="mt-1 text-lg font-bold tracking-tight text-foreground">
+                <p className="mt-1 text-lg font-semibold tracking-tight text-foreground">
                   {stat.value}
                 </p>
               </CardContent>
-              <div
-                className={`absolute bottom-0 left-0 h-0.5 w-full bg-linear-to-r ${gradientClass} opacity-0 transition-opacity group-hover:opacity-100`}
-              />
             </Card>
           </motion.div>
         ))}
@@ -271,13 +235,13 @@ export default function CourseDetailPage() {
         transition={{ delay: 0.2 }}
         className="mt-8"
       >
-        <Card className="border-border/50 bg-card/80 backdrop-blur-sm">
+        <Card className="border-border bg-card">
           <CardContent className="p-6 md:p-8">
             <div className="flex items-center gap-3">
               <div className="rounded-xl bg-primary/10 p-2.5 text-primary">
                 <FileText className="size-5" />
               </div>
-              <h2 className="font-sora text-xl font-semibold">
+              <h2 className="text-xl font-semibold">
                 Program Overview
               </h2>
             </div>
@@ -310,11 +274,11 @@ export default function CourseDetailPage() {
             >
               <Link href={item.href}>
                 <Card
-                  className={`group cursor-pointer border-border/50 transition-colors ${
+                  className={`group cursor-pointer border-border transition-colors ${
                     item.primary
                       ? "border-primary/40 bg-primary/5 hover:border-primary/60"
-                      : "bg-card/80 hover:border-primary/30"
-                  } backdrop-blur-sm`}
+                      : "bg-card hover:border-primary/30"
+                  }`}
                 >
                   <CardContent className="flex items-center gap-4 p-5">
                     <div

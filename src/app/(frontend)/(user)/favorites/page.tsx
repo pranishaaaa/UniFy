@@ -6,10 +6,8 @@ import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   BookmarkPlus,
-  Compass,
   GraduationCap,
   Scale,
-  Sparkles,
 } from "lucide-react";
 import { motion } from "motion/react";
 import type { ReadCourseDto } from "@/lib/validators/course.validator";
@@ -134,58 +132,31 @@ export default function FavoritesPage() {
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
       <motion.section
-        className="relative overflow-hidden rounded-3xl border border-border/70 bg-linear-to-br from-primary/10 via-background to-accent/10 p-6 sm:p-8"
+        className="relative"
         initial={{ opacity: 0, y: -14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45 }}
       >
-        <div className="pointer-events-none absolute -right-16 -top-14 h-56 w-56 rounded-full bg-primary/20 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-16 left-1/4 h-52 w-52 rounded-full bg-accent/20 blur-3xl" />
 
         <div className="relative space-y-4">
           <PageHeader
-            title="Saved Universities"
+            title="Saved universities"
             subtitle="Manage your shortlist and compare your top picks."
             actions={
               selectedForCompare.length >= 2 ? (
                 <Button asChild>
                   <Link href={compareHref}>
-                    Compare Selected ({selectedForCompare.length})
+                    Compare ({selectedForCompare.length})
                   </Link>
                 </Button>
               ) : (
                 <Button disabled>
-                  Compare Selected ({selectedForCompare.length})
+                  Compare ({selectedForCompare.length})
                 </Button>
               )
             }
           />
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="rounded-2xl border border-border/70 bg-card/80 p-4 backdrop-blur">
-              <p className="text-xs text-muted-foreground">Saved</p>
-              <p className="mt-1 text-2xl font-semibold tracking-tight">
-                {favoriteUniversities.length}
-              </p>
-            </div>
-            <div className="rounded-2xl border border-border/70 bg-card/80 p-4 backdrop-blur">
-              <p className="text-xs text-muted-foreground">Compare Queue</p>
-              <p className="mt-1 text-2xl font-semibold tracking-tight">
-                {selectedForCompare.length}/3
-              </p>
-            </div>
-            <div className="rounded-2xl border border-border/70 bg-card/80 p-4 backdrop-blur">
-              <p className="text-xs text-muted-foreground">
-                Programs in Shortlist
-              </p>
-              <p className="mt-1 text-2xl font-semibold tracking-tight">
-                {favoriteUniversities.reduce(
-                  (sum, uni) => sum + (coursesCountByUniversity[uni.id] ?? 0),
-                  0,
-                )}
-              </p>
-            </div>
-          </div>
         </div>
       </motion.section>
 
@@ -224,18 +195,7 @@ export default function FavoritesPage() {
       {isLoading ? (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {Array.from({ length: 3 }).map((_, i) => (
-            <div
-              key={`fav-skel-${i}`}
-              className="overflow-hidden rounded-2xl border border-border/60 bg-card/80"
-            >
-              <Skeleton className="h-48 w-full rounded-none" />
-              <div className="space-y-2 p-5">
-                <Skeleton className="h-4 w-3/4" />
-                <Skeleton className="h-3 w-full" />
-                <Skeleton className="h-3 w-2/3" />
-                <Skeleton className="mt-3 h-9 w-full rounded-lg" />
-              </div>
-            </div>
+            <Skeleton key={`fav-skel-${i}`} className="h-52 rounded-xl" />
           ))}
         </div>
       ) : null}
@@ -252,7 +212,6 @@ export default function FavoritesPage() {
               <Button asChild variant="outline">
                 <Link href="/dashboard">
                   Back to Dashboard
-                  <Sparkles className="size-4" />
                 </Link>
               </Button>
             </div>
@@ -265,7 +224,7 @@ export default function FavoritesPage() {
           initial="hidden"
           animate="visible"
         >
-          {favoriteUniversities.map((university, idx) => (
+          {favoriteUniversities.map((university) => (
             <motion.div key={university.id} variants={fadeInUp}>
               <UniversityCard
                 university={{

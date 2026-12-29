@@ -153,7 +153,6 @@ export async function POST(request: NextRequest) {
       ...normalizedApplicant,
       studentId,
       applyType,
-      status: parsedData.status ?? "Pending",
     });
 
     return NextResponse.json(application, { status: 201 });

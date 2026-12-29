@@ -71,7 +71,7 @@ export default function UniversityCoursesPage({
           {Array.from({ length: 6 }).map((_, i) => (
             <div
               key={`skel-${i}`}
-              className="space-y-3 rounded-2xl border border-border/50 bg-card/60 p-4"
+              className="space-y-3 rounded-xl border border-border bg-card p-4"
             >
               <Skeleton className="h-1 w-full" />
               <Skeleton className="h-5 w-3/4" />
@@ -136,7 +136,7 @@ export default function UniversityCoursesPage({
           />
         </div>
 
-        <div className="flex rounded-lg border border-border/60 bg-muted/50 p-1">
+        <div className="flex rounded-lg border border-border bg-muted/50 p-1">
           {DEGREE_TYPES.map((type) => (
             <button
               key={type}
@@ -145,7 +145,7 @@ export default function UniversityCoursesPage({
               className={cn(
                 "flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-all",
                 degreeFilter === type
-                  ? "bg-background text-foreground shadow-sm"
+                  ? "bg-background text-foreground"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
