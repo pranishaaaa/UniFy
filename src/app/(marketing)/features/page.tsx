@@ -4,7 +4,7 @@ import Link from "next/link";
 import {
   ClosingBand,
   Container,
-  ON_GREEN,
+  ON_BRAND,
   PageIntro,
   SectionTitle,
 } from "@/components/marketing/layout";
@@ -168,7 +168,7 @@ export default function FeaturesPage() {
         title="Try it with a program you like"
         description="Search and comparison are open to everyone. You don't need an account."
         action={
-          <Button asChild size="lg" className={ON_GREEN}>
+          <Button asChild size="lg" className={ON_BRAND}>
             <Link href="/programs">Browse programs</Link>
           </Button>
         }

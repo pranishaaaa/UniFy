@@ -43,7 +43,7 @@ function initials(name: string) {
 const TONES = [
   "bg-primary-800 text-primary-200",
   "bg-primary-100 text-primary-800 dark:bg-primary-200 dark:text-primary-950",
-  "bg-secondary-800 text-secondary-100 dark:bg-secondary-700",
+  "bg-accent-800 text-accent-100",
   "bg-primary-600 text-white",
 ];
 

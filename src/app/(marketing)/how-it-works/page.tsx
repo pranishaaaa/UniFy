@@ -3,7 +3,7 @@ import Link from "next/link";
 import {
   ClosingBand,
   Container,
-  ON_GREEN,
+  ON_BRAND,
   PageIntro,
   SectionTitle,
 } from "@/components/marketing/layout";
@@ -173,7 +173,7 @@ export default function HowItWorksPage() {
         title="Start with a search"
         description="You can create an account later, when you find something worth saving."
         action={
-          <Button asChild size="lg" className={ON_GREEN}>
+          <Button asChild size="lg" className={ON_BRAND}>
             <Link href="/programs">Browse programs</Link>
           </Button>
         }

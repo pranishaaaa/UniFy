@@ -3,7 +3,7 @@ import Link from "next/link";
 import {
   ClosingBand,
   Container,
-  ON_GREEN,
+  ON_BRAND,
   SectionTitle,
 } from "@/components/marketing/layout";
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -70,7 +70,7 @@ export default function ForUniversitiesPage() {
               Students find you by field, country and cost. You get their
               applications and questions in one dashboard.
             </p>
-            <Button asChild size="lg" className={`mt-8 ${ON_GREEN}`}>
+            <Button asChild size="lg" className={`mt-8 ${ON_BRAND}`}>
               <Link href="/register?as=university">
                 Create a university account
               </Link>
@@ -133,7 +133,7 @@ export default function ForUniversitiesPage() {
         title="Get your university on UniFy"
         description="You need your university's name, its location and an email address."
         action={
-          <Button asChild size="lg" className={ON_GREEN}>
+          <Button asChild size="lg" className={ON_BRAND}>
             <Link href="/register?as=university">
               Create a university account
             </Link>

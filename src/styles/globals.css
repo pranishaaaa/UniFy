@@ -132,8 +132,8 @@
 
   --destructive: var(--color-error);
 
-  --border: oklch(30% 0.016 168);
-  --input: oklch(36% 0.017 168);
+  --border: oklch(30% 0.03 284);
+  --input: oklch(36% 0.032 284);
   --ring: var(--color-primary-400);
 
   --chart-1: var(--color-primary-400);
@@ -145,7 +145,7 @@
   --sidebar-primary-foreground: var(--color-primary-950);
   --sidebar-accent: var(--color-secondary-800);
   --sidebar-accent-foreground: var(--color-secondary-100);
-  --sidebar-border: oklch(30% 0.016 168);
+  --sidebar-border: oklch(30% 0.03 284);
   --sidebar-ring: var(--color-primary-400);
 }
 

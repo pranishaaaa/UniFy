@@ -67,7 +67,7 @@ export function Globe({
       />
       {failed ? (
         <Image
-          src="/logo.svg"
+          src="/logo-mark-dark.png"
           alt=""
           fill
           unoptimized

@@ -2,7 +2,7 @@ import Link from "next/link";
 import {
   ClosingBand,
   Container,
-  ON_GREEN,
+  ON_BRAND,
   SectionTitle,
 } from "@/components/marketing/layout";
 import { HomeHero } from "@/components/marketing/home-hero";
@@ -31,7 +31,7 @@ export default async function HomePage() {
             <h2 className="max-w-3xl text-balance text-4xl font-bold leading-[1.05] tracking-[-0.03em] sm:text-5xl">
               From first search to a decision, in one place
             </h2>
-            <Button asChild size="lg" className={ON_GREEN}>
+            <Button asChild size="lg" className={ON_BRAND}>
               <Link href="/features">See all features</Link>
             </Button>
           </div>
@@ -93,7 +93,7 @@ export default async function HomePage() {
         description="Browsing is open to everyone. A student account lets you save universities, apply faster and message them."
         action={
           <div className="flex flex-col gap-4">
-            <Button asChild size="lg" className={ON_GREEN}>
+            <Button asChild size="lg" className={ON_BRAND}>
               <Link href="/register">Create a student account</Link>
             </Button>
             <Link

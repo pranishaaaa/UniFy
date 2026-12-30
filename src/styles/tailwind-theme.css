@@ -1,49 +1,49 @@
 @theme {
-  /* Primary: mortarboard green, taken from the UniFy mark */
-  --color-primary-50: oklch(97% 0.018 163);
-  --color-primary-100: oklch(93.5% 0.04 163);
-  --color-primary-200: oklch(87% 0.08 162);
-  --color-primary-300: oklch(81% 0.13 160);
-  --color-primary-400: oklch(74% 0.15 159);
-  --color-primary-500: oklch(58% 0.125 161);
-  --color-primary-600: oklch(48% 0.105 163);
-  --color-primary-700: oklch(41% 0.088 164);
-  --color-primary-800: oklch(33% 0.068 166);
-  --color-primary-900: oklch(26% 0.05 168);
-  --color-primary-950: oklch(19% 0.034 170);
+  /* Primary: the indigo to violet of the UniFy logo */
+  --color-primary-50: oklch(97% 0.014 290);
+  --color-primary-100: oklch(93.5% 0.035 290);
+  --color-primary-200: oklch(87% 0.07 289);
+  --color-primary-300: oklch(79% 0.115 288);
+  --color-primary-400: oklch(69% 0.165 288);
+  --color-primary-500: oklch(57% 0.23 290);
+  --color-primary-600: oklch(48% 0.235 289);
+  --color-primary-700: oklch(39% 0.205 285);
+  --color-primary-800: oklch(30% 0.17 281);
+  --color-primary-900: oklch(25% 0.145 278);
+  --color-primary-950: oklch(19% 0.1 278);
 
-  /* Neutrals: a hint of the same green so greys sit with the brand */
-  --color-secondary-50: oklch(98.4% 0.003 165);
-  --color-secondary-100: oklch(96.4% 0.005 165);
-  --color-secondary-200: oklch(91.8% 0.007 165);
-  --color-secondary-300: oklch(85% 0.009 165);
-  --color-secondary-400: oklch(71% 0.012 165);
-  --color-secondary-500: oklch(58% 0.014 165);
-  --color-secondary-600: oklch(48% 0.015 166);
-  --color-secondary-700: oklch(38% 0.016 167);
-  --color-secondary-800: oklch(27.5% 0.016 168);
-  --color-secondary-900: oklch(21.5% 0.016 169);
-  --color-secondary-950: oklch(17.5% 0.015 170);
+  /* Neutrals: a hint of the same indigo so greys sit with the brand */
+  --color-secondary-50: oklch(98.4% 0.004 285);
+  --color-secondary-100: oklch(96.4% 0.006 285);
+  --color-secondary-200: oklch(91.8% 0.009 285);
+  --color-secondary-300: oklch(85% 0.012 285);
+  --color-secondary-400: oklch(71% 0.017 285);
+  --color-secondary-500: oklch(58% 0.021 285);
+  --color-secondary-600: oklch(48% 0.024 285);
+  --color-secondary-700: oklch(38% 0.027 285);
+  --color-secondary-800: oklch(27.5% 0.03 284);
+  --color-secondary-900: oklch(21.5% 0.03 284);
+  --color-secondary-950: oklch(17.5% 0.028 284);
 
-  /* Accent: tassel crimson, reserved for saved items and small highlights */
-  --color-accent-50: oklch(97% 0.013 8);
-  --color-accent-100: oklch(93% 0.035 8);
-  --color-accent-200: oklch(87% 0.07 8);
-  --color-accent-300: oklch(78% 0.13 8);
-  --color-accent-400: oklch(69% 0.18 9);
-  --color-accent-500: oklch(61% 0.21 11);
-  --color-accent-600: oklch(54% 0.205 12);
-  --color-accent-700: oklch(46% 0.175 13);
-  --color-accent-800: oklch(38% 0.14 13);
-  --color-accent-900: oklch(30% 0.1 13);
-  --color-accent-950: oklch(21% 0.07 13);
+  /* Accent: the logo teal, for saved items, highlights and buttons on indigo */
+  --color-accent-50: oklch(97.5% 0.018 182);
+  --color-accent-100: oklch(94% 0.045 181);
+  --color-accent-200: oklch(89% 0.08 180);
+  --color-accent-300: oklch(83% 0.115 180);
+  --color-accent-400: oklch(76% 0.135 181);
+  --color-accent-500: oklch(65% 0.115 192);
+  --color-accent-600: oklch(52% 0.092 208);
+  --color-accent-700: oklch(45% 0.08 212);
+  --color-accent-800: oklch(38% 0.066 214);
+  --color-accent-900: oklch(31% 0.052 216);
+  --color-accent-950: oklch(22% 0.038 218);
 
   /* Semantic */
   --color-success: oklch(52% 0.12 155);
   --color-error: oklch(54% 0.2 25);
   --color-warning: oklch(62% 0.13 65);
   --color-info: oklch(52% 0.12 240);
-  --color-star: oklch(76% 0.15 78);
+  --color-star: oklch(79% 0.16 72);
 }
 
 .dark {

@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { Logo } from "@/components/shared/logo";
 import Link from "next/link";
 import { Bell, Menu, Building2 } from "lucide-react";
 import { motion } from "motion/react";
@@ -34,16 +34,7 @@ export function UniversityNav() {
     <header className="sticky top-0 z-50 border-b border-border/60 bg-background/75 backdrop-blur-xl supports-backdrop-filter:bg-background/55">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
         <Link href="/dashboard/university" className="flex items-center gap-3">
-          <div className="size-9 overflow-hidden rounded-xl border border-border/50 bg-background shadow-md">
-            <Image
-              src="/image.png"
-              alt="UniFy logo"
-              width={36}
-              height={36}
-              className="h-full w-full object-cover"
-            />
-          </div>
-          <span className="text-lg font-semibold tracking-tight">UniFy</span>
+          <Logo />
           <span className="inline-flex items-center gap-1 rounded-full bg-accent/15 px-2 py-0.5 text-xs font-semibold text-accent">
             <Building2 className="size-3" /> {user?.username || "University"}
           </span>

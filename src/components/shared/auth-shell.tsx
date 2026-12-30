@@ -20,7 +20,7 @@ export function AuthShell({
       <div className="flex flex-col px-4 py-5 sm:px-8">
         <header className="flex items-center justify-between">
           <Link href="/" aria-label="UniFy home" className="rounded-md">
-            <Logo />
+            <Logo variant="full" />
           </Link>
           <ThemeToggle />
         </header>

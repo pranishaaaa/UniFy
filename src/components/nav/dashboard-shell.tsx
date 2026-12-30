@@ -126,7 +126,7 @@ export function DashboardShell({
                 collapsed && "justify-center px-0",
               )}
             >
-              <Logo showName={false} />
+              <Logo variant="mark" />
               <AnimatePresence initial={false}>
                 {!collapsed ? (
                   <motion.div

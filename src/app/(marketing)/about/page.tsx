@@ -4,7 +4,7 @@ import Link from "next/link";
 import {
   ClosingBand,
   Container,
-  ON_GREEN,
+  ON_BRAND,
   PageIntro,
   SectionTitle,
 } from "@/components/marketing/layout";
@@ -117,7 +117,7 @@ export default async function AboutPage() {
         title="See what's out there"
         description="Start with a country, a field or a name you already have in mind."
         action={
-          <Button asChild size="lg" className={ON_GREEN}>
+          <Button asChild size="lg" className={ON_BRAND}>
             <Link href="/universities">Browse universities</Link>
           </Button>
         }

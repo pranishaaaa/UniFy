@@ -37,7 +37,7 @@ export function SiteFooter() {
     <footer className="border-t">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1.4fr_2fr]">
         <div>
-          <Logo />
+          <Logo variant="full" />
           <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
             Find, compare and apply to universities around the world, in one
             place.

@@ -5,10 +5,10 @@ import landDots from "./land-dots.json";
 import { COUNTRY_COORDS, type CountryCount } from "./countries";
 
 const COLOR = {
-  ocean: 0x0d5a43,
-  land: 0x7fe3b4,
-  cap: 0x0a2e25,
-  tassel: 0xd8285f,
+  ocean: 0x2a0a80,
+  land: 0x00ccb4,
+  cap: 0x18006c,
+  tassel: 0xf9a825,
 };
 const TILT = 0.2;
 const IDLE_SPEED = 0.09;

@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   },
   description:
     "Search universities by country and program, compare them side by side, and apply from one place.",
-  icons: "/logo.svg",
+  icons: { icon: "/logo-mark.png", apple: "/apple-icon.png" },
 };
 
 export default function RootLayout({

@@ -70,6 +70,6 @@ export function ClosingBand({
   );
 }
 
-/** Button colours for use on the dark green bands. */
-export const ON_GREEN =
-  "w-fit bg-primary-300 text-primary-950 hover:bg-primary-200 dark:bg-primary-300 dark:hover:bg-primary-200";
+/** Button colours for use on the dark indigo bands. */
+export const ON_BRAND =
+  "w-fit bg-accent-400 text-primary-950 hover:bg-accent-300 dark:bg-accent-400 dark:hover:bg-accent-300";
