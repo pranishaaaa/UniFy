@@ -12,7 +12,7 @@ export function SearchExample() {
         Data Science
       </div>
       <div className="mt-3 flex flex-wrap gap-2">
-        {["Master", "Germany"].map((filter) => (
+        {["Master", "Netherlands"].map((filter) => (
           <span
             key={filter}
             className="rounded-md bg-primary-100 px-2.5 py-1 font-medium text-primary-800 dark:bg-primary-900 dark:text-primary-200"

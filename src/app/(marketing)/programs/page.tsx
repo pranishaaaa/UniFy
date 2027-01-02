@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Container, PageIntro } from "@/components/marketing/layout";
+import { RecordSearch } from "@/components/marketing/record-search";
 import { Button } from "@/components/ui/button";
 import { DegreeType } from "@/generated/prisma/enums";
-import { formatLocation, formatTuitionRange } from "@/lib/utils";
+import { COURSE_FIELDS } from "@/lib/course-fields";
+import { formatDuration, formatLocation, formatTuitionRange } from "@/lib/utils";
 import {
   CatalogRepository,
   PROGRAMS_PAGE_SIZE,
@@ -55,6 +57,16 @@ export default async function ProgramsPage({
 
   return (
     <Container className="pb-20 lg:pb-28">
+      {result ? (
+        <RecordSearch
+          search={{
+            country,
+            degreeType: degree,
+            field: COURSE_FIELDS.find((name) => name === field),
+            resultCount: total,
+          }}
+        />
+      ) : null}
       <PageIntro title={field ? `${field} programs` : "Find a program"}>
         {result ? (
           <p>
@@ -79,7 +91,6 @@ export default async function ProgramsPage({
           >
             <option value="">All fields</option>
             {fields
-              .slice(0, 40)
               .map(({ name }) => name)
               .sort((a, b) => a.localeCompare(b))
               .map((name) => (
@@ -169,7 +180,7 @@ export default async function ProgramsPage({
                   {formatLocation(program.university.location)}
                 </p>
               </div>
-              <p className="text-sm">{program.durationMonths} months</p>
+              <p className="text-sm">{formatDuration(program.durationMonths) ?? "Length not listed"}</p>
               <p className="text-sm font-medium md:text-right">
                 {formatTuitionRange(
                   program.tuitionMin,

@@ -1,13 +1,13 @@
 import Link from "next/link";
 import type { ReadCourseDto } from "@/lib/validators/course.validator";
-import { formatTuitionRange } from "@/lib/utils";
+import { formatDuration, formatTuitionRange } from "@/lib/utils";
 
 type LightweightCourse = {
   id: string;
   title: string;
   universityId?: string;
   degreeType?: ReadCourseDto["degreeType"];
-  durationMonths?: number;
+  durationMonths?: number | null;
   tuitionMin?: number | string | null;
   tuitionMax?: number | string | null;
   currency?: string | null;
@@ -44,9 +44,7 @@ export function CourseCard({ course }: { course: Course }) {
         <div className="flex justify-between gap-4 border-t pt-2">
           <dt className="text-muted-foreground">Duration</dt>
           <dd className="font-medium">
-            {course.durationMonths
-              ? `${course.durationMonths} months`
-              : "Not listed"}
+            {formatDuration(course.durationMonths) ?? "Not listed"}
           </dd>
         </div>
         <div className="flex justify-between gap-4 border-t pt-2">

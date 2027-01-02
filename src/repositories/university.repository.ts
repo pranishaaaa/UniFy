@@ -1,4 +1,4 @@
-import { University } from "@/generated/prisma/client";
+import { Prisma, University } from "@/generated/prisma/client";
 import prisma from "@/lib/prisma";
 import {
   CreateUniversityDto,
@@ -9,9 +9,36 @@ type CreateUniversityInput = CreateUniversityDto & {
   userId: string;
 };
 
-async function get(): Promise<University[]> {
-  const universities = await prisma.university.findMany();
-  return universities;
+export type UniversityWithCoursesCount = University & { coursesCount: number };
+
+/** Counts the courses in the same query, so pages never load them to count. */
+async function findWithCoursesCount(
+  where?: Prisma.UniversityWhereInput,
+): Promise<UniversityWithCoursesCount[]> {
+  const universities = await prisma.university.findMany({
+    where,
+    include: { _count: { select: { courses: { where: { deletedAt: null } } } } },
+    orderBy: [{ name: "asc" }, { id: "asc" }],
+  });
+  return universities.map(({ _count, ...university }) => ({
+    ...university,
+    coursesCount: _count.courses,
+  }));
+}
+
+async function get(): Promise<UniversityWithCoursesCount[]> {
+  return findWithCoursesCount();
+}
+
+/** Approved universities that still exist, in no particular order. */
+async function getListedByIds(
+  ids: string[],
+): Promise<UniversityWithCoursesCount[]> {
+  return findWithCoursesCount({
+    id: { in: ids },
+    isApproved: true,
+    deletedAt: null,
+  });
 }
 
 async function getById(id: string): Promise<University | null> {
@@ -52,6 +79,7 @@ async function remove(id: string): Promise<University> {
 
 export const UniversityRepository = {
   get,
+  getListedByIds,
   getById,
   create,
   update,

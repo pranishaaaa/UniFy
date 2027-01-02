@@ -119,10 +119,10 @@ export default function ScholarshipsPage() {
       ) : notImplemented || scholarships.length === 0 ? (
         <EmptyState
           icon={Award}
-          title={notImplemented ? "Coming Soon" : "No scholarships available"}
+          title="No scholarships listed"
           description={
             notImplemented
-              ? "Scholarship information is being prepared and will be available soon."
+              ? "UniFy has no scholarship data yet. Ask the university about funding for this program."
               : "There are no scholarships listed for this course at the moment."
           }
         />

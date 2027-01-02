@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/table";
 import { apiFetch } from "@/lib/api";
 import { fadeInUp, staggerContainer } from "@/lib/motion";
+import { formatTuitionRange } from "@/lib/utils";
 
 type UniversityComparison = {
   id: string;
@@ -38,11 +39,13 @@ type UniversityComparison = {
   totalCourses: number;
   minTuition: number | null;
   maxTuition: number | null;
+  /** Null when the programs are priced in different currencies. */
+  currency: string | null;
   degreeTypes: string[];
 };
 
 function parseNumber(value: unknown): number | null {
-  if (value === null) return null;
+  if (value === null || value === undefined) return null;
 
   if (typeof value === "object" && value !== null && "toString" in value) {
     const parsedFromObject = Number(String(value));
@@ -53,9 +56,10 @@ function parseNumber(value: unknown): number | null {
   return Number.isNaN(parsed) ? null : parsed;
 }
 
-function formatTuition(value: number | null): string {
-  if (value === null) return "N/A";
-  return `$${value.toLocaleString()}`;
+function formatTuition(u: UniversityComparison, value: number | null): string {
+  if (value === null) return "Not published";
+  if (!u.currency) return "Differs by program";
+  return formatTuitionRange(value, null, u.currency) ?? "Not published";
 }
 
 function CompareUniversitiesContent() {
@@ -78,29 +82,44 @@ function CompareUniversitiesContent() {
   }, [searchParams]);
 
   useEffect(() => {
+    let cancelled = false;
     const load = async () => {
       setIsLoading(true);
       setError(null);
 
       try {
-        const [universitiesData, coursesData] = await Promise.all([
-          apiFetch<ReadUniversityDto[]>("/api/universities"),
-          apiFetch<ReadCourseDto[]>("/api/courses"),
-        ]);
+        const allUniversities = await apiFetch<ReadUniversityDto[]>(
+          "/api/universities",
+        );
+        const selected = allUniversities.filter((university) =>
+          selectedIds.includes(university.id),
+        );
+        const selectedCourses = await Promise.all(
+          selected.map((university) =>
+            apiFetch<ReadCourseDto[]>(
+              `/api/universities/${university.id}/courses`,
+            ),
+          ),
+        );
+        if (cancelled) return;
 
-        setUniversities(universitiesData);
-        setCourses(coursesData);
+        setUniversities(selected);
+        setCourses(selectedCourses.flat());
       } catch (err) {
+        if (cancelled) return;
         setError(
           err instanceof Error ? err.message : "Failed to load comparison data",
         );
       } finally {
-        setIsLoading(false);
+        if (!cancelled) setIsLoading(false);
       }
     };
 
     void load();
-  }, []);
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedIds]);
 
   const comparedUniversities = useMemo<UniversityComparison[]>(() => {
     return selectedIds
@@ -117,6 +136,15 @@ function CompareUniversitiesContent() {
         const tuitionMaxes = universityCourses
           .map((course) => parseNumber(course.tuitionMax))
           .filter((value): value is number => value !== null);
+        const currencies = new Set(
+          universityCourses
+            .filter(
+              (course) =>
+                parseNumber(course.tuitionMin) !== null ||
+                parseNumber(course.tuitionMax) !== null,
+            )
+            .map((course) => course.currency ?? "USD"),
+        );
         const degreeTypes = Array.from(
           new Set(universityCourses.map((course) => course.degreeType)),
         );
@@ -130,6 +158,7 @@ function CompareUniversitiesContent() {
           minTuition: tuitionMins.length > 0 ? Math.min(...tuitionMins) : null,
           maxTuition:
             tuitionMaxes.length > 0 ? Math.max(...tuitionMaxes) : null,
+          currency: currencies.size === 1 ? [...currencies][0] : null,
           degreeTypes,
         } as UniversityComparison;
       })
@@ -141,8 +170,12 @@ function CompareUniversitiesContent() {
     const mostPrograms = Math.max(
       ...comparedUniversities.map((u) => u.totalCourses),
     );
-    const lowestMin = comparedUniversities
-      .filter((u) => u.minTuition !== null)
+    const priced = comparedUniversities.filter((u) => u.minTuition !== null);
+    // Amounts in different currencies can't be ranked against each other.
+    const sameCurrency =
+      priced.length > 1 &&
+      priced.every((u) => u.currency && u.currency === priced[0].currency);
+    const lowestMin = (sameCurrency ? priced : [])
       .reduce(
         (best, u) =>
           u.minTuition !== null && (best === null || u.minTuition < best)
@@ -186,14 +219,14 @@ function CompareUniversitiesContent() {
       {
         label: "Min Tuition",
         icon: Wallet,
-        getValue: (u) => formatTuition(u.minTuition),
+        getValue: (u) => formatTuition(u, u.minTuition),
         isBest: (u) =>
           u.minTuition !== null && bestValues?.lowestMin === u.minTuition,
       },
       {
         label: "Max Tuition",
         icon: ArrowRightLeft,
-        getValue: (u) => formatTuition(u.maxTuition),
+        getValue: (u) => formatTuition(u, u.maxTuition),
       },
     ],
     [bestValues],

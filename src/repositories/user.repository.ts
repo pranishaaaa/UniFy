@@ -4,14 +4,17 @@ import type {
   RegisterUserDto,
   LoginUserDto,
 } from "@/lib/validators/user.validator";
+import { PASSWORD_HASH_COST } from "@/lib/password";
 import { StudentProfile, University, User } from "@/generated/prisma/client";
 
-type UserWithProfile = User & {
+type SafeUser = Omit<User, "passwordHash">;
+
+type UserWithProfile = SafeUser & {
   studentProfile: StudentProfile | null;
   university: University | null;
 };
 
-async function register(registerUserDto: RegisterUserDto): Promise<User> {
+async function register(registerUserDto: RegisterUserDto): Promise<SafeUser> {
   const existing = await prisma.user.findFirst({
     where: {
       OR: [
@@ -26,7 +29,10 @@ async function register(registerUserDto: RegisterUserDto): Promise<User> {
     throw new Error("Username, email or phone already in use");
   }
 
-  const passwordHash = await bcrypt.hash(registerUserDto.password, 16);
+  const passwordHash = await bcrypt.hash(
+    registerUserDto.password,
+    PASSWORD_HASH_COST,
+  );
 
   const createdUser = await prisma.user.create({
     data: {
@@ -71,14 +77,16 @@ async function register(registerUserDto: RegisterUserDto): Promise<User> {
   return createdUser;
 }
 
-async function login(loginDto: LoginUserDto): Promise<User> {
-  const user = await prisma.user.findUnique({
+async function login(loginDto: LoginUserDto): Promise<SafeUser> {
+  const found = await prisma.user.findUnique({
     where: { email: loginDto.email },
+    omit: { passwordHash: false },
   });
 
-  if (!user) throw new Error("Invalid credentials");
+  if (!found) throw new Error("Invalid credentials");
 
-  const ok = await bcrypt.compare(loginDto.password, user.passwordHash);
+  const { passwordHash, ...user } = found;
+  const ok = await bcrypt.compare(loginDto.password, passwordHash);
   if (!ok) throw new Error("Invalid credentials");
 
   if (!user.isActive) throw new Error("Account is deactivated");
@@ -86,7 +94,7 @@ async function login(loginDto: LoginUserDto): Promise<User> {
   return user;
 }
 
-async function getUsers(): Promise<User[]> {
+async function getUsers(): Promise<SafeUser[]> {
   const users = await prisma.user.findMany({
     where: { isActive: true },
     orderBy: { createdAt: "desc" },

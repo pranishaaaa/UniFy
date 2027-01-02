@@ -41,6 +41,21 @@ const rules: Rule[] = [
     roles: [Role.Student, Role.Admin],
   },
   {
+    prefix: "/api/recommendations",
+    methods: ["POST"],
+    roles: [Role.Student, Role.Admin],
+  },
+  {
+    prefix: "/api/student-preferences",
+    methods: ["GET", "PUT"],
+    roles: [Role.Student],
+  },
+  {
+    prefix: "/api/search-history",
+    methods: ["GET", "POST", "DELETE"],
+    roles: [Role.Student],
+  },
+  {
     prefix: "/api/reviews",
     methods: ["POST", "PUT", "DELETE"],
     roles: [Role.Student, Role.Admin],

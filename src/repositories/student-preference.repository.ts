@@ -23,14 +23,8 @@ async function upsertLatestByStudentId(
     preferredField: data.preferredField,
     preferredDegreeType: data.preferredDegreeType,
     preferredDuration: data.preferredDuration,
-    budgetMin:
-      data.budgetMin !== undefined
-        ? new Prisma.Decimal(data.budgetMin)
-        : undefined,
-    budgetMax:
-      data.budgetMax !== undefined
-        ? new Prisma.Decimal(data.budgetMax)
-        : undefined,
+    budgetMin: data.budgetMin,
+    budgetMax: data.budgetMax,
   };
 
   if (!latest) {

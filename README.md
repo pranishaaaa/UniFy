@@ -1,12 +1,13 @@
 # UniFy
 
-UniFy is a Next.js (React) starter app that demonstrates a small UI system, theming, and a Postgres + Prisma data layer. It includes Tailwind CSS themes, UI primitives (button, table, dropdown), a theme toggle, and a simple Prisma-backed example that lists universities.
+UniFy is a Next.js (React) web app for finding, comparing and applying to universities, with a Postgres + Prisma data layer. Recommendations and the "Describe" search come from a separate Python service, [unify-recommendation](../unify-recommendation).
 
 ## Key files
 
 - App layout & fonts: [src/app/layout.tsx](src/app/layout.tsx)
-- Home UI: [src/app/page.tsx](src/app/page.tsx)
-- Data page (Prisma): [src/app/data/page.tsx](src/app/data/page.tsx)
+- Home page: [src/app/(marketing)/page.tsx](<src/app/(marketing)/page.tsx>)
+- University search: [src/app/(frontend)/(user)/universities/page.tsx](<src/app/(frontend)/(user)/universities/page.tsx>)
+- AI service client: [src/lib/fastapi.ts](src/lib/fastapi.ts)
 - Theme toggle: [src/components/ui/theme-toggle.tsx](src/components/ui/theme-toggle.tsx)
 - Theme provider: [src/providers/theme-provider.tsx](src/providers/theme-provider.tsx)
 - Prisma client wrapper: [src/lib/prisma.ts](src/lib/prisma.ts)
@@ -24,13 +25,7 @@ UniFy is a Next.js (React) starter app that demonstrates a small UI system, them
 - (Optional) Docker & Docker Compose if you want to run via containers.
 - Environment variables configured in a .env file (see example below).
 
-Example .env (create at project root)
-
-```env
-DATABASE_URL=postgresql://user:password@localhost:5432/unify_db
-PG_PORT=5432
-APP_PORT=3000
-```
+Copy [.env.example](.env.example) to `.env` and fill it in. `DATABASE_URL` and `JWT_SECRET` are required.
 
 ## Local development — step by step
 
@@ -53,7 +48,7 @@ npm run prisma:generate
 npm run prisma:migrate:dev
 ```
 
-This runs Prisma migrate dev which will create the `Universities` table based on prisma/schema.prisma.
+This applies every migration in prisma/migrations.
 
 5. Seed the database (optional):
 
@@ -61,7 +56,12 @@ This runs Prisma migrate dev which will create the `Universities` table based on
 npm run prisma:seed
 ```
 
-The seed script is at [prisma/seed.ts](prisma/seed.ts) and inserts sample universities.
+[prisma/seed.ts](prisma/seed.ts) **replaces everything in the database** with the files in [prisma/data](prisma/data). It refuses to run when `NODE_ENV` is `production` or when the database has accounts that aren't demo accounts, unless `SEED_ALLOW_RESET=true`.
+
+- Universities and programs are real. They come from official open data and are built by `catalog_pipeline` in unify-recommendation. Values the source doesn't publish are empty.
+- Students and their preferences, applications, favorites and searches are simulated, and their accounts have `isDemo` set.
+
+The public pages cache catalog totals for an hour, so they can lag behind a new seed.
 
 6. Start the dev server:
 
@@ -69,7 +69,28 @@ The seed script is at [prisma/seed.ts](prisma/seed.ts) and inserts sample univer
 npm run dev
 ```
 
-Open http://localhost:3000 — the UI pages are at the root and `/data` (the Prisma-backed page).
+Open http://localhost:3000.
+
+## AI service
+
+Set `FASTAPI_BASE_URL`, `FASTAPI_API_KEY` and `FASTAPI_API_KEY_HEADER` to the values the service uses. Without the service, keyword search and everything else keep working, and the pages say that recommendations are unavailable.
+
+| Route | Who | What |
+| --- | --- | --- |
+| `POST /api/recommendations` | Student, Admin | `{ topN?, filters?: { country?, degreeType?, field?, maxTuitionUsd? } }`. Admins also send `studentId`. |
+| `GET /api/universities/semantic-search` | Everyone | `q`, `limit`, `searchType`, `country`, `degreeType`, `field`. Returns universities, best match first. |
+| `GET`, `POST`, `DELETE /api/search-history` | Student | Lists, adds to and clears your own history. |
+
+These routes answer 503 when the service can't be reached and 502 when it answers with an error.
+
+A signed-in student's searches are stored in `SearchHistory`: the last 100, without repeats. Students can clear them on the Universities page.
+
+The service reads this database with its own login, which can't see names, contact details, messages or passwords. Create it after running the migrations, with psql 14 or newer:
+
+```bash
+RECOMMENDER_DB_PASSWORD='<long random value>' \
+  psql "postgresql://postgres@localhost:5432/unify" -f prisma/sql/recommender-readonly-role.sql
+```
 
 **Docker (recommended for matching runtime)**
 
@@ -84,11 +105,13 @@ docker compose -f compose.yml up dev
 - Production build & run with Dockerfile:
 
 ```bash
-docker build -t unify:prod .
+docker build -f DOCKERFILE -t unify:prod .
 docker run -e DATABASE_URL="postgresql://..." -p 3000:3000 unify:prod
 ```
 
-The container entrypoint will run `prisma generate` and `prisma migrate deploy` if DATABASE_URL is set (see [docker-entrypoint.sh](docker-entrypoint.sh)).
+To put UniFy online, see [DEPLOYMENT.md](DEPLOYMENT.md).
+
+The container entrypoint waits for Postgres and runs `prisma migrate deploy` if DATABASE_URL is set (see [docker-entrypoint.sh](docker-entrypoint.sh)).
 
 ## What this project includes / expectations
 
@@ -104,6 +127,7 @@ The container entrypoint will run `prisma generate` and `prisma migrate deploy` 
 - Build: `npm run build`
 - Start production: `npm run start`
 - Lint: `npm run lint`
+- Test: `npm run test`
 - Prisma generate: `npm run prisma:generate`
 - Prisma migrate dev: `npm run prisma:migrate:dev`
 - Prisma seed: `npm run prisma:seed`
@@ -143,5 +167,5 @@ The container entrypoint will run `prisma generate` and `prisma migrate deploy` 
 
 ## Extras / Notes
 
-- This project includes a Docker-based entrypoint that will attempt to wait for Postgres, run `prisma generate`, and apply migrations before starting (see [docker-entrypoint.sh](docker-entrypoint.sh)).
+- This project includes a Docker-based entrypoint that will attempt to wait for Postgres and apply migrations before starting (see [docker-entrypoint.sh](docker-entrypoint.sh)).
 - The Prisma client is created in [src/lib/prisma.ts](src/lib/prisma.ts) and uses `@prisma/adapter-pg` with a global cache for dev reload safety.

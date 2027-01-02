@@ -14,6 +14,21 @@ export function formatLocation(location?: string | null) {
   return parts.join(", ") || "Location not listed";
 }
 
+/** The parsed body of a request, or undefined when it isn't valid JSON. */
+export async function readJson(request: Request): Promise<unknown> {
+  try {
+    return await request.json();
+  } catch {
+    return undefined;
+  }
+}
+
+export function formatDuration(months: number | null | undefined) {
+  if (!months) return null;
+  return `${months} ${months === 1 ? "month" : "months"}`;
+}
+
+/** Tuition is stored per academic year, so the text says so. */
 export function formatTuitionRange(
   min: number | string | null | undefined,
   max: number | string | null | undefined,
@@ -35,7 +50,7 @@ export function formatTuitionRange(
     }).format(value);
 
   if (low !== null && high !== null && low !== high) {
-    return `${format(low)} to ${format(high)}`;
+    return `${format(low)} to ${format(high)} per year`;
   }
-  return format((low ?? high)!);
+  return `${format((low ?? high)!)} per year`;
 }

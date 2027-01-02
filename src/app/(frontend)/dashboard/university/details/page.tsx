@@ -23,9 +23,9 @@ interface UniDetail {
 }
 
 export default function UniversityDetailsPage() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [uni, setUni] = useState<UniDetail | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [fetching, setFetching] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const uniId = (user as Record<string, unknown>)?.university
@@ -33,17 +33,16 @@ export default function UniversityDetailsPage() {
     : null;
 
   useEffect(() => {
-    if (!uniId) {
-      setLoading(false);
-      return;
-    }
+    if (!uniId) return;
     apiFetch<UniDetail>(`/api/universities/${uniId}`)
       .then(setUni)
       .catch((e: unknown) =>
         setError(e instanceof Error ? e.message : "Failed to load details"),
       )
-      .finally(() => setLoading(false));
+      .finally(() => setFetching(false));
   }, [uniId]);
+
+  const loading = authLoading || (Boolean(uniId) && fetching);
 
   if (loading) {
     return (

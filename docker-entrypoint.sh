@@ -1,36 +1,29 @@
+#!/bin/sh
 set -e
 
-command -v nc >/dev/null 2>&1 || { echo "nc not found — make sure netcat is available in the image"; }
-
+# Uses Node because the slim image has no netcat.
 wait_for_postgres() {
-  echo "Waiting for Postgres to be ready at ${DATABASE_URL:-unknown} ..."
-  
-  hostport=$(echo "$DATABASE_URL" | sed -n 's#.*@\(.*\):\([0-9]*\)/.*#\1:\2#p')
-  host=$(echo "$hostport" | cut -d: -f1)
-  port=$(echo "$hostport" | cut -d: -f2)
-
-  if [ -z "$host" ] || [ -z "$port" ]; then
-    echo "Cannot parse host/port from DATABASE_URL, skipping wait."
-    return 0
-  fi
-
-  while ! (nc -z "$host" "$port"); do
-    echo "Postgres ($host:$port) not ready; sleeping 1s..."
-    sleep 1
-  done
-
-  echo "Postgres is reachable at $host:$port"
+  echo "Waiting for Postgres..."
+  node -e '
+    const net = require("node:net");
+    const { hostname, port } = new URL(process.env.DATABASE_URL);
+    const connect = () => {
+      const socket = net.connect(Number(port || 5432), hostname);
+      socket.once("connect", () => process.exit(0));
+      socket.once("error", () => setTimeout(connect, 1000));
+    };
+    connect();
+  '
+  echo "Postgres is reachable."
 }
 
 if [ -n "$DATABASE_URL" ]; then
   wait_for_postgres
 
-  echo "Generating Prisma client..."
-  npx prisma generate
   echo "Applying migrations (prisma migrate deploy)..."
   npx prisma migrate deploy
 else
-  echo "DATABASE_URL not set; skipping prisma generate/migrate."
+  echo "DATABASE_URL not set; skipping migrations."
 fi
 
 exec "$@"

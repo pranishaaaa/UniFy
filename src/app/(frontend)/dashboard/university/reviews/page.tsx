@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { motion } from "motion/react";
-import { Flag, MessageSquare, Star } from "lucide-react";
+import { MessageSquare, Star } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/shared/page-header";
@@ -20,9 +20,9 @@ interface Review {
 }
 
 export default function UniversityReviewsPage() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [reviews, setReviews] = useState<Review[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [fetching, setFetching] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const uniId = (user as Record<string, unknown>)?.university
@@ -30,17 +30,16 @@ export default function UniversityReviewsPage() {
     : null;
 
   useEffect(() => {
-    if (!uniId) {
-      setLoading(false);
-      return;
-    }
+    if (!uniId) return;
     apiFetch<Review[]>(`/api/reviews?universityId=${uniId}`)
       .then(setReviews)
       .catch((e: unknown) =>
         setError(e instanceof Error ? e.message : "Failed to load reviews"),
       )
-      .finally(() => setLoading(false));
+      .finally(() => setFetching(false));
   }, [uniId]);
+
+  const loading = authLoading || (Boolean(uniId) && fetching);
 
   if (loading) {
     return (

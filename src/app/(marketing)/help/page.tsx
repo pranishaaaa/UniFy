@@ -27,11 +27,11 @@ const groups = [
       ],
       [
         "Which currency is tuition shown in?",
-        "The currency in the listing. Programs in the same country can use different ones, so convert before you compare.",
+        "The currency in the listing, usually that of the country. Convert before you compare across countries.",
       ],
       [
         "Is the tuition for one year or the whole program?",
-        "The listing shows a range but not the period. Ask the university before you plan around it.",
+        "One academic year. For public universities in the United States, the lower figure is usually for residents of the state and the higher one for everyone else. Confirm your own rate with the university.",
       ],
     ],
   },

@@ -3,7 +3,12 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiFetch, ApiError } from "@/lib/api";
 import { ReadUserDto } from "@/lib/validators/user.validator";
-import { createContext, useContext, ReactNode } from "react";
+import {
+  createContext,
+  ReactNode,
+  useContext,
+  useSyncExternalStore,
+} from "react";
 
 interface AuthContextType {
   user: ReadUserDto | null;
@@ -101,4 +106,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 }
 
-export const useAuth = () => useContext(AuthContext);
+const subscribeToNothing = () => () => {};
+
+/**
+ * The profile can arrive before the whole page has hydrated. Until a component
+ * has, it sees the signed-out loading state the server rendered it with.
+ */
+export function useAuth(): AuthContextType {
+  const auth = useContext(AuthContext);
+  const hydrated = useSyncExternalStore(
+    subscribeToNothing,
+    () => true,
+    () => false,
+  );
+  return hydrated ? auth : { ...auth, user: null, loading: true };
+}

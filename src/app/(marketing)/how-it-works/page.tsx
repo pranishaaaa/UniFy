@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 const steps = [
   {
     title: "Search for what you want to study",
-    text: "Start from a program if you know the field, or from a country if you know the place. Each program page lists the length, credits, tuition range and modules.",
+    text: "Start from a program if you know the field, or from a country if you know the place. Each program page lists the length, credits and yearly tuition where they are published.",
     link: { label: "Browse programs", href: "/programs" },
     example: <SearchExample />,
   },

@@ -13,23 +13,20 @@ async function db() {
   return (await import("@/lib/prisma")).default;
 }
 
-const DEGREE_PREFIX = /^(bachelor|master|phd)('s)?\s+(in|of)\s+/i;
-
 export const PROGRAMS_PAGE_SIZE = 20;
 
 function toSlug(name: string) {
   return name.toLowerCase().replace(/\s+/g, "-");
 }
 
-/** Program titles read "Master in Law", so the field is what follows the degree. */
-function countByField(groups: { title: string; _count: number }[]) {
-  const counts = new Map<string, number>();
-  for (const { title, _count } of groups) {
-    const field = title.replace(DEGREE_PREFIX, "").trim();
-    if (field) counts.set(field, (counts.get(field) ?? 0) + _count);
-  }
-  return [...counts]
-    .map(([name, count]) => ({ name, count }))
+/** Programs without a known field are left out of the list of fields. */
+function toFieldCounts(
+  groups: { field: string | null; _count: { _all: number } }[],
+) {
+  return groups
+    .flatMap(({ field, _count }) =>
+      field ? [{ name: field, count: _count._all }] : [],
+    )
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 }
 
@@ -37,31 +34,26 @@ function countByField(groups: { title: string; _count: number }[]) {
 const querySummary = unstable_cache(
   async () => {
     const prisma = await db();
-    const [universities, titles] = await Promise.all([
+    const [universities, fields] = await Promise.all([
       prisma.university.findMany({
         where: { deletedAt: null },
         select: { location: true },
       }),
       prisma.course.groupBy({
-        by: ["title"],
+        by: ["field"],
         where: { deletedAt: null, university: { deletedAt: null } },
         _count: { _all: true },
       }),
     ]);
 
-    const groups = titles.map((row) => ({
-      title: row.title,
-      _count: row._count._all,
-    }));
-
     return {
       universities: universities.length,
-      programs: groups.reduce((total, row) => total + row._count, 0),
+      programs: fields.reduce((total, row) => total + row._count._all, 0),
       countries: countByCountry(universities).map((country) => ({
         ...country,
         slug: toSlug(country.name),
       })),
-      fields: countByField(groups),
+      fields: toFieldCounts(fields),
     };
   },
   ["catalog-summary"],
@@ -75,9 +67,9 @@ const queryCountry = unstable_cache(
       deletedAt: null,
       location: { endsWith: country },
     };
-    const [titles, degrees, universities] = await Promise.all([
+    const [fields, degrees, universities] = await Promise.all([
       prisma.course.groupBy({
-        by: ["title"],
+        by: ["field"],
         where: { deletedAt: null, university: inCountry },
         _count: { _all: true },
       }),
@@ -100,9 +92,7 @@ const queryCountry = unstable_cache(
     ]);
 
     return {
-      fields: countByField(
-        titles.map((row) => ({ title: row.title, _count: row._count._all })),
-      ),
+      fields: toFieldCounts(fields),
       degrees: degrees.map((row) => ({
         type: row.degreeType,
         count: row._count._all,
@@ -128,7 +118,7 @@ async function queryPrograms({ field, degree, country, page }: ProgramFilters) {
   const prisma = await db();
   const where: Prisma.CourseWhereInput = {
     deletedAt: null,
-    ...(field ? { title: { endsWith: field, mode: "insensitive" } } : {}),
+    ...(field ? { field } : {}),
     ...(degree ? { degreeType: degree } : {}),
     university: {
       deletedAt: null,

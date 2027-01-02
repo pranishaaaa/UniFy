@@ -20,15 +20,16 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/shared/page-header";
 import { apiFetch } from "@/lib/api";
 import { fadeInUp, staggerContainer } from "@/lib/motion";
+import { formatDuration, formatTuitionRange } from "@/lib/utils";
 
 interface CourseDetail {
   id: string;
   universityId: string;
   title: string;
   code: string;
-  totalCredits: number;
+  totalCredits: number | null;
   degreeType: string;
-  durationMonths: number;
+  durationMonths: number | null;
   tuitionMin: string | null;
   tuitionMax: string | null;
   currency: string | null;
@@ -70,10 +71,11 @@ export default function AdminCourseDetailPage() {
     );
   }
 
-  const tuition =
-    course.tuitionMin || course.tuitionMax
-      ? `${course.currency ?? "USD"} ${course.tuitionMin ? Number(course.tuitionMin).toLocaleString() : "—"} – ${course.tuitionMax ? Number(course.tuitionMax).toLocaleString() : "—"}`
-      : null;
+  const tuition = formatTuitionRange(
+    course.tuitionMin,
+    course.tuitionMax,
+    course.currency,
+  );
 
   return (
     <div className="space-y-6">
@@ -111,13 +113,15 @@ export default function AdminCourseDetailPage() {
               <div className="flex items-center gap-2">
                 <GraduationCap className="size-3.5 text-muted-foreground" />
                 <span className="text-muted-foreground">Credits:</span>
-                <span className="font-medium">{course.totalCredits}</span>
+                <span className="font-medium">
+                  {course.totalCredits ?? "Not listed"}
+                </span>
               </div>
               <div className="flex items-center gap-2">
                 <Clock className="size-3.5 text-muted-foreground" />
                 <span className="text-muted-foreground">Duration:</span>
                 <span className="font-medium">
-                  {course.durationMonths} months
+                  {formatDuration(course.durationMonths) ?? "Not listed"}
                 </span>
               </div>
               {tuition && (

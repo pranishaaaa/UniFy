@@ -33,7 +33,34 @@ const principles = [
   },
   {
     title: "Missing means missing",
-    text: "If a listing has no tuition or location, we say so. We don't fill the gap with an estimate.",
+    text: "If a listing has no tuition or length, we say so. We don't fill the gap with an estimate.",
+  },
+];
+
+const CC_BY_4 = {
+  name: "CC BY 4.0",
+  href: "https://creativecommons.org/licenses/by/4.0/",
+};
+
+/** Showing the publisher and the licence is a condition of CC BY. */
+const dataSources = [
+  {
+    country: "United Kingdom",
+    name: "Discover Uni dataset, HESA (part of Jisc)",
+    href: "https://www.hesa.ac.uk/support/tools-and-downloads/unistats",
+    licence: CC_BY_4,
+  },
+  {
+    country: "Netherlands",
+    name: "HO Opleidingsoverzicht, Dienst Uitvoering Onderwijs (DUO)",
+    href: "https://onderwijsdata.duo.nl/datasets/ho_opleidingsoverzicht",
+    licence: CC_BY_4,
+  },
+  {
+    country: "United States",
+    name: "College Scorecard, U.S. Department of Education",
+    href: "https://collegescorecard.ed.gov/data/",
+    licence: null,
   },
 ];
 
@@ -73,8 +100,9 @@ export default async function AboutPage() {
             </p>
             <p>
               UniFy lists them in the same format. Each program shows its
-              length, credits, tuition range and modules, so two universities in
-              two countries can sit in the same table. When you&apos;ve chosen,
+              degree, field, length and yearly tuition where those are
+              published, so two universities in two countries can sit in the
+              same table. When you&apos;ve chosen,
               you apply from the same page you were reading.
             </p>
             {summary ? (
@@ -110,6 +138,47 @@ export default async function AboutPage() {
               </div>
             ))}
           </dl>
+        </Container>
+      </section>
+
+      <section id="data-sources" className="scroll-mt-20 border-t">
+        <Container className="grid gap-x-16 gap-y-6 py-16 lg:grid-cols-[1fr_1.5fr] lg:py-24">
+          <SectionTitle>Where the listings come from</SectionTitle>
+          <div className="max-w-[65ch] space-y-5 leading-relaxed">
+            <p>
+              The catalog is built from official open data. We shortened it and
+              sorted programs into fields ourselves, so the publishers
+              don&apos;t endorse what you see here.
+            </p>
+            <ul className="list-disc space-y-2 pl-5">
+              {dataSources.map(({ country, name, href, licence }) => (
+                <li key={country}>
+                  {country}:{" "}
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-medium text-primary underline underline-offset-4"
+                  >
+                    {name}
+                  </a>
+                  {licence ? (
+                    <>
+                      , used under{" "}
+                      <a
+                        href={licence.href}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="font-medium text-primary underline underline-offset-4"
+                      >
+                        {licence.name}
+                      </a>
+                    </>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+          </div>
         </Container>
       </section>
 

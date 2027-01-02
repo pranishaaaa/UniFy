@@ -9,7 +9,6 @@ import {
   GraduationCap,
 } from "lucide-react";
 import { motion } from "motion/react";
-import type { ReadCourseDto } from "@/lib/validators/course.validator";
 import type { ReadUniversityDto } from "@/lib/validators/university.validator";
 import { UniversityCard } from "@/components/cards/university-card";
 import { PageHeader } from "@/components/shared/page-header";
@@ -19,118 +18,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/providers/auth-provider";
 import { apiFetch } from "@/lib/api";
 import { fadeInUp, staggerContainer } from "@/lib/motion";
-
-type RecommendationMeta = {
-  score?: number;
-  reason?: string;
-};
+import {
+  fetchRecommendations,
+  toRecommendedUniversities,
+} from "@/lib/recommendations";
 
 const RECOMMENDATION_SIZE = 3;
-
-function normalizeRecommendationArray(payload: unknown): unknown[] {
-  if (Array.isArray(payload)) {
-    return payload;
-  }
-
-  if (typeof payload !== "object" || payload === null) {
-    return [];
-  }
-
-  const objectPayload = payload as Record<string, unknown>;
-  const candidateKeys = ["recommendations", "results", "data", "items"];
-
-  for (const key of candidateKeys) {
-    if (Array.isArray(objectPayload[key])) {
-      return objectPayload[key] as unknown[];
-    }
-  }
-
-  return [];
-}
-
-function extractRecommendationData(
-  payload: unknown,
-  universityIds: Set<string>,
-  courseUniversityById: Record<string, string>,
-): { ids: string[]; metaByUniversityId: Record<string, RecommendationMeta> } {
-  const seen = new Set<string>();
-  const metaByUniversityId: Record<string, RecommendationMeta> = {};
-
-  for (const item of normalizeRecommendationArray(payload)) {
-    if (typeof item !== "object" || item === null) {
-      continue;
-    }
-
-    const row = item as Record<string, unknown>;
-
-    const scoreCandidate =
-      (typeof row.score === "number" && row.score) ||
-      (typeof row.matchScore === "number" && row.matchScore) ||
-      (typeof row.match_score === "number" && row.match_score) ||
-      (typeof row.similarity === "number" && row.similarity) ||
-      undefined;
-
-    const reasonCandidate =
-      (typeof row.reason === "string" && row.reason) ||
-      (typeof row.explanation === "string" && row.explanation) ||
-      (Array.isArray(row.reasons)
-        ? row.reasons
-            .filter((value): value is string => typeof value === "string")
-            .join(", ")
-        : undefined) ||
-      undefined;
-
-    const directUniversityId =
-      (typeof row.universityId === "string" && row.universityId) ||
-      (typeof row.university_id === "string" && row.university_id) ||
-      (typeof row.id === "string" && universityIds.has(row.id)
-        ? row.id
-        : null) ||
-      (typeof row.university === "object" &&
-      row.university !== null &&
-      typeof (row.university as Record<string, unknown>).id === "string"
-        ? ((row.university as Record<string, unknown>).id as string)
-        : null);
-
-    if (directUniversityId && universityIds.has(directUniversityId)) {
-      seen.add(directUniversityId);
-
-      if (scoreCandidate !== undefined || reasonCandidate !== undefined) {
-        metaByUniversityId[directUniversityId] = {
-          score: scoreCandidate,
-          reason: reasonCandidate,
-        };
-      }
-
-      continue;
-    }
-
-    const courseId =
-      (typeof row.courseId === "string" && row.courseId) ||
-      (typeof row.course_id === "string" && row.course_id) ||
-      null;
-
-    if (courseId) {
-      const mappedUniversityId = courseUniversityById[courseId];
-
-      if (mappedUniversityId) {
-        seen.add(mappedUniversityId);
-
-        if (scoreCandidate !== undefined || reasonCandidate !== undefined) {
-          metaByUniversityId[mappedUniversityId] = {
-            score: scoreCandidate,
-            reason: reasonCandidate,
-          };
-        }
-      }
-    }
-  }
-
-  return {
-    ids: Array.from(seen),
-    metaByUniversityId,
-  };
-}
 
 export default function StudentDashboardPage() {
   const { user, loading: authLoading } = useAuth();
@@ -141,21 +34,11 @@ export default function StudentDashboardPage() {
     queryFn: () => apiFetch<ReadUniversityDto[]>("/api/universities"),
   });
 
-  const coursesQuery = useQuery({
-    queryKey: ["courses"],
-    queryFn: () => apiFetch<ReadCourseDto[]>("/api/courses"),
-  });
-
   const recommendationQuery = useQuery({
-    queryKey: ["recommendations", "dashboard", RECOMMENDATION_SIZE],
+    queryKey: ["recommendations", user?.id, { topN: RECOMMENDATION_SIZE }],
     enabled:
-      (universitiesQuery.data?.length ?? 0) > 0 &&
-      (coursesQuery.data?.length ?? 0) > 0,
-    queryFn: () =>
-      apiFetch<unknown>("/api/recommendations", {
-        method: "POST",
-        body: JSON.stringify({ topN: RECOMMENDATION_SIZE }),
-      }),
+      user?.role === "Student" && (universitiesQuery.data?.length ?? 0) > 0,
+    queryFn: () => fetchRecommendations(RECOMMENDATION_SIZE),
     retry: false,
   });
 
@@ -163,82 +46,27 @@ export default function StudentDashboardPage() {
     () => universitiesQuery.data ?? [],
     [universitiesQuery.data],
   );
-  const courses = useMemo(() => coursesQuery.data ?? [], [coursesQuery.data]);
-  const isLoading = universitiesQuery.isLoading || coursesQuery.isLoading;
-  const error = (universitiesQuery.error ?? coursesQuery.error) as Error | null;
+  const isLoading = universitiesQuery.isLoading;
+  const error = universitiesQuery.error as Error | null;
 
-  const { recommendedUniversityIds, recommendationMetaByUniversityId } =
-    useMemo(() => {
-      if (
-        !recommendationQuery.data ||
-        universities.length === 0 ||
-        courses.length === 0
-      ) {
-        return {
-          recommendedUniversityIds: [] as string[],
-          recommendationMetaByUniversityId: {} as Record<
-            string,
-            RecommendationMeta
-          >,
-        };
-      }
-
-      const recommendationData = extractRecommendationData(
-        recommendationQuery.data,
-        new Set(universities.map((university) => university.id)),
-        courses.reduce<Record<string, string>>((acc, course) => {
-          acc[course.id] = course.universityId;
-          return acc;
-        }, {}),
-      );
-
-      return {
-        recommendedUniversityIds: recommendationData.ids,
-        recommendationMetaByUniversityId: recommendationData.metaByUniversityId,
-      };
-    }, [courses, recommendationQuery.data, universities]);
-
-  const coursesCountByUniversity = useMemo(() => {
-    return courses.reduce<Record<string, number>>((acc, course) => {
-      acc[course.universityId] = (acc[course.universityId] ?? 0) + 1;
-      return acc;
-    }, {});
-  }, [courses]);
-
-  const universityById = useMemo(() => {
-    return universities.reduce<Record<string, ReadUniversityDto>>(
-      (acc, university) => {
-        acc[university.id] = university;
-        return acc;
-      },
-      {},
-    );
-  }, [universities]);
-
-  const recommended = useMemo(() => {
-    return recommendedUniversityIds
-      .map((id) => universityById[id])
-      .filter((value): value is ReadUniversityDto => Boolean(value))
-      .slice(0, RECOMMENDATION_SIZE);
-  }, [recommendedUniversityIds, universityById]);
+  const recommended = useMemo(
+    () => toRecommendedUniversities(recommendationQuery.data, universities),
+    [recommendationQuery.data, universities],
+  );
 
   const hotPicks = useMemo(() => {
     return [...universities]
-      .sort(
-        (a, b) =>
-          (coursesCountByUniversity[b.id] ?? 0) -
-          (coursesCountByUniversity[a.id] ?? 0),
-      )
+      .sort((a, b) => (b.coursesCount ?? 0) - (a.coursesCount ?? 0))
       .slice(0, 3);
-  }, [universities, coursesCountByUniversity]);
+  }, [universities]);
 
   const totalPrograms = useMemo(
     () =>
-      Object.values(coursesCountByUniversity).reduce(
-        (sum, count) => sum + count,
+      universities.reduce(
+        (sum, university) => sum + (university.coursesCount ?? 0),
         0,
       ),
-    [coursesCountByUniversity],
+    [universities],
   );
 
   if (!authLoading && !user) {
@@ -304,13 +132,20 @@ export default function StudentDashboardPage() {
             className="space-y-5"
           >
             <div className="flex items-center gap-2">
-              <h2 className="text-xl font-semibold">Recommended for you</h2>
+              <h2 className="text-xl font-semibold">
+                {recommendationQuery.data?.personalized === false
+                  ? "Popular starting points"
+                  : "Recommended for you"}
+              </h2>
             </div>
 
             {recommended.length === 0 ? (
               <p className="text-sm text-muted-foreground">
-                Personalized recommendations are getting prepared. Explore
-                universities to improve your profile match.
+                {recommendationQuery.isError
+                  ? "Recommendations are unavailable right now. You can still search and browse."
+                  : recommendationQuery.isLoading
+                    ? "Personalized recommendations are getting prepared."
+                    : "No recommendations yet. Search for or save universities to get some."}
               </p>
             ) : (
               <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
@@ -321,19 +156,7 @@ export default function StudentDashboardPage() {
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.4, delay: idx * 0.05 }}
                   >
-                    <UniversityCard
-                      university={{
-                        ...university,
-                        coursesCount:
-                          coursesCountByUniversity[university.id] ?? 0,
-                        recommendationScore:
-                          recommendationMetaByUniversityId[university.id]
-                            ?.score,
-                        recommendationReason:
-                          recommendationMetaByUniversityId[university.id]
-                            ?.reason,
-                      }}
-                    />
+                    <UniversityCard university={university} />
                   </motion.div>
                 ))}
               </div>
@@ -361,13 +184,7 @@ export default function StudentDashboardPage() {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.4, delay: idx * 0.05 }}
                 >
-                  <UniversityCard
-                    university={{
-                      ...university,
-                      coursesCount:
-                        coursesCountByUniversity[university.id] ?? 0,
-                    }}
-                  />
+                  <UniversityCard university={university} />
                 </motion.div>
               ))}
             </div>

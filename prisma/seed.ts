@@ -4,6 +4,11 @@ import { readFile } from "node:fs/promises";
 import * as path from "node:path";
 import "dotenv/config";
 
+/**
+ * Replaces the whole database with the files in prisma/data. Those come from
+ * unify-recommendation (catalog_pipeline and the simulated student activity).
+ */
+
 const adapter = new PrismaPg({
   connectionString: process.env.DATABASE_URL,
 });
@@ -21,6 +26,7 @@ type SeedUser = {
   avatar: string | null;
   role: "Student" | "University" | "Admin";
   isActive: boolean;
+  isDemo: boolean;
 };
 
 type SeedStudentProfile = {
@@ -57,10 +63,11 @@ type SeedCourse = {
   id: string;
   universityId: string;
   title: string;
-  totalCredits: number;
+  field: string | null;
+  totalCredits: number | null;
   code: string;
   degreeType: "Bachelor" | "Master" | "PhD";
-  durationMonths: number;
+  durationMonths: number | null;
   tuitionMin: number | null;
   tuitionMax: number | null;
   currency: string | null;
@@ -111,7 +118,52 @@ type SeedReview = {
   comment: string;
 };
 
-const dataDir = path.resolve(process.cwd(), "prisma/data");
+type SeedFavorite = {
+  id: string;
+  studentId: string;
+  universityId: string;
+  note: string | null;
+  createdAt: string;
+};
+
+type SeedSearch = {
+  id: string;
+  studentId: string;
+  query: string | null;
+  mode: "Keyword" | "Semantic";
+  country: string | null;
+  degreeType: "Bachelor" | "Master" | "PhD" | null;
+  field: string | null;
+  resultCount: number | null;
+  createdAt: string;
+};
+
+/** SEED_DATA_DIR points at another set of files, such as a small one for CI. */
+const dataDir = path.resolve(
+  process.cwd(),
+  process.env.SEED_DATA_DIR?.trim() || "prisma/data",
+);
+
+const SEED_TIMEOUT_MS = 15 * 60 * 1000;
+
+/** Seeding deletes every row, so it must never reach a database in real use. */
+async function assertSafeToReset() {
+  if (process.env.SEED_ALLOW_RESET === "true") return;
+
+  const override =
+    "Set SEED_ALLOW_RESET=true if you really want to delete everything in it.";
+
+  if (process.env.NODE_ENV === "production") {
+    throw new Error(`Refusing to seed: NODE_ENV is production. ${override}`);
+  }
+
+  const realUsers = await prisma.user.count({ where: { isDemo: false } });
+  if (realUsers > 0) {
+    throw new Error(
+      `Refusing to seed: the database has ${realUsers} account(s) that are not demo accounts. ${override}`,
+    );
+  }
+}
 
 async function readSeedJson<T>(name: string): Promise<T> {
   const filePath = path.join(dataDir, name);
@@ -123,7 +175,9 @@ async function createManyInChunks<T>(
   label: string,
   rows: T[],
   createMany: (data: T[]) => Promise<{ count: number }>,
-  chunkSize = 1000,
+  // Postgres takes at most 65,535 values per statement. The widest table has
+  // about 20 columns, so this leaves plenty of room.
+  chunkSize = 2000,
 ) {
   if (rows.length === 0) {
     console.log(`${label}: no rows`);
@@ -144,6 +198,8 @@ export async function main() {
   console.log("Starting database seed...");
 
   try {
+    await assertSafeToReset();
+
     const users = await readSeedJson<SeedUser[]>("users.json");
     const studentProfiles = await readSeedJson<SeedStudentProfile[]>(
       "student_profiles.json",
@@ -160,58 +216,64 @@ export async function main() {
     const applications =
       await readSeedJson<SeedApplication[]>("applications.json");
     const reviews = await readSeedJson<SeedReview[]>("reviews.json");
+    const favorites = await readSeedJson<SeedFavorite[]>("favorites.json");
+    const searches = await readSeedJson<SeedSearch[]>("search_history.json");
 
-    await prisma.notification.deleteMany();
-    await prisma.chatMessage.deleteMany();
-    await prisma.chat.deleteMany();
-    await prisma.favorite.deleteMany();
-    await prisma.review.deleteMany();
-    await prisma.application.deleteMany();
-    await prisma.scholarship.deleteMany();
-    await prisma.module.deleteMany();
-    await prisma.course.deleteMany();
-    await prisma.studentPreference.deleteMany();
-    await prisma.studentProfile.deleteMany();
-    await prisma.university.deleteMany();
-    await prisma.user.deleteMany();
+    // All or nothing: a bad file must not leave an empty database behind.
+    await prisma.$transaction(
+      async (tx) => {
+        // Every other table hangs off Users, so this empties them all. Deleting
+        // row by row takes many minutes on a database with a full catalog.
+        await tx.$executeRaw`TRUNCATE TABLE "Users" CASCADE`;
 
-    await createManyInChunks("users", users, (data) =>
-      prisma.user.createMany({ data, skipDuplicates: true }),
-    );
+        await createManyInChunks("users", users, (data) =>
+          tx.user.createMany({ data, skipDuplicates: true }),
+        );
 
-    await createManyInChunks("student_profiles", studentProfiles, (data) =>
-      prisma.studentProfile.createMany({ data, skipDuplicates: true }),
-    );
+        await createManyInChunks("student_profiles", studentProfiles, (data) =>
+          tx.studentProfile.createMany({ data, skipDuplicates: true }),
+        );
 
-    await createManyInChunks(
-      "student_preferences",
-      studentPreferences,
-      (data) =>
-        prisma.studentPreference.createMany({ data, skipDuplicates: true }),
-    );
+        await createManyInChunks(
+          "student_preferences",
+          studentPreferences,
+          (data) =>
+            tx.studentPreference.createMany({ data, skipDuplicates: true }),
+        );
 
-    await createManyInChunks("universities", universities, (data) =>
-      prisma.university.createMany({ data, skipDuplicates: true }),
-    );
+        await createManyInChunks("universities", universities, (data) =>
+          tx.university.createMany({ data, skipDuplicates: true }),
+        );
 
-    await createManyInChunks("courses", courses, (data) =>
-      prisma.course.createMany({ data, skipDuplicates: true }),
-    );
+        await createManyInChunks("courses", courses, (data) =>
+          tx.course.createMany({ data, skipDuplicates: true }),
+        );
 
-    await createManyInChunks("modules", modules, (data) =>
-      prisma.module.createMany({ data, skipDuplicates: true }),
-    );
+        await createManyInChunks("modules", modules, (data) =>
+          tx.module.createMany({ data, skipDuplicates: true }),
+        );
 
-    await createManyInChunks("scholarships", scholarships, (data) =>
-      prisma.scholarship.createMany({ data, skipDuplicates: true }),
-    );
+        await createManyInChunks("scholarships", scholarships, (data) =>
+          tx.scholarship.createMany({ data, skipDuplicates: true }),
+        );
 
-    await createManyInChunks("applications", applications, (data) =>
-      prisma.application.createMany({ data, skipDuplicates: true }),
-    );
+        await createManyInChunks("applications", applications, (data) =>
+          tx.application.createMany({ data, skipDuplicates: true }),
+        );
 
-    await createManyInChunks("reviews", reviews, (data) =>
-      prisma.review.createMany({ data, skipDuplicates: true }),
+        await createManyInChunks("reviews", reviews, (data) =>
+          tx.review.createMany({ data, skipDuplicates: true }),
+        );
+
+        await createManyInChunks("favorites", favorites, (data) =>
+          tx.favorite.createMany({ data, skipDuplicates: true }),
+        );
+
+        await createManyInChunks("search_history", searches, (data) =>
+          tx.searchHistory.createMany({ data, skipDuplicates: true }),
+        );
+      },
+      { timeout: SEED_TIMEOUT_MS },
     );
 
     console.log("Database seeded successfully!");

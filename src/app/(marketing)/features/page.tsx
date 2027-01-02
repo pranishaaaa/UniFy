@@ -49,7 +49,7 @@ function Panel({
 const also = [
   {
     title: "Module lists",
-    text: "See what each semester teaches, with credits, before you commit to a program.",
+    text: "See what each semester teaches, with credits, where the university has added it.",
   },
   {
     title: "Student reviews",
@@ -112,7 +112,7 @@ export default function FeaturesPage() {
           </Panel>
           <Panel
             title="Read one clear page per program"
-            text="Every program has the same layout: length, credits, tuition, modules and scholarships."
+            text="Every program has the same layout, and it says so when a length, credit total or fee isn't published."
             className="bg-secondary-100 dark:bg-card"
           >
             <Screen

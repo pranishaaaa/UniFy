@@ -24,6 +24,7 @@ const sections = [
     title: "UniFy",
     links: [
       { label: "About", href: "/about" },
+      { label: "Data sources", href: "/about#data-sources" },
       { label: "Contact", href: "/contact" },
       { label: "For universities", href: "/for-universities" },
       { label: "Sign in", href: "/login" },

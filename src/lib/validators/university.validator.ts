@@ -8,6 +8,8 @@ export const readUniversitySchema = z.object({
   location: z.string().min(1, "Location is required"),
   photos: z.array(z.string()),
   isApproved: z.boolean(),
+  /** Sent with lists of universities, not with a single one. */
+  coursesCount: z.number().int().optional(),
   createdAt: z.string(),
   updatedAt: z.string().nullable().optional(),
   deletedAt: z.string().nullable().optional(),

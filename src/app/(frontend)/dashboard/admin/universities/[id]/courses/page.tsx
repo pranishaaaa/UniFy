@@ -12,13 +12,15 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { apiFetch } from "@/lib/api";
 import { fadeInUp } from "@/lib/motion";
+import { formatDuration, formatTuitionRange } from "@/lib/utils";
 
 interface Course {
   id: string;
   title: string;
   degreeType: string;
-  durationMonths: number;
+  durationMonths: number | null;
   tuitionMin: string | null;
+  tuitionMax: string | null;
   currency: string | null;
 }
 
@@ -83,15 +85,17 @@ export default function AdminUniversityCoursesPage() {
             {
               key: "durationMonths",
               header: "Duration",
-              render: (row) => `${row.durationMonths} mo`,
+              render: (row) => formatDuration(row.durationMonths) ?? "Not listed",
             },
             {
               key: "tuitionMin",
               header: "Tuition",
               render: (row) =>
-                row.tuitionMin
-                  ? `${row.currency ?? "USD"} ${Number(row.tuitionMin).toLocaleString()}`
-                  : "—",
+                formatTuitionRange(
+                  row.tuitionMin,
+                  row.tuitionMax,
+                  row.currency,
+                ) ?? "Not listed",
             },
             {
               key: "actions",

@@ -1,15 +1,12 @@
 import { Role } from "@/generated/prisma/enums";
 import { withRoles } from "@/lib/auth/with-roles";
+import { pollingEventStream } from "@/lib/sse";
 import { createChatSchema } from "@/lib/validators/chat.validator";
 import { ChatRepository } from "@/repositories/chat.repository";
 import UserRepository from "@/repositories/user.repository";
 import { UniversityRepository } from "@/repositories/university.repository";
 import { NextRequest, NextResponse } from "next/server";
 import { ZodError } from "zod";
-
-function toSseEvent(event: string, data: unknown): string {
-  return `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
-}
 
 async function getChatsForRole(role: Role, userId: string) {
   if (role === Role.Admin) {
@@ -44,60 +41,24 @@ export const GET = withRoles(
         return NextResponse.json(chats, { status: 200 });
       }
 
-      const encoder = new TextEncoder();
-
       const initialChats = await getChatsForRole(auth.role, auth.userId);
       let lastSignature = buildChatListSignature(initialChats);
 
-      const sse = new ReadableStream<Uint8Array>({
-        start(controller) {
-          controller.enqueue(
-            encoder.encode(
-              toSseEvent("ready", {
-                userId: auth.userId,
-                reconnect: true,
-              }),
-            ),
-          );
+      return pollingEventStream(
+        request.signal,
+        [
+          { event: "ready", data: { userId: auth.userId, reconnect: true } },
+          { event: "chats", data: initialChats },
+        ],
+        async () => {
+          const chats = await getChatsForRole(auth.role, auth.userId);
+          const signature = buildChatListSignature(chats);
+          if (signature === lastSignature) return null;
 
-          controller.enqueue(encoder.encode(toSseEvent("chats", initialChats)));
-
-          const interval = setInterval(async () => {
-            try {
-              const currentChats = await getChatsForRole(
-                auth.role,
-                auth.userId,
-              );
-              const signature = buildChatListSignature(currentChats);
-
-              if (signature !== lastSignature) {
-                lastSignature = signature;
-                controller.enqueue(
-                  encoder.encode(toSseEvent("chats", currentChats)),
-                );
-              } else {
-                controller.enqueue(encoder.encode(": keepalive\n\n"));
-              }
-            } catch {
-              clearInterval(interval);
-              controller.close();
-            }
-          }, 1500);
-
-          request.signal.addEventListener("abort", () => {
-            clearInterval(interval);
-            controller.close();
-          });
+          lastSignature = signature;
+          return { event: "chats", data: chats };
         },
-      });
-
-      return new NextResponse(sse, {
-        headers: {
-          "Content-Type": "text/event-stream; charset=utf-8",
-          "Cache-Control": "no-cache, no-transform",
-          Connection: "keep-alive",
-        },
-      });
+      );
     } catch (error) {
       console.error(error);
       return NextResponse.json(

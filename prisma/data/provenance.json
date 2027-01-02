@@ -1,0 +1,127 @@
+{
+  "generator": "python -m catalog_pipeline",
+  "asOf": "2027-01-02",
+  "sources": [
+    {
+      "name": "College Scorecard",
+      "publisher": "U.S. Department of Education",
+      "url": "https://collegescorecard.ed.gov/data/",
+      "licence": "U.S. Government work, public domain",
+      "licenceUrl": "https://www.usa.gov/government-works",
+      "attribution": "Source: College Scorecard, U.S. Department of Education.",
+      "files": [
+        {
+          "filename": "us_institutions.zip",
+          "url": "https://ed-public-download.scorecard.network/downloads/Most-Recent-Cohorts-Institution_11022026.zip",
+          "retrieved": "2027-01-02",
+          "sha256": "4c31be45bb6defc17a972a8084a88d3d7ba4a4044884ea9529c03c7570a7305d",
+          "bytes": 24209950
+        },
+        {
+          "filename": "us_field_of_study.zip",
+          "url": "https://ed-public-download.scorecard.network/downloads/Most-Recent-Cohorts-Field-of-Study_10152026.zip",
+          "retrieved": "2027-01-02",
+          "sha256": "d42cd9ec5ffb4868e0f87f988fdbe10dc6c78adf427f9f6e5026a706d715be06",
+          "bytes": 33857926
+        }
+      ],
+      "rowsIn": {
+        "institutions": 6272,
+        "programmes": 223587
+      },
+      "rowsOut": {
+        "institutions": 2161,
+        "programmes": 93301
+      },
+      "dropped": {
+        "institutions": {
+          "for-profit": 1485,
+          "branch campus": 1283,
+          "does not award bachelor's or graduate degrees as a four-year institution": 1218,
+          "not operating": 76,
+          "no programmes left": 47,
+          "outside the United States": 2
+        },
+        "programmes": {
+          "not a degree level": 99586,
+          "no awards conferred in the two latest years": 14998,
+          "institution not included": 13338,
+          "first professional degree": 2364
+        }
+      }
+    },
+    {
+      "name": "Discover Uni dataset",
+      "publisher": "HESA (part of Jisc)",
+      "url": "https://www.hesa.ac.uk/support/tools-and-downloads/unistats",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Contains Discover Uni data from HESA (hesa.ac.uk), licensed under CC BY 4.0. Changes were made: filtered, de-duplicated and re-categorised.",
+      "files": [
+        {
+          "filename": "uk_discover_uni.zip",
+          "url": "https://unistatsdatasetdownloadfunction.azurewebsites.net/api/UnistatsDatasetDownload",
+          "retrieved": "2027-01-02",
+          "sha256": "11bba1d785e308a266e859c09dbeff864b3fa3c599c9ce9d2cc21f82d2451f50",
+          "bytes": 25004026
+        }
+      ],
+      "rowsIn": {
+        "institutions": 498,
+        "programmes": 30707
+      },
+      "rowsOut": {
+        "institutions": 371,
+        "programmes": 23426
+      },
+      "dropped": {
+        "institutions": {
+          "no full-time first degrees": 93
+        },
+        "programmes": {
+          "not full-time": 3504,
+          "same title and degree at the same institution": 2483,
+          "below degree level (foundation degree, HND, diploma...)": 1288,
+          "taught outside the United Kingdom": 6
+        }
+      }
+    },
+    {
+      "name": "HO Opleidingsoverzicht (RIO)",
+      "publisher": "Dienst Uitvoering Onderwijs (DUO)",
+      "url": "https://onderwijsdata.duo.nl/datasets/ho_opleidingsoverzicht",
+      "licence": "CC BY 4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Contains data from DUO (HO Opleidingsoverzicht, RIO), licensed under CC BY 4.0. Changes were made: filtered, de-duplicated and re-categorised.",
+      "files": [
+        {
+          "filename": "nl_ho_opleidingsoverzicht.csv",
+          "url": "https://onderwijsdata.duo.nl/datastore/dump/ffffa7ad-e6a2-4ba7-9fc2-a09df4128555?format=csv",
+          "retrieved": "2027-01-02",
+          "sha256": "fa3eaafdd2c04c3794572df8c88d55584993f450cc2face99fb5adce3a981b1b",
+          "bytes": 3972127
+        }
+      ],
+      "rowsIn": {
+        "programmes": 6881
+      },
+      "rowsOut": {
+        "institutions": 45,
+        "programmes": 2787
+      },
+      "dropped": {
+        "programmes": {
+          "not full-time": 1237,
+          "recognised but not on offer": 1235,
+          "not a bachelor's or master's": 566,
+          "same title and degree at the same institution": 355,
+          "pre-master's, minor or module": 284,
+          "closed for new students": 173,
+          "no subject code": 131,
+          "no English name": 112,
+          "same offering under a second name": 1
+        }
+      }
+    }
+  ]
+}

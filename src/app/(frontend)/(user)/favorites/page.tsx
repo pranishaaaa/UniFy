@@ -10,7 +10,6 @@ import {
   Scale,
 } from "lucide-react";
 import { motion } from "motion/react";
-import type { ReadCourseDto } from "@/lib/validators/course.validator";
 import type { ReadFavoriteDto } from "@/lib/validators/favorite.validator";
 import type { ReadUniversityDto } from "@/lib/validators/university.validator";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -40,11 +39,6 @@ export default function FavoritesPage() {
     queryFn: () => apiFetch<ReadFavoriteDto[]>("/api/favorites"),
   });
 
-  const coursesQuery = useQuery({
-    queryKey: ["courses"],
-    queryFn: () => apiFetch<ReadCourseDto[]>("/api/courses"),
-  });
-
   const universities = useMemo(
     () => universitiesQuery.data ?? [],
     [universitiesQuery.data],
@@ -53,16 +47,14 @@ export default function FavoritesPage() {
     () => favoritesQuery.data ?? [],
     [favoritesQuery.data],
   );
-  const courses = useMemo(() => coursesQuery.data ?? [], [coursesQuery.data]);
   const isLoading =
-    universitiesQuery.isLoading ||
-    favoritesQuery.isLoading ||
-    coursesQuery.isLoading;
+    universitiesQuery.isLoading || favoritesQuery.isLoading;
 
   const removeFavoriteMutation = useMutation({
     mutationFn: (favoriteId: string) =>
       apiFetch(`/api/favorites/${favoriteId}`, { method: "DELETE" }),
     onSuccess: async () => {
+      void queryClient.invalidateQueries({ queryKey: ["recommendations"] });
       await queryClient.invalidateQueries({ queryKey: ["favorites"] });
     },
   });
@@ -80,13 +72,6 @@ export default function FavoritesPage() {
     );
     return universities.filter((university) => favoriteIds.has(university.id));
   }, [favorites, universities]);
-
-  const coursesCountByUniversity = useMemo(() => {
-    return courses.reduce<Record<string, number>>((acc, course) => {
-      acc[course.universityId] = (acc[course.universityId] ?? 0) + 1;
-      return acc;
-    }, {});
-  }, [courses]);
 
   const handleToggleFavorite = async (universityId: string) => {
     const favoriteId = favoriteIdByUniversity[universityId];
@@ -120,8 +105,7 @@ export default function FavoritesPage() {
   const compareHref = `/universities/compare?ids=${selectedForCompare.join(",")}`;
   const queryError =
     (universitiesQuery.error as Error | null) ??
-    (favoritesQuery.error as Error | null) ??
-    (coursesQuery.error as Error | null);
+    (favoritesQuery.error as Error | null);
   const error = actionError ?? queryError?.message ?? null;
 
   if (!authLoading && !user) {
@@ -179,7 +163,7 @@ export default function FavoritesPage() {
         <StatCard
           label="Programs in Shortlist"
           value={favoriteUniversities.reduce(
-            (sum, uni) => sum + (coursesCountByUniversity[uni.id] ?? 0),
+            (sum, uni) => sum + (uni.coursesCount ?? 0),
             0,
           )}
           icon={GraduationCap}
@@ -229,7 +213,6 @@ export default function FavoritesPage() {
               <UniversityCard
                 university={{
                   ...university,
-                  coursesCount: coursesCountByUniversity[university.id] ?? 0,
                   isFavorite: true,
                   onToggleFavorite: handleToggleFavorite,
                   isSelectedForCompare: selectedForCompare.includes(

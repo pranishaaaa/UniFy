@@ -9,19 +9,20 @@ import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
 import { useAuth } from "@/providers/auth-provider";
 import { apiFetch } from "@/lib/api";
+import { formatDuration } from "@/lib/utils";
 
 interface Course {
   id: string;
   title: string;
   degreeType: string;
-  durationMonths: number;
+  durationMonths: number | null;
   totalCredits: number | null;
 }
 
 export default function UniversityCoursesPage() {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [courses, setCourses] = useState<Course[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [fetching, setFetching] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const uniId = (user as Record<string, unknown>)?.university
@@ -29,17 +30,16 @@ export default function UniversityCoursesPage() {
     : null;
 
   useEffect(() => {
-    if (!uniId) {
-      setLoading(false);
-      return;
-    }
+    if (!uniId) return;
     apiFetch<Course[]>(`/api/universities/${uniId}/courses`)
       .then(setCourses)
       .catch((e: unknown) =>
         setError(e instanceof Error ? e.message : "Failed to load courses"),
       )
-      .finally(() => setLoading(false));
+      .finally(() => setFetching(false));
   }, [uniId]);
+
+  const loading = authLoading || (Boolean(uniId) && fetching);
 
   return (
     <div className="space-y-6">
@@ -76,7 +76,9 @@ export default function UniversityCoursesPage() {
             {
               key: "durationMonths",
               header: "Duration",
-              render: (row) => `${row.durationMonths} months`,
+              render: (row) =>
+                formatDuration(row.durationMonths as number | null) ??
+                "Not listed",
             },
             {
               key: "edit",

@@ -19,16 +19,17 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { PageHeader } from "@/components/shared/page-header";
 import { apiFetch } from "@/lib/api";
 import { fadeInUp, staggerContainer } from "@/lib/motion";
+import { formatDuration, formatTuitionRange } from "@/lib/utils";
 
 interface CourseDetail {
   id: string;
   title: string;
   code: string;
   degreeType: string;
-  durationMonths: number;
+  durationMonths: number | null;
   totalCredits: number | null;
-  tuitionMin: number | null;
-  tuitionMax: number | null;
+  tuitionMin: string | null;
+  tuitionMax: string | null;
   currency: string | null;
   createdAt: string;
 }
@@ -74,9 +75,8 @@ export default function UniversityCourseDetailPage() {
   }
 
   const tuition =
-    course.tuitionMin != null
-      ? `${course.currency ?? "€"}${course.tuitionMin.toLocaleString()}${course.tuitionMax ? ` – ${course.currency ?? "€"}${course.tuitionMax.toLocaleString()}` : ""}`
-      : "Not specified";
+    formatTuitionRange(course.tuitionMin, course.tuitionMax, course.currency) ??
+    "Not listed";
 
   return (
     <div className="space-y-6">
@@ -113,7 +113,9 @@ export default function UniversityCourseDetailPage() {
               <div className="flex items-center gap-2">
                 <Clock className="size-3.5 text-muted-foreground" />
                 <span className="text-muted-foreground">Duration:</span>{" "}
-                <span className="font-medium">{course.durationMonths} months</span>
+                <span className="font-medium">
+                  {formatDuration(course.durationMonths) ?? "Not listed"}
+                </span>
               </div>
               {course.totalCredits != null && (
                 <div className="flex items-center gap-2">

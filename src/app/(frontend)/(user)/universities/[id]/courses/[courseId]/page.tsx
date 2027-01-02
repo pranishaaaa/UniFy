@@ -29,20 +29,37 @@ import {
   staggerContainer,
   cardHover,
 } from "@/lib/motion";
+import { formatDuration, formatTuitionRange } from "@/lib/utils";
 
 type Course = {
   id: string;
   universityId: string;
   title: string;
-  totalCredits: number;
+  field: string | null;
+  totalCredits: number | null;
   code: string;
   degreeType: "Bachelor" | "Master" | "PhD";
-  durationMonths: number;
-  tuitionMin?: number | null;
-  tuitionMax?: number | null;
+  durationMonths: number | null;
+  tuitionMin?: number | string | null;
+  tuitionMax?: number | string | null;
   currency?: string | null;
   createdAt: string;
 };
+
+/** One sentence from the facts we have. Missing ones are left out. */
+function describeCourse({ degreeType, field, durationMonths, totalCredits }: Course) {
+  const level = degreeType === "PhD" ? degreeType : degreeType.toLowerCase();
+  const length = formatDuration(durationMonths);
+  const details = [
+    length ? `takes ${length}` : null,
+    totalCredits ? `is worth ${totalCredits} credits` : null,
+  ].filter(Boolean);
+
+  return (
+    `A ${level} program${field ? ` in ${field}` : ""}` +
+    `${details.length > 0 ? ` that ${details.join(" and ")}` : ""}.`
+  );
+}
 
 function CourseDetailSkeleton() {
   return (
@@ -107,20 +124,6 @@ export default function CourseDetailPage() {
   }
 
   const basePath = `/universities/${params?.id}/courses/${params?.courseId}`;
-  const currency = course.currency ?? "USD";
-
-  const formatTuition = (min?: number | null, max?: number | null) => {
-    if (min == null && max == null) return "Contact for pricing";
-    const fmt = (v: number) =>
-      new Intl.NumberFormat("en-US", {
-        style: "currency",
-        currency,
-        maximumFractionDigits: 0,
-      }).format(v);
-    if (min != null && max != null) return `${fmt(min)} – ${fmt(max)}`;
-    return fmt((min ?? max)!);
-  };
-
   const stats = [
     {
       icon: GraduationCap,
@@ -130,17 +133,22 @@ export default function CourseDetailPage() {
     {
       icon: Clock,
       label: "Duration",
-      value: `${course.durationMonths} months`,
+      value: formatDuration(course.durationMonths) ?? "Not listed",
     },
     {
       icon: CreditCard,
       label: "Tuition",
-      value: formatTuition(course.tuitionMin, course.tuitionMax),
+      value:
+        formatTuitionRange(
+          course.tuitionMin,
+          course.tuitionMax,
+          course.currency,
+        ) ?? "Not published",
     },
     {
       icon: Layers,
       label: "Total Credits",
-      value: course.totalCredits.toString(),
+      value: course.totalCredits?.toString() ?? "Not listed",
     },
   ];
 
@@ -197,9 +205,7 @@ export default function CourseDetailPage() {
             {course.title}
           </h1>
           <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground">
-            A {course.durationMonths}-month {course.degreeType.toLowerCase()}{" "}
-            program offering {course.totalCredits} credits of comprehensive
-            coursework.
+            {describeCourse(course)}
           </p>
         </div>
       </motion.div>
@@ -242,16 +248,14 @@ export default function CourseDetailPage() {
                 <FileText className="size-5" />
               </div>
               <h2 className="text-xl font-semibold">
-                Program Overview
+                Before you apply
               </h2>
             </div>
             <Separator className="my-4" />
             <p className="leading-relaxed text-muted-foreground">
-              This {course.degreeType.toLowerCase()} program spans{" "}
-              {course.durationMonths} months across structured modules totaling{" "}
-              {course.totalCredits} credits. Students will develop expertise
-              through coursework, practical projects, and assessments designed
-              to build professional competency.
+              This listing covers the basics. Check the modules, entry
+              requirements and current fees with the university before you
+              apply.
             </p>
           </CardContent>
         </Card>

@@ -1,5 +1,6 @@
 import { Role } from "@/generated/prisma/enums";
 import { withRoles } from "@/lib/auth/with-roles";
+import { pollingEventStream } from "@/lib/sse";
 import {
   chatMessagesQuerySchema,
   sendChatMessageSchema,
@@ -19,10 +20,6 @@ function canAccessChat(
   if (role === Role.Student && actorUserId === studentId) return true;
   if (role === Role.University && actorUserId === universityUserId) return true;
   return false;
-}
-
-function toSseEvent(event: string, data: unknown): string {
-  return `event: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
 }
 
 export const GET = withRoles(
@@ -68,56 +65,22 @@ export const GET = withRoles(
         return NextResponse.json({ chat, messages }, { status: 200 });
       }
 
-      const encoder = new TextEncoder();
       let lastSeen = parsedQuery.after;
 
-      const sse = new ReadableStream<Uint8Array>({
-        start(controller) {
-          controller.enqueue(
-            encoder.encode(
-              toSseEvent("ready", {
-                chatId: id,
-                reconnect: true,
-              }),
-            ),
-          );
-
-          const interval = setInterval(async () => {
-            try {
-              const nextMessages = await ChatRepository.getMessages(id, {
-                take: 100,
-                after: lastSeen,
-              });
-
-              if (nextMessages.length > 0) {
-                lastSeen =
-                  nextMessages[nextMessages.length - 1].createdAt.toISOString();
-                controller.enqueue(
-                  encoder.encode(toSseEvent("messages", nextMessages)),
-                );
-              } else {
-                controller.enqueue(encoder.encode(": keepalive\n\n"));
-              }
-            } catch {
-              controller.close();
-              clearInterval(interval);
-            }
-          }, 1500);
-
-          request.signal.addEventListener("abort", () => {
-            clearInterval(interval);
-            controller.close();
+      return pollingEventStream(
+        request.signal,
+        [{ event: "ready", data: { chatId: id, reconnect: true } }],
+        async () => {
+          const next = await ChatRepository.getMessages(id, {
+            take: 100,
+            after: lastSeen,
           });
-        },
-      });
+          if (next.length === 0) return null;
 
-      return new NextResponse(sse, {
-        headers: {
-          "Content-Type": "text/event-stream; charset=utf-8",
-          "Cache-Control": "no-cache, no-transform",
-          Connection: "keep-alive",
+          lastSeen = next[next.length - 1].createdAt.toISOString();
+          return { event: "messages", data: next };
         },
-      });
+      );
     } catch (error) {
       if (error instanceof ZodError) {
         return NextResponse.json({ message: error.message }, { status: 400 });

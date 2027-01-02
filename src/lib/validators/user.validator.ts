@@ -8,7 +8,8 @@ const strongPasswordRegex =
 
 const registerUserSchema = z
   .object({
-    role: z.enum(Role, {
+    // Admins are created with `npm run setup:production`, never by signing up.
+    role: z.enum([Role.Student, Role.University], {
       error: "User role must be either Student or University",
     }),
     username: z

@@ -32,8 +32,8 @@ export const PUT = withRoles(
       const parsed = upsertStudentPreferenceSchema.parse(body);
 
       if (
-        parsed.budgetMin !== undefined &&
-        parsed.budgetMax !== undefined &&
+        typeof parsed.budgetMin === "number" &&
+        typeof parsed.budgetMax === "number" &&
         parsed.budgetMin > parsed.budgetMax
       ) {
         return NextResponse.json(

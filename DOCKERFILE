@@ -1,27 +1,37 @@
-FROM node:24.11.1-slim AS builder 
+FROM node:24.11.1-slim AS builder
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm install
+RUN npm ci
 COPY . .
-RUN npm run build
+# Generating the client and building both need the variable to exist, but neither
+# connects. The real value comes from the environment when the container starts.
+RUN export DATABASE_URL=postgresql://build:build@localhost:5432/build \
+  && npm run prisma:generate \
+  && npm run build
 
 FROM node:24.11.1-slim AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000
 
-COPY --from=builder /app/package.json ./package.json
-COPY --from=builder /app/package-lock.json ./package-lock.json
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/.next  ./.next
-COPY --from=builder /app/public  ./public
-COPY --from=builder /app/prisma  ./prisma
-COPY --from=builder /app/src  ./src
+COPY --from=builder --chown=node:node /app/package.json ./package.json
+COPY --from=builder --chown=node:node /app/package-lock.json ./package-lock.json
+COPY --from=builder --chown=node:node /app/next.config.ts ./next.config.ts
+COPY --from=builder --chown=node:node /app/prisma.config.ts ./prisma.config.ts
+COPY --from=builder --chown=node:node /app/node_modules ./node_modules
+COPY --from=builder --chown=node:node /app/.next  ./.next
+COPY --from=builder --chown=node:node /app/public  ./public
+COPY --from=builder --chown=node:node /app/prisma  ./prisma
+COPY --from=builder --chown=node:node /app/src  ./src
 
 COPY ./docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh
 
+# Nothing in the container needs root.
+USER node
+
 EXPOSE 3000
 
 ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
-CMD ["npm", "run", "start"]
+# Next directly rather than through npm, so that it receives the stop signal.
+CMD ["node", "node_modules/next/dist/bin/next", "start"]
